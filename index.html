@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>醋业销售 CRM · 原型</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 登录 -->
+<div id="login">
+  <div class="login-card">
+    <div class="logo">🍶 醋业销售 CRM</div>
+    <div class="sub">醋类调味品 · 饮品 销售管理系统</div>
+    <div class="field"><label>账号</label><input id="loginUser" value="老板" /></div>
+    <div class="field"><label>密码</label><input type="password" value="123456" /></div>
+    <button class="btn-login" onclick="doLogin()">登 录</button>
+    <div class="login-tip">原型演示 · 点登录进入系统</div>
+  </div>
+</div>
+
+<!-- 主界面 -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand">🍶 醋业销售 CRM<small>销售端管理系统</small></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="user">
+      <div class="avatar">板</div>
+      <div><div class="name">老板</div><div class="role">管理层</div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="title" id="pageTitle">工作台</div>
+      <input class="search" placeholder="全局搜索：客户 / 产品 / 订单…" />
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<!-- 新建订单弹窗 -->
+<div class="modal-bg" id="orderModal">
+  <div class="modal" style="width:780px">
+    <h3>新建订单</h3>
+    <div class="form-grid">
+      <div><label>客户</label><select><option>华北总经销 王建国</option><option>永辉超市(华北)</option><option>海底捞(华北区)</option></select></div>
+      <div><label>订单类型</label><select><option>正常销售</option><option>促销</option><option>样品</option></select></div>
+      <div><label>业务员</label><select><option>张三</option><option>李四</option><option>王五</option><option>赵六</option></select></div>
+      <div><label>单据备注</label><input placeholder="选填" /></div>
+    </div>
+    <div class="mt16"><button class="btn ghost">＋ 添加明细行</button></div>
+    <div class="mt8" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>存货编码</th><th>存货名称</th><th>单位</th><th>数量</th><th>含税单价</th><th>价税合计</th><th>赠品</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>0101010047</td><td>老陈醋 480ml</td><td>箱</td><td class="num">100</td><td class="num">96.00</td><td class="num">9,600.00</td><td class="num">0</td><td></td></tr>
+          <tr><td>0101020014</td><td>果醋饮品 330ml</td><td>箱</td><td class="num">50</td><td class="num">88.00</td><td class="num">4,400.00</td><td class="num">0</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="foot">
+      <button class="btn" onclick="closeOrder()">取消</button>
+      <button class="btn primary" onclick="submitOrder()">提交订单</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 加载顺序：先全局逻辑，再各模块（模块往 PAGES_MAP 注册页面），最后启动 -->
+<script src="js/app.js"></script>
+<script src="js/modules/dashboard.js"></script>
+<script src="js/modules/customer.js"></script>
+<script src="js/modules/product.js"></script>
+<script src="js/modules/contract.js"></script>
+<script src="js/modules/order.js"></script>
+<script src="js/modules/visit.js"></script>
+<script src="js/modules/finance.js"></script>
+<script src="js/modules/report.js"></script>
+<script src="js/modules/system.js"></script>
+<script>renderNav();</script>
+</body>
+</html>
