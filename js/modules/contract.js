@@ -1,20 +1,70 @@
 // 模块：经销合同
-PAGES_MAP['contract'] = () => `
-  <div class="toolbar">
-    <input placeholder="搜索客户 / 合同编号" style="width:240px" />
-    <select><option>全部状态</option><option>有效</option><option>即将到期</option><option>已到期</option></select>
-    <span class="spacer"></span>
-    <button class="btn primary">＋ 新建合同</button>
-  </div>
-  <div class="card">
-    <table>
-      <thead><tr><th>客户</th><th>合同编号</th><th>合同名称</th><th>有效期起</th><th>有效期止</th><th>状态</th><th>操作</th></tr></thead>
-      <tbody>
-        <tr><td>华北总经销 王建国</td><td>HT-2024-001</td><td>华北区经销合同</td><td class="num">2024-01-01</td><td class="num">2026-12-31</td><td><span class="tag good">有效</span></td><td class="link">查看</td></tr>
-        <tr><td>华东分销 李伟</td><td>HT-2024-002</td><td>华东区分销合同</td><td class="num">2024-09-20</td><td class="num">2026-09-19</td><td><span class="tag warn"><span class="dot warn"></span>30天到期</span></td><td class="link">查看</td></tr>
-        <tr><td>永辉超市(华北)</td><td>HT-2025-003</td><td>KA 直供合同</td><td class="num">2025-01-01</td><td class="num">2026-12-31</td><td><span class="tag good">有效</span></td><td class="link">查看</td></tr>
-        <tr><td>家乐福(华东)</td><td>HT-2023-004</td><td>KA 直供合同</td><td class="num">2023-06-01</td><td class="num">2026-05-31</td><td><span class="tag crit"><span class="dot crit"></span>已到期</span></td><td class="link">查看</td></tr>
-      </tbody>
-    </table>
-  </div>
-`;
+let CONTRACT_ROWS = [];
+
+PAGES_MAP['contract'] = async () => {
+  CONTRACT_ROWS = await api('/contracts');
+  return `
+    <div class="toolbar">
+      <input placeholder="搜索客户 / 合同编号" oninput="filterTable(this,'ctTbl')" style="width:240px" />
+      <span class="spacer"></span>
+      <button class="btn primary" onclick="contractForm(null)">＋ 新建合同</button>
+    </div>
+    <div class="card">
+      <table id="ctTbl">
+        <thead><tr><th>客户</th><th>合同编号</th><th>合同名称</th><th>有效期起</th><th>有效期止</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+          ${CONTRACT_ROWS.map(c => `
+            <tr>
+              <td>${esc(c.customer_name)}</td>
+              <td>${esc(c.contract_no)}</td>
+              <td>${esc(c.name)}</td>
+              <td class="num">${c.start_date}</td>
+              <td class="num">${c.end_date}</td>
+              <td>${statusTag(c.status_calc)}</td>
+              <td class="row-actions"><span class="link" onclick="contractForm(${c.id})">编辑</span><span class="link danger" onclick="contractDel(${c.id})">删除</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+      ${CONTRACT_ROWS.length ? '' : '<div class="empty">暂无合同</div>'}
+    </div>`;
+};
+
+async function contractForm(id) {
+  const c = id ? CONTRACT_ROWS.find(r => r.id === id) : null;
+  const customers = await api('/customers');
+  const v = c || {};
+  openModal(`
+    <h3>${c ? '编辑合同' : '新建合同'}</h3>
+    <div class="form-grid">
+      <div class="full"><label>客户 *</label><select id="f_customer">${customers.map(x => `<option value="${x.id}" ${Number(v.customer_id) === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+      <div><label>合同编号 *</label><input id="f_no" value="${esc(v.contract_no || '')}" /></div>
+      <div><label>合同名称 *</label><input id="f_name" value="${esc(v.name || '')}" /></div>
+      <div><label>有效期起 *</label><input id="f_start" type="date" value="${v.start_date || ''}" /></div>
+      <div><label>有效期止 *</label><input id="f_end" type="date" value="${v.end_date || ''}" /></div>
+    </div>
+    <div class="foot">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn primary" onclick="contractSave(${c ? c.id : 'null'})">保存</button>
+    </div>`);
+}
+
+async function contractSave(id) {
+  const body = {
+    customer_id: Number(document.getElementById('f_customer').value),
+    contract_no: document.getElementById('f_no').value.trim(),
+    name: document.getElementById('f_name').value.trim(),
+    start_date: document.getElementById('f_start').value,
+    end_date: document.getElementById('f_end').value,
+  };
+  if (!body.customer_id || !body.contract_no || !body.name || !body.start_date || !body.end_date) { toast('请填写完整合同信息'); return; }
+  try {
+    await api(id ? '/contracts/' + id : '/contracts', { method: id ? 'PUT' : 'POST', body });
+    closeModal(); toast('已保存'); go('contract');
+  } catch (e) { toast(e.message); }
+}
+
+async function contractDel(id) {
+  if (!confirm('确定删除该合同？')) return;
+  try { await api('/contracts/' + id, { method: 'DELETE' }); toast('已删除'); go('contract'); }
+  catch (e) { toast(e.message); }
+}

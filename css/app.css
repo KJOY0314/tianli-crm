@@ -1,0 +1,10 @@
+/* 真实网站新增样式（在 style.css 之上） */
+.loading { padding: 48px; text-align: center; color: #898781; }
+.empty { padding: 32px; text-align: center; color: #898781; }
+.link.danger { color: #d03b3b; }
+.logout { margin-left: auto; cursor: pointer; color: #8ba1b8; font-size: 12px; white-space: nowrap; }
+.logout:hover { color: #fff; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.row-actions { white-space: nowrap; }
+.row-actions .link { margin-right: 10px; }
+.mt8 { margin-top: 8px; }
