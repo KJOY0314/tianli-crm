@@ -199,7 +199,7 @@ PAGES_MAP['order'] = async () => {
         <button class="btn" onclick="ordReload()">刷新</button>
         <button class="btn primary" onclick="orderCreate()">新增订单</button>
       </div>
-      <div style="overflow-x:auto"><table>
+      <div class="tbl-wrap"><table id="ordTbl">
         <thead><tr><th>单号</th><th>客户</th><th>金额</th><th>结算</th><th>状态</th><th>下单时间</th><th>物流单号</th><th>商品摘要</th><th>操作</th></tr></thead>
         <tbody id="ordBody">${ORDER_ROWS.length ? ORDER_ROWS.map(ordRow).join('') : '<tr><td colspan="9"><div class="empty">还没有订单</div></td></tr>'}</tbody>
       </table></div>

@@ -91,15 +91,15 @@ function priceCustPanelHTML() {
       </td>
     </tr>`;
   }).join('');
-  return `<div class="flex mb8" style="flex-wrap:wrap;gap:8px">
+  return `<div class="flex mb8 price-hd" style="flex-wrap:wrap;gap:8px">
       <b>${esc(c.name || '')}</b>
       <span class="tag blue">等级 ${esc(c.level || '—')}</span>
       <span class="tag">${esc(c.settle_mode || '现款')}</span>
-      <span class="kpi-note">专属价 ${prices.length} 条 · 适用阶梯 ${tiers.length} 条 · 生效锁价 ${locks.length} 条</span>
       <span class="spacer"></span>
-      <input placeholder="筛选产品" oninput="priceFilterProd(this)" style="width:180px" />
+      <input class="price-filter" placeholder="筛选产品名称 / 编码" oninput="priceFilterProd(this)" />
     </div>
-    <div style="overflow-x:auto"><table id="priceCustTbl">
+    <div class="kpi-note price-sum">专属价 ${prices.length} 条 · 适用阶梯 ${tiers.length} 条 · 生效锁价 ${locks.length} 条</div>
+    <div class="tbl-wrap"><table id="priceCustTbl">
       <thead><tr><th>产品</th><th>编码</th><th>默认价</th><th>专属价</th><th>阶梯/锁价</th><th>专属价生效期</th><th>操作</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="7"><div class="empty">暂无产品</div></td></tr>'}</tbody>
     </table></div>`;

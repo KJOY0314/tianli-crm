@@ -11,6 +11,7 @@ const q = new URLSearchParams(location.search);
 const user = q.get('u') || 'boss', pass = q.get('p') || '123456', page = q.get('page') || 'cust';
 const W = +(q.get('w') || 390), H = +(q.get('h') || 844);
 const arg = q.get('arg');
+const call = q.get('call');          // 例如 call=custCreate 或 call=orderForm
 const fr = document.getElementById('fr');
 fr.style.width = W + 'px'; fr.style.height = H + 'px';
 (async () => {
@@ -23,13 +24,14 @@ fr.style.width = W + 'px'; fr.style.height = H + 'px';
   fr.onload = () => setTimeout(() => {
     try { fr.contentWindow.go(page, arg === null ? undefined : (isNaN(+arg) ? arg : +arg)); } catch (e) {}
     setTimeout(() => {
-      try {
-        const d = fr.contentWindow.document, w = fr.contentWindow;
-        const tel = d.querySelector('.c-tel');
-        const info = tel ? (getComputedStyle(tel).color + ' | ' + getComputedStyle(tel).borderBottomColor + ' | ' + tel.outerHTML.slice(0, 60)) : 'no .c-tel';
-        document.title = 'M iw=' + w.innerWidth + ' sw=' + d.documentElement.scrollWidth + ' | ' + info;
-      } catch (e) { document.title = 'M err ' + e.message; }
-    }, 1000);
+      if (call) { try { (fr.contentWindow[call] || function () {})(arg === null ? undefined : arg); } catch (e) {} }
+      setTimeout(() => {
+        try {
+          const d = fr.contentWindow.document, w = fr.contentWindow;
+          document.title = 'M iw=' + w.innerWidth + ' sw=' + d.documentElement.scrollWidth;
+        } catch (e) { document.title = 'M err ' + e.message; }
+      }, 800);
+    }, 1200);
   }, 1000);
 })();
 </script></body></html>

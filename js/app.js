@@ -155,7 +155,7 @@ async function go(id, arg) {
   content.innerHTML = '<div class="loading">加载中…</div>';
   content.scrollTop = 0;
   try {
-    content.innerHTML = PAGES_MAP[id] ? await PAGES_MAP[id](arg) : '<div class="empty">页面不存在</div>';
+    content.innerHTML = PAGES_MAP[id] ? await PAGES_MAP[id](arg) : `<div class="empty">页面不存在或已下线<br><br><button class="btn" onclick="go(homePage())">返回首页</button></div>`;
   } catch (e) {
     content.innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
   }
