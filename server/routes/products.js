@@ -3,13 +3,14 @@ const express = require('express');
 const router = express.Router();
 const { query, wrap } = require('../db');
 
-// 列表（支持搜索）
+// 列表（支持搜索；附「可售数量 = 库存 − 安全库存」，无库存行为 null）
 router.get('/', wrap(async (req, res) => {
   const q = req.query.q || '';
   const r = await query(
-    `SELECT * FROM products
-     WHERE ($1 = '' OR name ILIKE '%'||$1||'%' OR sku ILIKE '%'||$1||'%')
-     ORDER BY id`,
+    `SELECT p.*, (s.quantity - s.safety_stock) AS available
+     FROM products p LEFT JOIN stock s ON s.product_id = p.id
+     WHERE ($1 = '' OR p.name ILIKE '%'||$1||'%' OR p.sku ILIKE '%'||$1||'%')
+     ORDER BY p.id`,
     [q]
   );
   res.json(r.rows);

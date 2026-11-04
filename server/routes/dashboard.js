@@ -8,16 +8,16 @@ router.get('/', wrap(async (req, res) => {
   const [sales, payment, newCust, todoVisits, pendingOrders, expiring, overdue, visits] = await Promise.all([
     query(
       `SELECT COALESCE(SUM(oi.qty*oi.price),0) AS v FROM orders o JOIN order_items oi ON oi.order_id=o.id
-       WHERE o.status <> '退货' AND date_trunc('month', o.order_date) = ${month}`
+       WHERE o.status <> '退货' AND date_trunc('month', o.created_at) = ${month}`
     ),
     query(`SELECT COALESCE(SUM(amount),0) AS v FROM payments WHERE date_trunc('month', pay_date) = ${month}`),
     query(`SELECT COUNT(*) AS v FROM customers WHERE date_trunc('month', created_at) = ${month}`),
     query(`SELECT COUNT(*) AS v FROM visits WHERE visit_date = CURRENT_DATE AND status IN ('待打卡','进行中')`),
     query(
-      `SELECT o.id, o.order_no, c.name AS customer_name, o.status,
+      `SELECT o.id, o.order_no, COALESCE(o.customer_name, c.name) AS customer_name, o.status,
               COALESCE((SELECT SUM(oi.qty*oi.price) FROM order_items oi WHERE oi.order_id=o.id),0) AS total
-       FROM orders o JOIN customers c ON c.id=o.customer_id
-       WHERE o.status IN ('待审核','待发货') ORDER BY o.order_date DESC LIMIT 5`
+       FROM orders o LEFT JOIN customers c ON c.id=o.customer_id
+       WHERE o.status IN ('待审核','待发货') ORDER BY o.created_at DESC LIMIT 5`
     ),
     query(
       `SELECT ct.id, c.name AS customer_name, ct.name AS contract_name, ct.end_date

@@ -10,7 +10,7 @@ router.get('/salesperson', wrap(async (req, res) => {
      FROM orders o
      JOIN order_items oi ON oi.order_id = o.id
      JOIN users u ON u.id = o.salesperson_id
-     WHERE o.status <> '退货' AND date_trunc('month', o.order_date) = date_trunc('month', CURRENT_DATE)
+     WHERE o.status <> '退货' AND date_trunc('month', o.created_at) = date_trunc('month', CURRENT_DATE)
      GROUP BY u.name ORDER BY amount DESC`
   );
   res.json(r.rows);
@@ -48,11 +48,11 @@ router.get('/share', wrap(async (req, res) => {
 // 近 6 个月销售额趋势
 router.get('/trend', wrap(async (req, res) => {
   const r = await query(
-    `SELECT to_char(date_trunc('month', o.order_date), 'YYYY-MM') AS month,
+    `SELECT to_char(date_trunc('month', o.created_at), 'YYYY-MM') AS month,
             COALESCE(SUM(oi.qty*oi.price),0) AS amount
      FROM orders o JOIN order_items oi ON oi.order_id = o.id
      WHERE o.status <> '退货'
-       AND o.order_date >= date_trunc('month', CURRENT_DATE) - INTERVAL '5 months'
+       AND o.created_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '5 months'
      GROUP BY 1 ORDER BY 1`
   );
   res.json(r.rows);
