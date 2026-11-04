@@ -10,7 +10,7 @@ PAGES_MAP['accounts'] = async () => {
     <div class="toolbar">
       <input id="acctSearch" placeholder="搜索客户名字 / 登录账号 / 公司" oninput="accountFilter(this)" style="width:260px" />
       <span class="spacer"></span>
-      ${canMg ? '<button class="btn primary" onclick="accountCreate()">＋ 新建客户账号</button>' : '<span class="kpi-note">仅内勤可管理客户账号</span>'}
+      ${canMg ? '<button class="btn primary hide-m" onclick="accountCreate()">＋ 新建客户账号</button><button class="fab" title="新建客户账号" onclick="accountCreate()">＋</button>' : '<span class="kpi-note">仅内勤可管理客户账号</span>'}
     </div>
     <div class="card">
       <table id="acctTbl">

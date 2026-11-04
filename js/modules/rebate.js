@@ -282,6 +282,8 @@ function rebateShow(which) {
     const pane = document.getElementById('rbPane_' + k);
     if (pane) pane.classList.toggle('on', k === which);
   });
+  const fab = document.querySelector('.fab.fab-rebate');
+  if (fab) fab.style.display = which === 'policy' ? '' : 'none';
 }
 
 // ---------- 页面 ----------
@@ -313,7 +315,7 @@ PAGES_MAP['rebate'] = async () => {
 
       <div class="tabpane on" id="rbPane_policy">
         <div class="flex mb8"><span class="muted">返利政策按周期与阶梯计算，生成的台账在「台账」页兑现。</span><span class="spacer"></span>
-          <button class="btn primary" onclick="rebatePolicyForm(0)">新增政策</button></div>
+          <button class="btn primary hide-m" onclick="rebatePolicyForm(0)">新增政策</button></div><button class="fab fab-rebate" title="新增返利政策" onclick="rebatePolicyForm(0)">＋</button>
         <div style="overflow-x:auto"><table>
           <thead><tr><th>名称</th><th>周期</th><th>期间</th><th>基数</th><th>分组</th><th>阶梯</th><th>兑现方式</th><th>状态</th><th>操作</th></tr></thead>
           <tbody>${rebatePolicyRows()}</tbody>

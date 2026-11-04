@@ -124,7 +124,7 @@ PAGES_MAP['announce'] = async () => {
         <span class="muted">公告会展示在客户端与业务员首页，可设置置顶和有效期。</span>
         <span class="spacer"></span>
         <button class="btn" onclick="anReload()">刷新</button>
-        <button class="btn primary" onclick="anForm(0)">新建公告</button>
+        <button class="btn primary hide-m" onclick="anForm(0)">新建公告</button><button class="fab" title="新建公告" onclick="anForm(0)">＋</button>
       </div>
       <div style="overflow-x:auto"><table>
         <thead><tr><th>标题</th><th>类型</th><th>有效期</th><th>状态</th><th>创建人</th><th>创建时间</th><th>操作</th></tr></thead>

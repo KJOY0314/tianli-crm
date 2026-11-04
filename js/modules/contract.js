@@ -7,7 +7,7 @@ PAGES_MAP['contract'] = async () => {
     <div class="toolbar">
       <input placeholder="搜索客户 / 合同编号" oninput="filterTable(this,'ctTbl')" style="width:240px" />
       <span class="spacer"></span>
-      <button class="btn primary" onclick="contractForm(null)">＋ 新建合同</button>
+      <button class="btn primary hide-m" onclick="contractForm(null)">＋ 新建合同</button><button class="fab" title="新建合同" onclick="contractForm(null)">＋</button>
     </div>
     <div class="card">
       <table id="ctTbl">

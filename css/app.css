@@ -383,3 +383,8 @@ body:not(.is-mall) select { cursor:pointer; }
 
 /* 表格内空状态：不要被单元格压成窄条 */
 td > .empty { min-width:240px; margin:6px auto; }
+
+/* 手机端隐藏（交给悬浮按钮） */
+@media (max-width:768px) {
+  .hide-m { display:none !important; }
+}

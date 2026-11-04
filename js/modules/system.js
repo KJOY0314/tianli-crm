@@ -30,7 +30,7 @@ PAGES_MAP['sys'] = async () => {
       <div class="card">
         <div class="card-h">用户与角色</div>
         <div class="card-b">
-          <div class="flex mb8"><button class="btn primary btn-sm" onclick="userForm(null)">＋ 新增用户</button></div>
+          <div class="flex mb8"><button class="btn primary btn-sm hide-m" onclick="userForm(null)">＋ 新增用户</button></div><button class="fab" title="新增用户" onclick="userForm(null)">＋</button>
           <table><thead><tr><th>姓名</th><th>账号</th><th>角色</th><th>数据范围</th><th>状态</th><th>操作</th></tr></thead><tbody>
             ${users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td>${roleLabel(u.role)}</td><td>${esc(u.data_scope)}</td><td>${u.active ? '<span class="tag good">启用</span>' : '<span class="tag serious">停用</span>'}</td><td class="row-actions"><span class="link" onclick="userForm(${u.id})">编辑</span><span class="link danger" onclick="userDel(${u.id})">删除</span></td></tr>`).join('')}
           </tbody></table>

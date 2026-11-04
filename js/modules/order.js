@@ -303,7 +303,7 @@ PAGES_MAP['order'] = async () => {
         </div>
         <span class="spacer"></span>
         <button class="btn" onclick="ordReload()">刷新</button>
-        <button class="btn primary" onclick="orderCreate()">新增订单</button>
+        <button class="btn primary hide-m" onclick="orderCreate()">新增订单</button><button class="fab" title="新增订单" onclick="orderCreate()">＋</button>
       </div>
       <div class="o-range-tip" id="ordRangeTip"></div>
       <div id="ordList">${ordListHTML(ORDER_ROWS)}</div>
