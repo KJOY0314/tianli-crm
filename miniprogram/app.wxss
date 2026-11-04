@@ -1,0 +1,122 @@
+/* 设计令牌：与网页版 css/style.css 的 :root 保持一致 */
+page {
+  --brand: #2a78d6;
+  --page: #f9f9f7;
+  --surface: #ffffff;
+  --surface-2: #f2f2ef;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --border: rgba(11, 11, 11, 0.10);
+  --hairline: #e1e0d9;
+  --good: #1f9d55;
+  --warn: #b7791f;
+  --crit: #d64545;
+
+  background: var(--page);
+  color: var(--ink);
+  font-size: 28rpx;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.55;
+}
+
+/* ---------- 通用 ---------- */
+.page { padding: 24rpx 24rpx 40rpx; }
+.card {
+  background: var(--surface);
+  border-radius: 20rpx;
+  box-shadow: 0 1rpx 2rpx rgba(11, 11, 11, 0.04);
+  margin-bottom: 20rpx;
+  overflow: hidden;
+}
+.card-b { padding: 24rpx; }
+.card-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 24rpx;
+  font-weight: 600;
+  font-size: 30rpx;
+  border-bottom: 1rpx solid var(--hairline);
+}
+.muted { color: var(--muted); }
+.small { font-size: 24rpx; }
+.bold { font-weight: 700; }
+.row { display: flex; align-items: center; }
+.between { display: flex; align-items: center; justify-content: space-between; }
+.gap8 { gap: 16rpx; }
+.mt8 { margin-top: 16rpx; }
+.mt16 { margin-top: 32rpx; }
+.right { text-align: right; }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 84rpx;
+  padding: 0 32rpx;
+  border-radius: 16rpx;
+  border: 1rpx solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 30rpx;
+}
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.block { display: flex; width: 100%; }
+.btn[disabled] { opacity: 0.55; }
+
+/* ---------- 标签 ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 40rpx;
+  padding: 0 14rpx;
+  border-radius: 10rpx;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 22rpx;
+  white-space: nowrap;
+}
+.tag.blue { background: rgba(42, 120, 214, 0.10); color: var(--brand); }
+.tag.good { background: rgba(31, 157, 85, 0.12); color: var(--good); }
+.tag.warn { background: rgba(183, 121, 31, 0.14); color: var(--warn); }
+.tag.crit { background: rgba(214, 69, 69, 0.12); color: var(--crit); }
+
+/* ---------- 空状态 ---------- */
+.empty {
+  margin: 16rpx 0;
+  padding: 64rpx 32rpx;
+  text-align: center;
+  color: var(--muted);
+  font-size: 26rpx;
+  background: var(--surface-2);
+  border: 1rpx dashed var(--hairline);
+  border-radius: 20rpx;
+}
+
+/* ---------- 列表行 ---------- */
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid var(--hairline);
+  gap: 16rpx;
+}
+.cell:last-child { border-bottom: none; }
+.cell .k { color: var(--muted); font-size: 26rpx; flex: none; }
+.cell .v { flex: 1; min-width: 0; text-align: right; }
+.ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ---------- 输入 ---------- */
+.input {
+  height: 92rpx;
+  padding: 0 24rpx;
+  border: 1rpx solid var(--border);
+  border-radius: 16rpx;
+  background: var(--surface);
+  font-size: 30rpx;
+}
+.input.placeholder { color: var(--muted); }

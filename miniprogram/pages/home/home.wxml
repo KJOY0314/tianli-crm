@@ -1,0 +1,75 @@
+<view class="page">
+  <view wx:if="{{err}}" class="empty">{{err}}</view>
+
+  <!-- 客户与授信 -->
+  <view wx:if="{{home}}" class="hero card">
+    <view class="card-b">
+      <view class="between">
+        <view class="min0">
+          <view class="hi">{{greeting}}，{{home.customer.name}}</view>
+          <view class="tags mt8">
+            <text class="tag blue">{{home.customer.level}} 级</text>
+            <text class="tag {{home.customer.settle_mode === '赊销' ? 'warn' : ''}}">{{home.customer.settle_mode}}</text>
+            <text wx:if="{{home.customer.order_locked}}" class="tag crit">已锁单</text>
+          </view>
+        </view>
+        <view class="unread" wx:if="{{home.unread > 0}}" bindtap="viewNotices">{{home.unread}}</view>
+      </view>
+
+      <view wx:if="{{home.customer.order_locked}}" class="locked">
+        账号已被暂停订货，请联系业务员或财务处理欠款后解锁
+      </view>
+
+      <block wx:if="{{home.customer.credit_enabled && home.customer.credit_limit > 0}}">
+        <view class="credit mt16">
+          <view class="between small">
+            <text class="muted">授信可用</text>
+            <text class="muted">额度 ¥{{home.customer.credit_limit}} · 已用 ¥{{home.customer.credit_used}}</text>
+          </view>
+          <view class="bar mt8"><view class="fill {{creditPercent >= 90 ? 'crit' : creditPercent >= 70 ? 'warn' : ''}}" style="width:{{creditPercent}}%"></view></view>
+          <view class="amt mt8">¥{{home.customer.credit_available}}</view>
+        </view>
+      </block>
+      <view wx:else class="cash small muted mt16">当前为现款结算，下单需上传付款凭证</view>
+    </view>
+  </view>
+
+  <!-- 待办 -->
+  <view class="card">
+    <view class="card-h">待办事项 <text class="small muted" bindtap="goTab" data-page="order">查看全部 ›</text></view>
+    <view class="grid">
+      <view class="gitem" wx:for="{{todoList}}" wx:key="k" bindtap="goTab"
+            data-page="{{item.page}}" data-status="{{item.status}}">
+        <view class="gnum {{item.n > 0 ? 'on' : ''}}">{{item.n}}</view>
+        <view class="glabel">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="card">
+    <view class="card-h">快捷入口</view>
+    <view class="quick">
+      <view class="qitem" bindtap="goOrdering"><text class="qi">🛒</text><text>去订货</text></view>
+      <view class="qitem" bindtap="goTab" data-page="fin"><text class="qi">📄</text><text>对账单</text></view>
+      <view class="qitem" bindtap="goTab" data-page="order"><text class="qi">📦</text><text>我的订单</text></view>
+      <view class="qitem" bindtap="callSales"><text class="qi">📞</text><text>联系业务员</text></view>
+    </view>
+  </view>
+
+  <!-- 公告 -->
+  <view class="card">
+    <view class="card-h">厂家公告 <text class="small muted">{{announcements.length}} 条</text></view>
+    <view wx:if="{{!announcements.length}}" class="card-b"><view class="empty">暂无公告</view></view>
+    <view wx:for="{{announcements}}" wx:key="id" class="ann" bindtap="toggleAnn" data-i="{{index}}">
+      <view class="ann-t">
+        <text wx:if="{{item.pinned}}" class="tag warn">置顶</text>
+        <text class="ann-title ellipsis">{{item.title}}</text>
+        <text class="tag">{{item.type}}</text>
+      </view>
+      <view class="ann-c {{item.open ? '' : 'clamp'}}">{{item.content}}</view>
+    </view>
+  </view>
+
+  <view class="foot small muted" bindtap="onLogout">退出登录</view>
+</view>

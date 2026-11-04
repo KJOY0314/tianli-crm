@@ -1,0 +1,23 @@
+.login { min-height: 100vh; padding: 120rpx 48rpx 48rpx; box-sizing: border-box; }
+
+.brand { text-align: center; margin-bottom: 64rpx; }
+.brand .logo {
+  width: 132rpx; height: 132rpx; line-height: 132rpx;
+  margin: 0 auto 24rpx;
+  border-radius: 32rpx;
+  background: var(--brand);
+  color: #fff;
+  font-size: 64rpx;
+  font-weight: 700;
+  text-align: center;
+}
+.brand .name { font-size: 38rpx; font-weight: 700; }
+.brand .sub { margin-top: 12rpx; font-size: 24rpx; color: var(--muted); }
+
+.field { margin-bottom: 28rpx; }
+.field .label { display: block; margin-bottom: 12rpx; font-size: 26rpx; color: var(--muted); }
+.ph { color: #b9b8b2; }
+
+.err { margin-top: 8rpx; color: var(--crit); font-size: 26rpx; }
+
+.foot { margin-top: 40rpx; text-align: center; }

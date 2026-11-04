@@ -1,0 +1,32 @@
+<view class="login">
+  <view class="brand">
+    <view class="logo">醋</view>
+    <view class="name">天立醋业 · 经销商订货</view>
+    <view class="sub">账号由厂家开通，忘记密码请联系业务员</view>
+  </view>
+
+  <view class="form card">
+    <view class="card-b">
+      <view class="field">
+        <text class="label">账号</text>
+        <input class="input" placeholder="请输入登录账号" placeholder-class="ph"
+               value="{{username}}" data-k="username" bindinput="onInput" />
+      </view>
+      <view class="field">
+        <text class="label">密码</text>
+        <input class="input" password placeholder="请输入密码" placeholder-class="ph"
+               value="{{password}}" data-k="password" bindinput="onInput" bindconfirm="onLogin" />
+      </view>
+
+      <view wx:if="{{err}}" class="err">{{err}}</view>
+
+      <button class="btn primary block mt16" loading="{{loading}}" disabled="{{loading}}" bindtap="onLogin">
+        {{loading ? '登录中…' : '登 录'}}
+      </button>
+    </view>
+  </view>
+
+  <view class="foot small muted">
+    服务器：{{baseUrl}}
+  </view>
+</view>

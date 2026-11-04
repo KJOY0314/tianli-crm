@@ -1,0 +1,34 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/home/home",
+    "pages/product/product",
+    "pages/order/order",
+    "pages/fin/fin",
+    "pages/me/me"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "天立订货",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f9f9f7",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#898781",
+    "selectedColor": "#2a78d6",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/home/home", "text": "首页" },
+      { "pagePath": "pages/product/product", "text": "订货" },
+      { "pagePath": "pages/order/order", "text": "订单" },
+      { "pagePath": "pages/fin/fin", "text": "对账" },
+      { "pagePath": "pages/me/me", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}
