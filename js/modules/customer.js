@@ -1,97 +1,270 @@
 // 模块：客户（列表 + 详情 + 增删改）
+// v2.1 视觉：手机端改成「客户信息卡」（名称/标签/联系/授信进度/操作一行到底），
+// 桌面端换成 9 列紧凑表；搜索与等级/结算/锁单筛选即时生效，不再把 13 列拍成 13 行。
 let CUSTOMER_ROWS = [];
+const CUST_FILTER = { q: '', chip: 'all' };
+
+function isPhone() { return window.matchMedia('(max-width: 768px)').matches; }
+
+function custStats() {
+  let credit = 0, locked = 0, used = 0, open = 0;
+  CUSTOMER_ROWS.forEach(c => {
+    const st = custCreditState(c);
+    if (st.settle === '赊销') credit++;
+    if (custLocked(st.locked)) locked++;
+    if (c.login_username) open++;
+    used += st.used;
+  });
+  return { credit, locked, used, open };
+}
+
+function custCreditBar(st) {
+  const pct = st.limit > 0 ? Math.min(100, Math.round(st.used / st.limit * 100)) : 0;
+  const cls = pct >= 90 ? 'crit' : (pct >= 60 ? 'warn' : '');
+  return `<div class="c-bar ${cls}"><i style="width:${pct}%"></i></div>`;
+}
+
+function custMatch(c) {
+  const f = CUST_FILTER;
+  const chip = f.chip || 'all';
+  if (chip !== 'all') {
+    const st = custCreditState(c);
+    if (chip === '赊销') { if (st.settle !== '赊销') return false; }
+    else if (chip === 'lock') { if (!custLocked(st.locked)) return false; }
+    else if (chip === 'open') { if (!c.login_username) return false; }
+    else if (String(c.level || 'C') !== chip) return false;
+  }
+  const q = String(f.q || '').trim().toLowerCase();
+  if (!q) return true;
+  return [c.name, c.contact, c.phone, c.salesperson_name, c.login_username, c.address, c.tag, c.ctype]
+    .some(v => String(v || '').toLowerCase().indexOf(q) >= 0);
+}
+
+// —— 手机端：客户信息卡 ——
+function custCardHTML(c, canMg) {
+  const st = custCreditState(c);
+  const locked = custLocked(st.locked);
+  return `<div class="c-card">
+    <div class="c-top">
+      <div class="c-name">${esc(c.name)}</div>
+      <div class="c-tags">
+        <span class="tag blue">${esc(c.level || 'C')}级</span>
+        ${st.settle === '赊销' ? '<span class="tag warn">赊销</span>' : '<span class="tag">现款</span>'}
+        ${locked ? '<span class="tag crit">锁单</span>' : ''}
+      </div>
+    </div>
+    <div class="c-sub">
+      ${c.contact ? `<span>${esc(c.contact)}</span>` : ''}
+      ${c.phone ? `<a class="c-tel" href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ''}
+      ${c.salesperson_name ? `<span class="muted">${esc(c.salesperson_name)}</span>` : ''}
+      ${c.tag ? `<span class="muted">${esc(c.tag)}</span>` : ''}
+    </div>
+    ${st.limit > 0 ? `<div class="c-credit">
+      <span>可用 <b>¥${money(st.left)}</b></span>
+      <span class="muted">额度 ¥${money(st.limit)} · 已用 ¥${money(st.used)}</span>
+    </div>
+    ${custCreditBar(st)}` : (st.settle === '赊销' ? '<div class="c-credit"><span class="muted">赊销 · 未设授信额度，下单前请先设置额度</span></div>' : '')}
+    <div class="c-foot">
+      <div class="c-state">${statusTag(c.status)}${c.login_username ? '<span class="tag good">账号已开通</span>' : '<span class="tag">未开通账号</span>'}</div>
+      <div class="c-acts">
+        <span class="link" onclick="go('custDetail', ${c.id})">详情</span>
+        ${canMg ? `<span class="link" onclick="custCredit(${c.id})">授信</span>
+        <span class="link" onclick="custEdit(${c.id})">编辑</span>
+        <span class="link" onclick="custAccount(${c.id})">${c.login_username ? '改密' : '开号'}</span>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+// —— 桌面端：紧凑表格（9 列）——
+function custTableHTML(rows, canMg) {
+  return `<div class="card">
+    <div class="tbl-wrap"><table class="tbl tbl-cust">
+      <colgroup><col style="width:19%"><col style="width:6%"><col style="width:6%"><col style="width:11%"><col style="width:14%"><col style="width:6%"><col style="width:8%"><col style="width:7%"><col style="width:23%"></colgroup>
+      <thead><tr><th>客户</th><th>等级</th><th>结算</th><th>授信（可用 / 额度）</th><th>联系人</th><th>业务员</th><th>账号</th><th>状态</th><th class="ta-r">操作</th></tr></thead>
+      <tbody>${rows.map(c => {
+        const st = custCreditState(c);
+        return `<tr>
+          <td><span class="link" onclick="go('custDetail', ${c.id})">${esc(c.name)}</span>
+            <div class="sub">${esc(c.ctype || '')}${c.tag ? ' · ' + esc(c.tag) : ''}${c.address ? ' · ' + esc(c.address) : ''}</div></td>
+          <td><span class="tag blue">${esc(c.level || 'C')}级</span></td>
+          <td>${st.settle === '赊销' ? '<span class="tag warn">赊销</span>' : '<span class="tag">现款</span>'}</td>
+          <td class="num">${st.limit > 0 ? `¥${money(st.left)}<div class="sub">额度 ¥${money(st.limit)} · 已用 ¥${money(st.used)}</div>` : '<span class="muted">未设授信</span>'}</td>
+          <td>${esc(c.contact || '—')}<div class="sub">${esc(c.phone || '')}</div></td>
+          <td>${esc(c.salesperson_name || '—')}</td>
+          <td>${c.login_username ? esc(c.login_username) : '<span class="muted">未开通</span>'}</td>
+          <td>${statusTag(c.status)}${custLocked(st.locked) ? ' <span class="tag crit">锁单</span>' : ''}</td>
+          <td class="row-actions ta-r">
+            <span class="link" onclick="go('custDetail', ${c.id})">查看</span>
+            ${canMg ? `<span class="link" onclick="custCredit(${c.id})">授信</span><span class="link" onclick="custEdit(${c.id})">编辑</span><span class="link" onclick="custAccount(${c.id})">${c.login_username ? '改密' : '开号'}</span><span class="link danger" onclick="custDel(${c.id})">删除</span>` : ''}
+          </td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>
+    ${rows.length ? '' : '<div class="empty">没有匹配的客户</div>'}
+  </div>`;
+}
+
+function custListHTML() {
+  const rows = CUSTOMER_ROWS.filter(custMatch);
+  const canMg = isCustManager();
+  if (isPhone()) {
+    return rows.length ? `<div class="c-list">${rows.map(c => custCardHTML(c, canMg)).join('')}</div>`
+      : '<div class="empty">没有匹配的客户</div>';
+  }
+  return custTableHTML(rows, canMg);
+}
+
+function custFilterSoon() {
+  clearTimeout(custFilterSoon.t);
+  custFilterSoon.t = setTimeout(custFilter, 150);
+}
+
+function custFilter() {
+  const q = document.getElementById('custQ');
+  if (q) CUST_FILTER.q = q.value;
+  const box = document.getElementById('custList');
+  if (box) box.innerHTML = custListHTML();
+  const cnt = document.getElementById('custCnt');
+  if (cnt) {
+    const n = CUSTOMER_ROWS.filter(custMatch).length;
+    const st2 = custStats();
+    const base = `${CUSTOMER_ROWS.length} 家 · 赊销 ${st2.credit} · 锁单 ${st2.locked} · 授信占用 ¥${money(st2.used)}`;
+    cnt.textContent = n === CUSTOMER_ROWS.length ? base : `${base} · 筛出 ${n}`;
+  }
+  applyDataLabels();
+}
+
+function custPickChip(el, key) {
+  CUST_FILTER.chip = key;
+  document.querySelectorAll('#custChips .chip-f').forEach(b => b.classList.toggle('on', b === el));
+  custFilter();
+}
 
 PAGES_MAP['cust'] = async () => {
   CUSTOMER_ROWS = await api('/customers');
   const canMg = isCustManager();
+  const st = custStats();
+  const chips = [['all', '全部'], ['A', 'A 级'], ['B', 'B 级'], ['C', 'C 级'], ['赊销', '赊销'], ['lock', '已锁单'], ['open', '已开号']];
+  CUST_FILTER.q = '';
   return `
-    <div class="toolbar">
-      <input placeholder="搜索客户名称 / 联系人 / 电话" oninput="filterTable(this,'custTbl')" style="width:260px" />
-      <span class="spacer"></span>
-      ${canMg ? '<button class="btn primary" onclick="custCreate()">＋ 新建客户</button>' : '<span class="kpi-note">仅内勤可增删客户</span>'}
+  <div class="pg-hd">
+    <div>
+      <div class="t">客户档案</div>
+      <div class="s" id="custCnt">${CUSTOMER_ROWS.length} 家 · 赊销 ${st.credit} · 锁单 ${st.locked} · 授信占用 ¥${money(st.used)}</div>
     </div>
-    <div class="card">
-      <div style="overflow-x:auto"><table id="custTbl">
-        <thead><tr><th>客户名称</th><th>等级</th><th>类型</th><th>标签</th><th>结算</th><th>授信（额度 / 已用 / 可用）</th><th>联系地址</th><th>联系人</th><th>归属业务员</th><th>登录账号</th><th>合作状态</th><th>状态</th><th>操作</th></tr></thead>
-        <tbody>
-          ${CUSTOMER_ROWS.map(c => `
-            <tr>
-              <td class="link" onclick="go('custDetail', ${c.id})">${esc(c.name)}</td>
-              <td><span class="tag blue">${esc(c.level || 'C')}</span></td>
-              <td><span class="tag ${c.ctype === '经销商' ? 'blue' : ''}">${esc(c.ctype)}</span></td>
-              <td>${esc(c.tag)}</td>
-              <td>${(c.settle_mode || '现款') === '赊销' ? '<span class="tag warn">赊销</span>' : '<span class="tag">现款</span>'}</td>
-              <td>${custCreditCell(c)}</td>
-              <td>${esc(c.address)}</td>
-              <td>${esc(c.contact)}</td>
-              <td>${esc(c.salesperson_name || '')}</td>
-              <td>${c.login_username ? esc(c.login_username) : '<span class="muted">未开通</span>'}</td>
-              <td>${statusTag(c.status)}</td>
-              <td>${custLockTag(c.order_locked)}</td>
-              <td class="row-actions">
-                <span class="link" onclick="go('custDetail', ${c.id})">查看</span>
-                ${canMg ? `<span class="link" onclick="custCredit(${c.id})">授信</span><span class="link" onclick="custEdit(${c.id})">编辑</span><span class="link" onclick="custAccount(${c.id})">${c.login_username ? '重置密码' : '开通账号'}</span><span class="link danger" onclick="custDel(${c.id})">删除</span>` : ''}
-              </td>
-            </tr>`).join('')}
-        </tbody>
-      </table></div>
-      ${CUSTOMER_ROWS.length ? '' : '<div class="empty">暂无客户</div>'}
-    </div>`;
+    ${canMg ? '<button class="btn primary" onclick="custCreate()">＋ 新建客户</button>' : '<span class="kpi-note">仅内勤可增删</span>'}
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat"><b>${CUSTOMER_ROWS.length}</b><span>客户总数</span></div>
+    <div class="stat"><b>${st.credit}</b><span>赊销客户</span></div>
+    <div class="stat"><b>¥${money(st.used)}</b><span>授信占用</span></div>
+    <div class="stat"><b>${st.open}</b><span>已开账号</span></div>
+  </div>
+
+  <div class="list-tools">
+    <div class="search-box">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.6 16.6"/></svg>
+      <input id="custQ" placeholder="搜客户名称 / 联系人 / 电话" oninput="custFilterSoon()" />
+    </div>
+    <div class="chips" id="custChips">
+      ${chips.map(([k, label], i) => `<button class="chip-f${i === 0 ? ' on' : ''}" data-k="${k}" onclick="custPickChip(this,'${k}')">${label}</button>`).join('')}
+    </div>
+  </div>
+
+  <div id="custList">${custListHTML()}</div>
+
+  ${canMg ? '<button class="fab" title="新建客户" onclick="custCreate()">＋</button>' : ''}
+  `;
 };
 
 PAGES_MAP['custDetail'] = async (id) => {
   const c = await api('/customers/' + id);
+  const st = custCreditState(c);
   const canMg = isCustManager();
+  const locked = custLocked(st.locked);
+  const paneTable = (heads, rows, emptyText) => rows && rows.length
+    ? `<div class="tbl-wrap"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+    : `<div class="empty">${emptyText}</div>`;
   return `
-    <div class="flex mb16"><button class="btn" onclick="go('cust')">← 返回列表</button><span class="section-title" style="margin:0">${esc(c.name)}</span>
-      <span class="tag ${c.ctype === '经销商' ? 'blue' : ''}">${esc(c.ctype)}</span>${statusTag(c.status)}
-      <span class="spacer"></span>
-      ${canMg ? `<button class="btn" onclick="custAccount(${c.id})">${c.login_username ? '重置登录密码' : '开通登录账号'}</button>` : ''}
+  <div class="detail-hd">
+    <button class="btn btn-sm" onclick="go('cust')">←</button>
+    <div class="dh-main">
+      <div class="dh-name">${esc(c.name)}
+        <span class="tag blue">${esc(c.level || 'C')}级</span>
+        ${statusTag(c.status)}
+        ${locked ? '<span class="tag crit">已锁单</span>' : ''}
+        ${st.settle === '赊销' ? '<span class="tag warn">赊销</span>' : '<span class="tag">现款</span>'}
+      </div>
+      <div class="dh-sub">
+        ${esc(c.ctype || '')}${c.tag ? ' · ' + esc(c.tag) : ''}
+        ${c.contact ? ' · ' + esc(c.contact) : ''}
+        ${c.phone ? ' · <a href="tel:' + esc(c.phone) + '">' + esc(c.phone) + '</a>' : ''}
+      </div>
     </div>
-    <div class="grid cols-3">
-      <div class="card tile"><div class="label">累计成交（万元）</div><div class="value">${money(c.accumulated)}</div></div>
-      <div class="card tile"><div class="label">应收账款（万元）</div><div class="value">${money(c.receivable)}</div></div>
-      <div class="card tile"><div class="label">近 90 天订单</div><div class="value">${c.orders.length}</div></div>
-    </div>
-    ${custCreditCardHTML(c, canMg)}
-    <div class="card mt16">
-      <div class="card-b" style="padding:0 18px">
-        <div class="tabs">
-          <div class="tab active" onclick="tab(this)">基本信息</div>
-          <div class="tab" onclick="tab(this)">资质归档</div>
-          <div class="tab" onclick="tab(this)">拜访记录</div>
-          <div class="tab" onclick="tab(this)">订单记录</div>
-          <div class="tab" onclick="tab(this)">回款记录</div>
-        </div>
-        <div class="tabpane on" style="padding:8px 0 18px">
-          <div class="form-grid">
-            <div><label>客户名称</label><input value="${esc(c.name)}" disabled></div>
-            <div><label>统一社会信用代码</label><input value="${esc(c.code)}" disabled></div>
-            <div><label>客户类型</label><input value="${esc(c.ctype)}" disabled></div>
-            <div><label>客户标签</label><input value="${esc(c.tag)}" disabled></div>
-            <div><label>联系人</label><input value="${esc(c.contact)}" disabled></div>
-            <div><label>电话</label><input value="${esc(c.phone)}" disabled></div>
-            <div><label>归属业务员</label><input value="${esc(c.salesperson_name || '')}" disabled></div>
-            <div><label>登录账号</label><input value="${esc(c.login_username || '未开通')}" disabled></div>
-            <div class="full"><label>联系地址</label><input value="${esc(c.address)}" disabled></div>
-            <div class="full"><label>经营品牌及体量</label><input value="${esc(c.brand_scale)}" disabled></div>
-          </div>
-        </div>
-        <div class="tabpane" style="padding:8px 0 18px">
-          ${c.files.length ? `<table><tbody>${c.files.map(f => `<tr><td>${esc(f.fname)}</td><td class="muted">${esc(f.ftype)}</td><td>${statusTag(f.status)}</td><td class="muted">${esc(f.note)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">暂无资质附件</div>'}
-        </div>
-        <div class="tabpane" style="padding:8px 0 18px">
-          ${c.visits.length ? `<table><tbody>${c.visits.map(v => `<tr><td>${v.visit_date}</td><td>${esc(v.salesperson_name || '')}</td><td>${esc(v.content)}</td><td>${statusTag(v.status)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">暂无拜访记录</div>'}
-        </div>
-        <div class="tabpane" style="padding:8px 0 18px">
-          ${c.orders.length ? `<table><thead><tr><th>订单号</th><th>金额</th><th>状态</th><th>日期</th></tr></thead><tbody>${c.orders.map(o => `<tr><td>${esc(o.order_no)}</td><td class="num">¥${money(o.total)}</td><td>${statusTag(o.status)}</td><td>${o.order_date}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">暂无订单</div>'}
-        </div>
-        <div class="tabpane" style="padding:8px 0 18px">
-          ${c.payments.length ? `<table><thead><tr><th>回款日期</th><th>金额</th><th>方式</th></tr></thead><tbody>${c.payments.map(p => `<tr><td>${p.pay_date}</td><td class="num">¥${money(p.amount)}</td><td>${esc(p.method)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">暂无回款</div>'}
+    ${canMg ? `<button class="btn btn-sm" onclick="custEdit(${c.id})">编辑</button>` : ''}
+  </div>
+
+  <div class="grid cols-3">
+    <div class="card tile"><div class="label">累计成交（万元）</div><div class="value">${money(c.accumulated)}</div></div>
+    <div class="card tile"><div class="label">应收账款（万元）</div><div class="value">${money(c.receivable)}</div></div>
+    <div class="card tile"><div class="label">近 90 天订单</div><div class="value">${c.orders.length}</div></div>
+  </div>
+
+  <div class="qact">
+    ${canMg ? `<button class="btn" onclick="custCredit(${c.id}, 'detail')">授信设置</button>
+    <button class="btn" onclick="custAccount(${c.id})">${c.login_username ? '重置密码' : '开通账号'}</button>
+    <button class="btn ${locked ? '' : 'danger'}" onclick="custLockDo(${c.id}, ${locked ? 'false' : 'true'}, 'detail')">${locked ? '解锁' : '锁单'}</button>` : ''}
+    <button class="btn" onclick="go('order')">去下单</button>
+  </div>
+
+  ${custCreditCardHTML(c, canMg)}
+
+  <div class="card mt16">
+    <div class="card-b" style="padding:0 18px">
+      <div class="tabs">
+        <div class="tab active" onclick="tab(this)">基本信息</div>
+        <div class="tab" onclick="tab(this)">资质归档</div>
+        <div class="tab" onclick="tab(this)">拜访记录</div>
+        <div class="tab" onclick="tab(this)">订单记录</div>
+        <div class="tab" onclick="tab(this)">回款记录</div>
+      </div>
+      <div class="tabpane on" style="padding:8px 0 18px">
+        <div class="form-grid">
+          <div><label>客户名称</label><input value="${esc(c.name)}" disabled></div>
+          <div><label>统一社会信用代码</label><input value="${esc(c.code)}" disabled></div>
+          <div><label>客户类型</label><input value="${esc(c.ctype)}" disabled></div>
+          <div><label>客户标签</label><input value="${esc(c.tag)}" disabled></div>
+          <div><label>联系人</label><input value="${esc(c.contact)}" disabled></div>
+          <div><label>电话</label><input value="${esc(c.phone)}" disabled></div>
+          <div><label>归属业务员</label><input value="${esc(c.salesperson_name || '')}" disabled></div>
+          <div><label>登录账号</label><input value="${esc(c.login_username || '未开通')}" disabled></div>
+          <div class="full"><label>联系地址</label><input value="${esc(c.address)}" disabled></div>
+          <div class="full"><label>经营品牌及体量</label><input value="${esc(c.brand_scale)}" disabled></div>
         </div>
       </div>
-    </div>`;
+      <div class="tabpane" style="padding:8px 0 18px">
+        ${paneTable(['附件名称', '类型', '状态', '备注'], (c.files || []).map(f => `<tr><td>${esc(f.fname)}</td><td class="muted">${esc(f.ftype)}</td><td>${statusTag(f.status)}</td><td class="muted">${esc(f.note)}</td></tr>`), '暂无资质附件')}
+      </div>
+      <div class="tabpane" style="padding:8px 0 18px">
+        ${paneTable(['拜访日期', '业务员', '沟通内容', '状态'], (c.visits || []).map(v => `<tr><td>${v.visit_date}</td><td>${esc(v.salesperson_name || '')}</td><td>${esc(v.content)}</td><td>${statusTag(v.status)}</td></tr>`), '暂无拜访记录')}
+      </div>
+      <div class="tabpane" style="padding:8px 0 18px">
+        ${paneTable(['订单号', '金额', '状态', '日期'], (c.orders || []).map(o => `<tr><td>${esc(o.order_no)}</td><td class="num">¥${money(o.total)}</td><td>${statusTag(o.status)}</td><td>${o.order_date}</td></tr>`), '暂无订单')}
+      </div>
+      <div class="tabpane" style="padding:8px 0 18px">
+        ${paneTable(['回款日期', '金额', '方式'], (c.payments || []).map(p => `<tr><td>${p.pay_date}</td><td class="num">¥${money(p.amount)}</td><td>${esc(p.method)}</td></tr>`), '暂无回款')}
+      </div>
+    </div>
+  </div>`;
 };
+
+// 横竖屏切换（跨断点）时重画列表，避免手机/桌面布局错位
+window.matchMedia('(max-width: 768px)').addEventListener('change', () => {
+  const box = document.getElementById('custList');
+  if (box) { box.innerHTML = custListHTML(); applyDataLabels(); }
+});
 
 function custCreate() { custForm(null); }
 function custEdit(id) { custForm(CUSTOMER_ROWS.find(r => r.id === id)); }

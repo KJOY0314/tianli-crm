@@ -59,12 +59,12 @@ PAGES_MAP['stock'] = async () => {
       </div>
       <div class="card">
         <table id="stockTbl">
-          <thead><tr><th>存货编码</th><th>货品名称</th><th>分类</th><th>计量单位</th><th>库存数量</th><th>安全库存</th><th>可售数量</th><th>当日初始</th><th>操作</th></tr></thead>
+          <thead><tr><th>货品名称</th><th>存货编码</th><th>分类</th><th>计量单位</th><th>库存数量</th><th>安全库存</th><th>可售数量</th><th>当日初始</th><th>操作</th></tr></thead>
           <tbody>
             ${STOCK_ROWS.map((s, i) => `
               <tr data-idx="${i}">
-                <td class="num">${esc(s.sku)}</td>
                 <td>${esc(s.name)}</td>
+                <td class="num">${esc(s.sku)}</td>
                 <td>${esc(s.category)}</td>
                 <td>${esc(s.spec)}</td>
                 <td class="num" style="${s.quantity < s.safety_stock ? 'color:#d03b3b;font-weight:600' : ''}">${qtyFmt(s.quantity)}</td>
@@ -104,12 +104,12 @@ PAGES_MAP['stock'] = async () => {
     <div class="tabpane" id="stockPane_alerts">
       <div class="card">
         <table>
-          <thead><tr><th>存货编码</th><th>货品名称</th><th>分类</th><th>单位</th><th>库存</th><th>安全库存</th><th>预警线</th><th>可售</th><th>预警原因</th><th>操作</th></tr></thead>
+          <thead><tr><th>货品名称</th><th>存货编码</th><th>分类</th><th>单位</th><th>库存</th><th>安全库存</th><th>预警线</th><th>可售</th><th>预警原因</th><th>操作</th></tr></thead>
           <tbody>
             ${STOCK_ALERTS.map(a => `
               <tr>
-                <td class="num">${esc(a.sku)}</td>
                 <td>${esc(a.name)}</td>
+                <td class="num">${esc(a.sku)}</td>
                 <td>${esc(a.category || '')}</td>
                 <td>${esc(a.unit || a.spec || '')}</td>
                 <td class="num">${qtyFmt(a.quantity)}</td>

@@ -168,6 +168,13 @@ function applyDataLabels() {
     const heads = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
     if (!heads.length) return;
     table.classList.add('as-cards');
+    // 桌面端：给表格套一层横向滚动容器，列宽按内容取，避免窄列被挤成竖排
+    if (!table.parentElement || !table.parentElement.classList.contains('tbl-wrap')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'tbl-wrap';
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    }
     table.querySelectorAll('tbody tr').forEach(tr => {
       Array.from(tr.querySelectorAll('td')).forEach((td, i) => {
         if (!td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i] || '');

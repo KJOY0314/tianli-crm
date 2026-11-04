@@ -39,7 +39,7 @@ PAGES_MAP['prod'] = async () => {
     </div>
     <div class="card">
       <table id="prodTbl">
-        <thead><tr><th>存货编码</th><th>产品名称</th><th>分类</th><th>规格</th><th>单位</th><th>起订量</th><th>经销商价(元)</th><th>零售价(元)</th><th>库存</th><th>状态</th><th>标记</th><th>操作</th></tr></thead>
+        <thead><tr><th>产品名称</th><th>存货编码</th><th>分类</th><th>规格 / 单位</th><th>起订量</th><th>价格(元)</th><th>库存</th><th>状态</th><th>标记</th><th>操作</th></tr></thead>
         <tbody>
           ${PROD_ROWS.map(p => {
             const marks = [];
@@ -47,15 +47,13 @@ PAGES_MAP['prod'] = async () => {
             if (p.seasonal) marks.push('季节性');
             return `
             <tr data-kw="${esc((p.sku || '') + ' ' + (p.name || '')).toLowerCase()}" data-cat="${esc(p.cat_code || '')}">
-              <td class="num">${esc(p.sku)}</td>
               <td>${esc(p.name)}${p.image ? ' <span class="muted">[图]</span>' : ''}</td>
+              <td class="num">${esc(p.sku)}</td>
               <td>${esc(prodCatName(p.cat_code) || p.category || '')}</td>
-              <td>${esc(p.spec)}</td>
-              <td>${esc(p.unit || '箱')}</td>
+              <td>${esc(p.spec || '-')} / ${esc(p.unit || '箱')}</td>
               <td class="num">${p.min_order_qty || 1}</td>
-              <td class="num">${money(p.dist_price)}</td>
-              <td class="num">${money(p.retail_price)}</td>
-              <td class="num">${p.available == null ? '-' : p.available}</td>
+              <td class="num">${money(p.dist_price)}<div class="sub">零售 ${money(p.retail_price)}</div></td>
+              <td class="num">${p.available == null ? '<span class="muted">未建档</span>' : p.available}</td>
               <td>${statusTag(p.status)}</td>
               <td>${marks.length ? marks.map(m => `<span class="tag blue">${m}</span>`).join(' ') : '<span class="muted">-</span>'}</td>
               <td class="row-actions"><span class="link" onclick="prodForm(${p.id})">编辑</span><span class="link danger" onclick="prodDel(${p.id})">删除</span></td>

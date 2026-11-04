@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>shot</title>
+<style>
+  html,body{margin:0;padding:0;background:#fff;overflow:hidden}
+  #fr{display:block;border:0;width:390px;height:844px}
+</style>
+</head><body>
+<iframe id="fr" src="about:blank"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const user = q.get('u') || 'boss', pass = q.get('p') || '123456', page = q.get('page') || 'cust';
+const W = +(q.get('w') || 390), H = +(q.get('h') || 844);
+const arg = q.get('arg');
+const fr = document.getElementById('fr');
+fr.style.width = W + 'px'; fr.style.height = H + 'px';
+(async () => {
+  const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: user, password: pass }) });
+  const j = await r.json();
+  const win = fr.contentWindow;
+  win.localStorage.setItem('crm_token', j.token);
+  win.localStorage.setItem('crm_user', JSON.stringify(j.user));
+  fr.src = '/app/index.html?shot=' + Date.now();
+  fr.onload = () => setTimeout(() => {
+    try { fr.contentWindow.go(page, arg === null ? undefined : (isNaN(+arg) ? arg : +arg)); } catch (e) {}
+    setTimeout(() => {
+      try {
+        const d = fr.contentWindow.document, w = fr.contentWindow;
+        const tel = d.querySelector('.c-tel');
+        const info = tel ? (getComputedStyle(tel).color + ' | ' + getComputedStyle(tel).borderBottomColor + ' | ' + tel.outerHTML.slice(0, 60)) : 'no .c-tel';
+        document.title = 'M iw=' + w.innerWidth + ' sw=' + d.documentElement.scrollWidth + ' | ' + info;
+      } catch (e) { document.title = 'M err ' + e.message; }
+    }, 1000);
+  }, 1000);
+})();
+</script></body></html>
