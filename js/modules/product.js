@@ -11,7 +11,7 @@ PAGES_MAP['prod'] = async () => {
     </div>
     <div class="card">
       <table id="prodTbl">
-        <thead><tr><th>存货编码</th><th>产品名称</th><th>分类</th><th>规格</th><th>箱规</th><th>经销商价(元/箱)</th><th>商超价(元/箱)</th><th>状态</th><th>操作</th></tr></thead>
+        <thead><tr><th>存货编码</th><th>产品名称</th><th>分类</th><th>计量单位</th><th>箱规</th><th>批发价(元)</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
           ${PROD_ROWS.map(p => `
             <tr>
@@ -21,7 +21,6 @@ PAGES_MAP['prod'] = async () => {
               <td>${esc(p.spec)}</td>
               <td>${esc(p.packing)}</td>
               <td class="num">${money(p.dist_price)}</td>
-              <td class="num">${money(p.retail_price)}</td>
               <td>${statusTag(p.status)}</td>
               <td class="row-actions"><span class="link" onclick="prodForm(${p.id})">编辑</span><span class="link danger" onclick="prodDel(${p.id})">删除</span></td>
             </tr>`).join('')}
@@ -41,11 +40,10 @@ function prodForm(id) {
     <div class="form-grid">
       <div><label>存货编码 *</label><input id="f_sku" value="${esc(v.sku || '')}" /></div>
       <div><label>产品名称 *</label><input id="f_name" value="${esc(v.name || '')}" /></div>
-      <div><label>分类</label><select id="f_cat">${sel(['醋类', '饮品类'], v.category || '醋类')}</select></div>
+      <div><label>分类</label><select id="f_cat">${sel(['醋类', '饮品类', '酱油类', '料酒类', '食用油类', '礼盒类', '其他'], v.category || '醋类')}</select></div>
       <div><label>规格</label><input id="f_spec" value="${esc(v.spec || '')}" placeholder="如 500ml 瓶" /></div>
       <div><label>箱规</label><input id="f_pack" value="${esc(v.packing || '')}" placeholder="如 12 瓶/箱" /></div>
-      <div><label>经销商价(元/箱)</label><input id="f_dist" type="number" step="0.01" value="${v.dist_price || ''}" /></div>
-      <div><label>商超价(元/箱)</label><input id="f_retail" type="number" step="0.01" value="${v.retail_price || ''}" /></div>
+      <div><label>批发价(元)</label><input id="f_dist" type="number" step="0.01" value="${v.dist_price || ''}" /></div>
       <div><label>状态</label><select id="f_status">${sel(['在售', '下架'], v.status || '在售')}</select></div>
     </div>
     <div class="foot">
@@ -62,7 +60,7 @@ async function prodSave(id) {
     spec: document.getElementById('f_spec').value.trim(),
     packing: document.getElementById('f_pack').value.trim(),
     dist_price: Number(document.getElementById('f_dist').value) || 0,
-    retail_price: Number(document.getElementById('f_retail').value) || 0,
+    retail_price: Number(document.getElementById('f_dist').value) || 0,
     status: document.getElementById('f_status').value,
   };
   if (!body.sku || !body.name) { toast('存货编码和产品名称不能为空'); return; }

@@ -3,15 +3,16 @@ let CUSTOMER_ROWS = [];
 
 PAGES_MAP['cust'] = async () => {
   CUSTOMER_ROWS = await api('/customers');
+  const canMg = isCustManager();
   return `
     <div class="toolbar">
       <input placeholder="搜索客户名称 / 联系人 / 电话" oninput="filterTable(this,'custTbl')" style="width:260px" />
       <span class="spacer"></span>
-      <button class="btn primary" onclick="custCreate()">＋ 新建客户</button>
+      ${canMg ? '<button class="btn primary" onclick="custCreate()">＋ 新建客户</button>' : '<span class="kpi-note">仅内勤可增删客户</span>'}
     </div>
     <div class="card">
       <table id="custTbl">
-        <thead><tr><th>客户名称</th><th>类型</th><th>标签</th><th>联系地址</th><th>联系人</th><th>归属业务员</th><th>合作状态</th><th>操作</th></tr></thead>
+        <thead><tr><th>客户名称</th><th>类型</th><th>标签</th><th>联系地址</th><th>联系人</th><th>归属业务员</th><th>登录账号</th><th>合作状态</th><th>操作</th></tr></thead>
         <tbody>
           ${CUSTOMER_ROWS.map(c => `
             <tr>
@@ -21,24 +22,27 @@ PAGES_MAP['cust'] = async () => {
               <td>${esc(c.address)}</td>
               <td>${esc(c.contact)}</td>
               <td>${esc(c.salesperson_name || '')}</td>
+              <td>${c.login_username ? esc(c.login_username) : '<span class="muted">未开通</span>'}</td>
               <td>${statusTag(c.status)}</td>
               <td class="row-actions">
                 <span class="link" onclick="go('custDetail', ${c.id})">查看</span>
-                <span class="link" onclick="custEdit(${c.id})">编辑</span>
-                <span class="link danger" onclick="custDel(${c.id})">删除</span>
+                ${canMg ? `<span class="link" onclick="custEdit(${c.id})">编辑</span><span class="link" onclick="custAccount(${c.id})">${c.login_username ? '重置密码' : '开通账号'}</span><span class="link danger" onclick="custDel(${c.id})">删除</span>` : ''}
               </td>
             </tr>`).join('')}
         </tbody>
       </table>
-      ${CUSTOMER_ROWS.length ? '' : '<div class="empty">暂无客户，点击右上角「新建客户」添加</div>'}
+      ${CUSTOMER_ROWS.length ? '' : '<div class="empty">暂无客户</div>'}
     </div>`;
 };
 
 PAGES_MAP['custDetail'] = async (id) => {
   const c = await api('/customers/' + id);
+  const canMg = isCustManager();
   return `
     <div class="flex mb16"><button class="btn" onclick="go('cust')">← 返回列表</button><span class="section-title" style="margin:0">${esc(c.name)}</span>
       <span class="tag ${c.ctype === '经销商' ? 'blue' : ''}">${esc(c.ctype)}</span>${statusTag(c.status)}
+      <span class="spacer"></span>
+      ${canMg ? `<button class="btn" onclick="custAccount(${c.id})">${c.login_username ? '重置登录密码' : '开通登录账号'}</button>` : ''}
     </div>
     <div class="grid cols-3">
       <div class="card tile"><div class="label">累计成交（万元）</div><div class="value">${money(c.accumulated)}</div></div>
@@ -57,11 +61,13 @@ PAGES_MAP['custDetail'] = async (id) => {
         <div class="tabpane on" style="padding:8px 0 18px">
           <div class="form-grid">
             <div><label>客户名称</label><input value="${esc(c.name)}" disabled></div>
+            <div><label>统一社会信用代码</label><input value="${esc(c.code)}" disabled></div>
             <div><label>客户类型</label><input value="${esc(c.ctype)}" disabled></div>
             <div><label>客户标签</label><input value="${esc(c.tag)}" disabled></div>
             <div><label>联系人</label><input value="${esc(c.contact)}" disabled></div>
             <div><label>电话</label><input value="${esc(c.phone)}" disabled></div>
             <div><label>归属业务员</label><input value="${esc(c.salesperson_name || '')}" disabled></div>
+            <div><label>登录账号</label><input value="${esc(c.login_username || '未开通')}" disabled></div>
             <div class="full"><label>联系地址</label><input value="${esc(c.address)}" disabled></div>
             <div class="full"><label>经营品牌及体量</label><input value="${esc(c.brand_scale)}" disabled></div>
           </div>
@@ -132,4 +138,35 @@ async function custDel(id) {
   if (!confirm('确定删除该客户？其关联的合同、订单等也会一并删除。')) return;
   try { await api('/customers/' + id, { method: 'DELETE' }); toast('已删除'); go('cust'); }
   catch (e) { toast(e.message); }
+}
+
+// 开通 / 重置客户登录账号（角色固定「客户」，自动绑定本客户档案）
+async function custAccount(id) {
+  let c = CUSTOMER_ROWS.find(r => r.id === id);
+  if (!c) c = await api('/customers/' + id);
+  const isReset = !!c.login_username;
+  openModal(`
+    <h3>${isReset ? '重置客户登录密码' : '开通客户登录账号'}</h3>
+    <div class="kpi-note mb8">客户「${esc(c.name)}」登录后仅可自助下单、查看自己的订单。</div>
+    <div class="form-grid">
+      <div><label>登录账号 *</label><input id="a_username" value="${esc(c.login_username || '')}" ${isReset ? 'disabled' : ''} /></div>
+      <div><label>密码 *</label><input id="a_password" type="password" placeholder="至少 6 位" /></div>
+    </div>
+    <div class="foot">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn primary" onclick="custAccountSave(${id})">${isReset ? '重置密码' : '开通账号'}</button>
+    </div>`);
+}
+
+async function custAccountSave(id) {
+  const username = document.getElementById('a_username').value.trim();
+  const password = document.getElementById('a_password').value;
+  if (!username || !password) { toast('请填写账号和密码'); return; }
+  if (password.length < 6) { toast('密码至少 6 位'); return; }
+  try {
+    const r = await api('/customers/' + id + '/account', { method: 'POST', body: { username, password } });
+    closeModal();
+    toast(r.created ? '已开通，客户可用「' + r.username + '」登录' : '密码已重置');
+    go('cust');
+  } catch (e) { toast(e.message); }
 }

@@ -23,7 +23,7 @@ function statusTag(s) {
   const m = {
     '合作中':'good','潜在':'warn','暂停':'serious',
     '在售':'good','下架':'serious',
-    '待审核':'warn','待发货':'blue','已发货':'serious','已签收':'good','退货':'crit',
+    '待审核':'warn','审核通过':'good','待发货':'blue','已发货':'serious','已签收':'good','退货':'crit',
     '有效':'good','即将到期':'warn','已到期':'crit',
     '已完成':'good','进行中':'blue','待打卡':'serious',
     '正常':'good','已逾期':'warn','严重逾期':'crit',
@@ -61,21 +61,36 @@ function logout() {
   document.getElementById('app').classList.remove('on');
 }
 
+// 移动端侧栏开关
+function toggleSidebar() {
+  document.getElementById('app').classList.toggle('nav-open');
+}
+
 function roleLabel(role) {
-  const m = { '老板':'管理层', '销售总监':'销售总监', '销售经理':'销售经理', '业务员':'业务员', '销售内勤':'销售内勤' };
+  const m = { '老板':'老板', '管理层':'管理层', '财务':'财务', '内勤':'内勤', '业务员':'业务员', '客户':'客户' };
   return m[role] || role;
 }
+
+// 客户增减管理权限：仅内勤（及老板）可新增/编辑/删除客户、开通账号
+function isCustManager() {
+  const r = CURRENT_USER && CURRENT_USER.role;
+  return r === '内勤' || r === '老板';
+}
+
+// 登录后默认落地页：客户进「订单」下单，员工进「工作台」
+function homePage() { return (CURRENT_USER && CURRENT_USER.role === '客户') ? 'order' : 'dash'; }
 
 // ===== 导航（含角色可见性） =====
 const PAGES = [
   { id:'dash', name:'工作台', ic:'▦', title:'工作台', roles:['老板','销售总监','销售经理'] },
   { id:'cust', name:'客户', ic:'☰', title:'客户管理', roles:['老板','销售总监','销售经理','业务员'] },
+  { id:'accounts', name:'客户账号', ic:'👤', title:'客户账号管理', roles:['老板','管理层','财务','内勤','业务员'] },
   { id:'prod', name:'产品', ic:'▤', title:'产品管理', roles:['老板','销售总监','销售经理','销售内勤'] },
+  { id:'stock', name:'库存', ic:'▥', title:'库存管理', roles:['老板','管理层','财务','内勤','业务员'] },
   { id:'contract', name:'合同', ic:'▤', title:'经销合同', roles:['老板','销售总监','销售经理','销售内勤'] },
   { id:'order', name:'订单', ic:'▦', title:'订单管理', roles:['老板','销售总监','销售经理','业务员','销售内勤'] },
   { id:'visit', name:'拜访', ic:'◎', title:'渠道动销', roles:['老板','销售总监','销售经理','业务员'] },
-  { id:'fin', name:'财务', ic:'¥', title:'财务管理', roles:['老板','销售总监','销售内勤'] },
-  { id:'report', name:'报表', ic:'▥', title:'报表分析', roles:['老板','销售总监','销售经理'] },
+  // 财务(fin)/报表(report) 暂缓上线：仅从导航移除，后端与页面代码保留，后续可随时恢复
   { id:'sys', name:'系统', ic:'⚙', title:'系统管理', roles:['老板','销售总监'] },
 ];
 
@@ -83,20 +98,29 @@ const PAGES_MAP = {};
 
 function visiblePages() {
   const role = CURRENT_USER ? CURRENT_USER.role : '老板';
-  return PAGES.filter(p => p.roles.length === 0 || p.roles.includes(role));
+  if (role === '客户') return PAGES.filter(p => p.id === 'order'); // 客户只能下单 / 看自己的订单
+  return PAGES; // 员工不分职级，全部模块可见
 }
 
 function renderNav() {
   document.getElementById('nav').innerHTML = visiblePages().map(p =>
     `<div class="nav-item" data-page="${p.id}" onclick="go('${p.id}')"><span class="ic">${p.ic}</span>${p.name}</div>`
   ).join('');
+  // 底部 tabbar（手机端主导航）：工作台 / 订单 / 客户 / 拜访 + 更多（按角色可见性过滤）
+  const vis = visiblePages().map(p => p.id);
+  const tabs = ['dash', 'order', 'cust', 'visit'].filter(id => vis.includes(id));
+  document.getElementById('tabbar').innerHTML =
+    tabs.map(id => { const p = PAGES.find(x => x.id === id); return `<div class="tb-item" data-page="${id}" onclick="go('${id}')"><span class="tb-ic">${p.ic}</span><span class="tb-label">${p.name}</span></div>`; }).join('') +
+    `<div class="tb-item" onclick="toggleSidebar()"><span class="tb-ic">☰</span><span class="tb-label">更多</span></div>`;
 }
 
 // 页面跳转（arg 用于详情页等）
 async function go(id, arg) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === id));
+  document.querySelectorAll('.tb-item').forEach(n => n.classList.toggle('active', n.dataset.page === id));
   const p = PAGES.find(x => x.id === id);
   document.getElementById('pageTitle').textContent = p ? p.title : '详情';
+  document.getElementById('app').classList.remove('nav-open');
   const content = document.getElementById('content');
   content.innerHTML = '<div class="loading">加载中…</div>';
   content.scrollTop = 0;
@@ -105,6 +129,21 @@ async function go(id, arg) {
   } catch (e) {
     content.innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
   }
+  applyDataLabels();
+}
+
+// 手机端：给有表头的表格加 data-label + as-cards，CSS 负责把表格渲染成卡片列表（桌面不受影响）
+function applyDataLabels() {
+  document.querySelectorAll('table').forEach(table => {
+    const heads = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
+    if (!heads.length) return;
+    table.classList.add('as-cards');
+    table.querySelectorAll('tbody tr').forEach(tr => {
+      Array.from(tr.querySelectorAll('td')).forEach((td, i) => {
+        if (!td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i] || '');
+      });
+    });
+  });
 }
 
 async function doLogin() {
@@ -121,15 +160,17 @@ async function doLogin() {
     document.getElementById('userName').textContent = data.user.name;
     document.getElementById('userRole').textContent = roleLabel(data.user.role);
     renderNav();
-    go('dash');
+    go(homePage());
   } catch (e) { toast(e.message); }
 }
 
 // ===== 通用弹窗 =====
 function openModal(html, width) {
   const w = document.getElementById('modalWrap');
-  w.innerHTML = '<div class="modal" style="width:' + (width || 560) + 'px">' + html + '</div>';
+  w.innerHTML = '<div class="modal" style="width:' + (width || 560) + 'px">' +
+    '<button class="modal-close" onclick="closeModal()" aria-label="关闭">✕</button>' + html + '</div>';
   w.classList.add('on');
+  applyDataLabels();
 }
 function closeModal() { document.getElementById('modalWrap').classList.remove('on'); }
 
@@ -182,19 +223,6 @@ function shareChart(rows) {
     return `<span class="li"><span class="sw" style="background:${colors[i % colors.length]}"></span>${esc(r.name)} · ${pct}%</span>`;
   }).join('');
   return `<div class="hstack">${segs}</div><div class="legend">${legend}</div>`;
-}
-
-// ===== 定位打卡 =====
-function punch(customerId) {
-  if (!navigator.geolocation) { toast('此设备不支持定位'); return; }
-  navigator.geolocation.getCurrentPosition(async pos => {
-    try {
-      await api('/visits/punches', { method: 'POST', body: { customer_id: customerId, lat: String(pos.coords.latitude), lng: String(pos.coords.longitude) } });
-      toast('✅ 打卡成功，已记录定位');
-      const page = document.querySelector('.nav-item.active');
-      if (page) go(page.dataset.page);
-    } catch (e) { toast(e.message); }
-  }, () => toast('定位失败：请允许浏览器获取位置'), { enableHighAccuracy: true });
 }
 
 // 启动：有登录态则直接进入
