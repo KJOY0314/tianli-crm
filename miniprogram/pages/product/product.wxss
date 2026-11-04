@@ -92,3 +92,18 @@
 .ci { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; padding: 20rpx 0; border-bottom: 1rpx solid var(--hairline); }
 .ci-name { font-size: 28rpx; font-weight: 600; }
 .min0 { min-width: 0; flex: 1; }
+
+/* 商品详情弹层 */
+.more { font-size: 22rpx; color: var(--brand); margin-left: 10rpx; }
+.sheet.detail { max-height: 76vh; }
+.d-name { font-size: 32rpx; font-weight: 700; line-height: 1.4; margin-bottom: 6rpx; }
+.d-price .amt { font-size: 44rpx; font-weight: 700; color: #d33a3a; }
+.d-rows { border-top: 1rpx solid var(--hairline); }
+.d-row {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 14rpx 0; border-bottom: 1rpx solid var(--hairline); font-size: 27rpx;
+}
+.d-row .k { color: var(--muted); }
+.d-row .v { font-variant-numeric: tabular-nums; }
+.d-sec { margin-top: 20rpx; font-size: 26rpx; font-weight: 600; }
+.d-foot { padding: 16rpx 0 4rpx; }

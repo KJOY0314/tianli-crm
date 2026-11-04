@@ -33,3 +33,14 @@
 }
 .o-more { margin-left: auto; font-size: 26rpx; color: var(--brand); }
 .link { color: var(--brand); }
+
+/* 订单搜索 */
+.osearch { position: relative; margin-bottom: 16rpx; }
+.osearch-in {
+  height: 72rpx; padding: 0 56rpx 0 24rpx; font-size: 27rpx;
+  background: var(--surface); border: 1rpx solid var(--border); border-radius: 999rpx;
+}
+.osearch-x {
+  position: absolute; right: 20rpx; top: 50%; transform: translateY(-50%);
+  font-size: 34rpx; color: var(--muted); padding: 0 8rpx;
+}

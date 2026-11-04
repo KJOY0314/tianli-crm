@@ -89,6 +89,16 @@
       </view>
     </view>
 
+    <!-- 售后 -->
+    <view class="card">
+      <view class="card-b">
+        <view class="between" bindtap="goAftersales">
+          <text class="bold">我的售后</text>
+          <text class="small muted">破损 / 少货申报记录 ›</text>
+        </view>
+      </view>
+    </view>
+
     <!-- 消息 -->
     <view class="card">
       <view class="card-b">

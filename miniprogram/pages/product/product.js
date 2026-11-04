@@ -15,6 +15,9 @@ Page({
     cartCount: 0,
     cartTotal: '¥0.00',
     showCart: false,
+    showDetail: false,
+    detail: null,
+    detailTiers: [],
     cid: 0,
     settle: '现款',
   },
@@ -147,6 +150,41 @@ Page({
     const left = (this.data.cart || []).find(c => c.product_id === id);
     const list = this.data.list.map(x => (x.id === id ? { ...x, qty: left ? left.qty : 0 } : x));
     this.setData({ list });
+  },
+
+  openDetail(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.showLoading({ title: '加载中', mask: true });
+    get('/api/mall/products/' + id).then((d) => {
+      wx.hideLoading();
+      const tiers = (d.tiers || []).map(t => ({
+        range: '满 ' + t.min_qty + ' ' + (d.unit || '') + (t.max_qty ? ' ~ ' + t.max_qty : ' 以上'),
+        price: t.price,
+      }));
+      this.setData({
+        showDetail: true,
+        detail: {
+          ...d,
+          stockText: (d.available > 0 ? '库存 ' + d.available : '缺货（可预订）'),
+          lockText: d.has_lock && d.lock ? ('已锁价至 ' + (d.lock.end_date || '')) : '',
+        },
+        detailTiers: tiers,
+      });
+    }).catch(() => wx.hideLoading());
+  },
+
+  closeDetail() {
+    this.setData({ showDetail: false });
+  },
+
+  addFromDetail() {
+    const d = this.data.detail;
+    if (!d) return;
+    const p = this.data.list.find(x => x.id === d.id) || {
+      id: d.id, name: d.name, price: d.price, unit: d.unit, min_order_qty: d.min_order_qty,
+    };
+    this.addToCart(p);
+    this.setData({ showDetail: false });
   },
 
   toggleCart() {

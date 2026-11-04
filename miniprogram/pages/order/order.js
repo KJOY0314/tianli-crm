@@ -21,6 +21,7 @@ Page({
     loading: false,
     noMore: false,
     err: '',
+    q: '',
   },
 
   onShow() {
@@ -51,6 +52,19 @@ Page({
     this.setData({ status, page: 1, rows: [], noMore: false }, () => this.load(true));
   },
 
+  onSearch(e) {
+    this.setData({ q: e.detail.value });
+    clearTimeout(this._qt);
+    this._qt = setTimeout(() => {
+      this.setData({ page: 1, rows: [], noMore: false }, () => this.load(true));
+    }, 350);
+  },
+
+  clearSearch() {
+    if (!this.data.q) return;
+    this.setData({ q: '', page: 1, rows: [], noMore: false }, () => this.load(true));
+  },
+
   async load(reset) {
     if (this.data.loading) return;
     const page = reset ? 1 : this.data.page + 1;
@@ -58,6 +72,7 @@ Page({
     try {
       const q = [];
       if (this.data.status) q.push('status=' + encodeURIComponent(this.data.status));
+      if ((this.data.q || '').trim()) q.push('q=' + encodeURIComponent(this.data.q.trim()));
       q.push('page=' + page, 'pageSize=' + this.data.pageSize);
       const res = await get('/api/mall/orders?' + q.join('&'));
       const rows = (res.rows || []).map(o => ({

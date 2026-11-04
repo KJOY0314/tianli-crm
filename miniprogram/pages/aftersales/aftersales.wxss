@@ -1,0 +1,6 @@
+.between { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.bold { font-weight: 600; }
+.kv { display: flex; align-items: baseline; justify-content: space-between; }
+.amt { font-size: 30rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ops { display: flex; justify-content: flex-end; margin-top: 12rpx; }
+.link { color: var(--brand); font-size: 26rpx; }

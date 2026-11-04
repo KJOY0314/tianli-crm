@@ -112,6 +112,10 @@ Page({
     wx.makePhoneCall({ phoneNumber: s.phone });
   },
 
+  goAftersales() {
+    wx.navigateTo({ url: '/pages/aftersales/aftersales' });
+  },
+
   goNotices() {
     wx.navigateTo({ url: '/pages/notices/notices' });
   },

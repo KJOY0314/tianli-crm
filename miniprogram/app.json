@@ -11,7 +11,8 @@
     "pages/aftersale/aftersale",
     "pages/statement/statement",
     "pages/address/address",
-    "pages/notices/notices"
+    "pages/notices/notices",
+    "pages/aftersales/aftersales"
   ],
   "window": {
     "backgroundTextStyle": "dark",

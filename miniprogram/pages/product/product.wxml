@@ -17,7 +17,7 @@
   <view class="plist">
     <view class="pcard" wx:for="{{list}}" wx:key="id">
       <view class="p-top">
-        <view class="p-name">{{item.name}}</view>
+        <view class="p-name" bindtap="openDetail" data-id="{{item.id}}">{{item.name}}<text class="more">详情 ›</text></view>
         <text wx:if="{{item.is_gift}}" class="tag warn">赠品</text>
         <text wx:if="{{item.seasonal}}" class="tag">节庆</text>
       </view>
@@ -48,6 +48,44 @@
       <text class="cb-t">{{cartTotal}}</text>
     </view>
     <button class="btn primary cb-go" bindtap="goCheckout">去结算</button>
+  </view>
+
+  <view wx:if="{{showDetail}}" class="mask" bindtap="closeDetail"></view>
+  <view class="sheet detail {{showDetail ? 'on' : ''}}">
+    <block wx:if="{{detail}}">
+      <view class="sheet-h">
+        <text>商品详情</text>
+        <text class="link" bindtap="closeDetail">关闭</text>
+      </view>
+      <scroll-view scroll-y class="sheet-body">
+        <view class="d-name">{{detail.name}}</view>
+        <view class="small muted">{{detail.sku}} · {{detail.spec}} · 单位 {{detail.unit}}</view>
+
+        <view class="d-price mt16">
+          <text class="amt">{{detail.price}}</text>
+          <text class="small muted"> 元/{{detail.unit}}</text>
+          <text wx:if="{{detail.base_price}}" class="small muted"> · 原价 {{detail.base_price}}</text>
+        </view>
+        <view class="small muted mt8">价格来源：{{detail.price_source}}{{detail.lockText ? ' · ' + detail.lockText : ''}}</view>
+
+        <view class="d-rows mt16">
+          <view class="d-row"><text class="k">起订量</text><text class="v">{{detail.min_order_qty}} {{detail.unit}}</text></view>
+          <view class="d-row"><text class="k">库存</text><text class="v">{{detail.stockText}}</text></view>
+          <view class="d-row"><text class="k">分类</text><text class="v">{{detail.category || '—'}}</text></view>
+          <view class="d-row" wx:if="{{detail.is_gift}}"><text class="k">类型</text><text class="v">赠品（0 元）</text></view>
+        </view>
+
+        <block wx:if="{{detailTiers.length}}">
+          <view class="d-sec">阶梯价</view>
+          <view class="d-row" wx:for="{{detailTiers}}" wx:key="index">
+            <text class="k">{{item.range}}</text><text class="v">{{item.price}} 元</text>
+          </view>
+        </block>
+      </scroll-view>
+      <view class="d-foot">
+        <button class="btn primary block" bindtap="addFromDetail">加入购物车</button>
+      </view>
+    </block>
   </view>
 
   <view wx:if="{{showCart}}" class="mask" bindtap="toggleCart"></view>

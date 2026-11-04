@@ -4,6 +4,11 @@
           bindtap="pickTab" data-key="{{item.key}}">{{item.label}}</view>
   </scroll-view>
 
+  <view class="osearch">
+    <input class="osearch-in" placeholder="搜索单号 / 商品 / 物流单号" value="{{q}}" bindinput="onSearch" confirm-type="search" />
+    <text wx:if="{{q}}" class="osearch-x" bindtap="clearSearch">×</text>
+  </view>
+
   <view wx:if="{{err}}" class="empty">{{err}}</view>
 
   <view wx:if="{{!loading && !rows.length}}" class="empty">

@@ -1,0 +1,23 @@
+<view class="page">
+  <view wx:if="{{err}}" class="empty">{{err}}</view>
+  <view wx:if="{{!loading && !rows.length}}" class="empty">
+    还没有售后记录
+    <view class="small muted mt8">订单详情页里可以对破损/少货提交售后</view>
+  </view>
+
+  <view class="card" wx:for="{{rows}}" wx:key="id" bindtap="openOrder" data-id="{{item.order_id}}">
+    <view class="card-b">
+      <view class="between">
+        <text class="bold">{{item.as_no}}</text>
+        <text class="tag {{item.statusStyle}}">{{item.status}}</text>
+      </view>
+      <view class="small muted mt8">{{item.type}} · 诉求 {{item.demand}} · {{item.timeText}}</view>
+      <view class="kv mt8">
+        <text class="muted small">售后金额</text>
+        <text class="amt">{{item.amount}}</text>
+      </view>
+      <view wx:if="{{item.review_note}}" class="small mt8">处理说明：{{item.review_note}}</view>
+      <view class="ops"><text class="link">查看订单 ›</text></view>
+    </view>
+  </view>
+</view>
