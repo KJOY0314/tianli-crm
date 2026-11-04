@@ -841,3 +841,5 @@ body:not(.is-mall) .sidebar .brand-logo { width: 138px; }
 body:not(.is-mall) .nav-sec { margin: 12px 8px 5px; }
 body:not(.is-mall) .nav-item { padding: 7px 9px; font-size: 13px; }
 body:not(.is-mall) .nav-item .ic { width: 22px; height: 22px; font-size: 11px; border-radius: 6px; }
+
+body:not(.is-mall) .tbl-cust th { word-break: normal; }
