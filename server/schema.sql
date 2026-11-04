@@ -18,6 +18,7 @@ DROP TABLE IF EXISTS payments CASCADE;
 DROP TABLE IF EXISTS rebates CASCADE;
 DROP TABLE IF EXISTS damage_compensations CASCADE;
 DROP TABLE IF EXISTS customers CASCADE;
+DROP TABLE IF EXISTS stock CASCADE;
 DROP TABLE IF EXISTS products CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 
@@ -29,7 +30,7 @@ CREATE TABLE users (
   username TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
   name TEXT NOT NULL,
-  role TEXT NOT NULL,                 -- 老板/销售总监/销售经理/业务员/销售内勤
+  role TEXT NOT NULL,                 -- 老板/管理层/财务/内勤/业务员/客户
   data_scope TEXT NOT NULL DEFAULT '',
   active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -47,11 +48,19 @@ CREATE TABLE customers (
   contact TEXT NOT NULL DEFAULT '',
   phone TEXT NOT NULL DEFAULT '',
   salesperson_id INT REFERENCES users(id),
+  code TEXT,                                          -- 客商编码（统一社会信用代码，导入/查重用）
   status TEXT NOT NULL DEFAULT '合作中',     -- 合作中/潜在/暂停
   brand_scale TEXT NOT NULL DEFAULT '',
   accumulated NUMERIC(14,2) NOT NULL DEFAULT 0,   -- 累计成交（万元）
   receivable NUMERIC(14,2) NOT NULL DEFAULT 0,    -- 应收账款（万元）
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 客户账号 ↔ 公司（客商）关联：一个账号可挂多家公司，一家公司只归属一个账号
+CREATE TABLE customer_companies (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  customer_id INT NOT NULL UNIQUE REFERENCES customers(id) ON DELETE CASCADE
 );
 
 CREATE TABLE customer_files (
@@ -80,6 +89,18 @@ CREATE TABLE products (
 );
 
 -- ============================================================
+-- 库存（每日早间从 ERP 导入，白天下单扣减，晚间导出回传）
+-- ============================================================
+CREATE TABLE stock (
+  id SERIAL PRIMARY KEY,
+  product_id INT NOT NULL UNIQUE REFERENCES products(id) ON DELETE CASCADE,
+  quantity NUMERIC(12,2) NOT NULL DEFAULT 0,     -- 当前库存（导入后随订单增减）
+  initial_qty NUMERIC(12,2) NOT NULL DEFAULT 0,  -- 当日早间导入的初始库存
+  safety_stock NUMERIC(12,2) NOT NULL DEFAULT 0, -- 安全库存（冗余量，应急发货用，不对客户展示）
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ============================================================
 -- 经销合同（仅有效期）
 -- ============================================================
 CREATE TABLE contracts (
@@ -93,18 +114,20 @@ CREATE TABLE contracts (
 );
 
 -- ============================================================
--- 订单（不扣库存）+ 明细
+-- 订单（下单即扣库存）+ 明细
 -- ============================================================
 CREATE TABLE orders (
   id SERIAL PRIMARY KEY,
   order_no TEXT UNIQUE NOT NULL,
-  customer_id INT NOT NULL REFERENCES customers(id),
-  otype TEXT NOT NULL DEFAULT '正常销售',    -- 正常销售/促销/样品/退货
-  salesperson_id INT REFERENCES users(id),
+  customer_id INT REFERENCES customers(id),          -- 可空：客户自助下单时无对应客户档案
+  customer_name TEXT NOT NULL DEFAULT '',             -- 下单人姓名（=当前账户）
+  ship_date DATE,                                      -- 预期发货时间（客户自选）
+  salesperson_id INT REFERENCES users(id),             -- 保留：内部下单 / 历史数据
+  created_by INT REFERENCES users(id),                 -- 下单人（客户自助下单=客户账号；用于客户只看自己的订单）
+  pay_voucher TEXT NOT NULL DEFAULT '',                -- 支付凭证图片路径（/uploads/...）
   remark TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT '待审核',     -- 待审核/待发货/已发货/已签收/退货
-  order_date DATE NOT NULL DEFAULT CURRENT_DATE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  status TEXT NOT NULL DEFAULT '待审核',               -- 待审核/待发货/已发货
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()        -- 下单时间
 );
 
 CREATE TABLE order_items (
@@ -138,9 +161,13 @@ CREATE TABLE punches (
   id SERIAL PRIMARY KEY,
   salesperson_id INT REFERENCES users(id),
   customer_id INT REFERENCES customers(id),
+  customer_name TEXT NOT NULL DEFAULT '',  -- 手动填写的拜访客户名称
   punch_time TIMESTAMPTZ NOT NULL DEFAULT now(),
   lat TEXT NOT NULL DEFAULT '',
-  lng TEXT NOT NULL DEFAULT ''
+  lng TEXT NOT NULL DEFAULT '',
+  location TEXT NOT NULL DEFAULT '',       -- 位置描述（水印/记录用，GPS 或手动填写）
+  photos TEXT NOT NULL DEFAULT '',   -- 现场照片（逗号分隔 /uploads/... 路径）
+  note TEXT NOT NULL DEFAULT ''      -- 打卡备注
 );
 
 -- ============================================================
@@ -231,12 +258,12 @@ INSERT INTO contracts (customer_id, contract_no, name, start_date, end_date, sta
  ((SELECT id FROM customers WHERE name='家乐福(华东)'),      'HT-2023-004', 'KA 直供合同',    '2023-06-01', '2026-05-31', '有效');
 
 -- 订单 + 明细
-INSERT INTO orders (order_no, customer_id, otype, salesperson_id, remark, status, order_date) VALUES
- ('ORD-20260819-03', (SELECT id FROM customers WHERE name='华北总经销 王建国'), '正常销售', (SELECT id FROM users WHERE username='zhang'), '', '待审核', '2026-08-19'),
- ('ORD-20260818-07', (SELECT id FROM customers WHERE name='永辉超市(华北)'),    '正常销售', (SELECT id FROM users WHERE username='li'),    '', '待发货', '2026-08-18'),
- ('ORD-20260815-02', (SELECT id FROM customers WHERE name='海底捞(华北区)'),    '正常销售', (SELECT id FROM users WHERE username='li'),    '', '已发货', '2026-08-15'),
- ('ORD-20260810-01', (SELECT id FROM customers WHERE name='华北总经销 王建国'), '正常销售', (SELECT id FROM users WHERE username='zhang'), '', '已签收', '2026-08-10'),
- ('ORD-20260808-05', (SELECT id FROM customers WHERE name='家乐福(华东)'),      '退货',     (SELECT id FROM users WHERE username='zhao'),  '', '退货',   '2026-08-08');
+INSERT INTO orders (order_no, customer_id, customer_name, ship_date, salesperson_id, remark, status, created_at) VALUES
+ ('ORD-20260819-03', (SELECT id FROM customers WHERE name='华北总经销 王建国'), '华北总经销 王建国', '2026-08-25', (SELECT id FROM users WHERE username='zhang'), '', '待审核', '2026-08-19 09:00:00+08'),
+ ('ORD-20260818-07', (SELECT id FROM customers WHERE name='永辉超市(华北)'),    '永辉超市(华北)',    '2026-08-22', (SELECT id FROM users WHERE username='li'),    '', '待发货', '2026-08-18 10:00:00+08'),
+ ('ORD-20260815-02', (SELECT id FROM customers WHERE name='海底捞(华北区)'),    '海底捞(华北区)',    '2026-08-19', (SELECT id FROM users WHERE username='li'),    '', '已发货', '2026-08-15 11:00:00+08'),
+ ('ORD-20260810-01', (SELECT id FROM customers WHERE name='华北总经销 王建国'), '华北总经销 王建国', '2026-08-14', (SELECT id FROM users WHERE username='zhang'), '', '已签收', '2026-08-10 08:00:00+08'),
+ ('ORD-20260808-05', (SELECT id FROM customers WHERE name='家乐福(华东)'),      '家乐福(华东)',      NULL,         (SELECT id FROM users WHERE username='zhao'),  '', '退货',   '2026-08-08 15:00:00+08');
 
 INSERT INTO order_items (order_id, product_id, unit, qty, price, gift, remark) VALUES
  ((SELECT id FROM orders WHERE order_no='ORD-20260819-03'), (SELECT id FROM products WHERE sku='0101010047'), '箱', 980, 96.00, 0, ''),
