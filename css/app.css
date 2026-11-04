@@ -846,23 +846,23 @@ body:not(.is-mall) .tbl-cust th { word-break: normal; }
 
 /* ===== v6 黑白金：员工端配色与留白 ===== */
 body:not(.is-mall) {
-  --brand: #1C1A16;
-  --brand-deep: #111009;
-  --brand-soft: #F1EDE3;
-  --brand-gold: #B08D57;
-  --ink: #16130F;
-  --ink-2: #4A443B;
-  --muted: #8B8375;
-  --page: #FBFAF6;
+  --brand: #A32F1B;
+  --brand-deep: #8A2311;
+  --brand-soft: #FBEAE4;
+  --brand-gold: #C49A4F;
+  --ink: #241611;
+  --ink-2: #5B463A;
+  --muted: #8C7A6B;
+  --page: #FAF5EC;
   --surface: #FFFFFF;
-  --surface-2: #F4F1E8;
-  --hairline: #E7E2D6;
-  --border: rgba(22, 19, 15, .12);
+  --surface-2: #F5EDE1;
+  --hairline: #EADCCB;
+  --border: rgba(70, 35, 18, .13);
   --shadow-1: 0 1px 2px rgba(22, 19, 15, .04);
   --shadow-2: 0 2px 8px rgba(22, 19, 15, .06), 0 24px 48px -34px rgba(22, 19, 15, .35);
 }
 body:not(.is-mall) .btn.primary {
-  background: linear-gradient(180deg, #2A2620 0%, #1C1A16 55%, #111009 100%);
+  background: linear-gradient(180deg, #B23A22 0%, #A32F1B 55%, #8A2311 100%);
   border-color: #111009; color: #F7EFDC; font-weight: 600;
   box-shadow: 0 1px 0 rgba(255, 255, 255, .12) inset, 0 8px 18px -12px rgba(22, 19, 15, .8);
 }
@@ -876,11 +876,11 @@ body:not(.is-mall) .chip-f.on, body:not(.is-mall) .chip.on,
 body:not(.is-mall) .tag.blue, body:not(.is-mall) .tag.good {
   /* 语义色保留，但降低饱和度 */
 }
-body:not(.is-mall) .chip-f.on, body:not(.is-mall) .chip.on { background: #1C1A16; border-color: #1C1A16; }
-body:not(.is-mall) .tab.on, body:not(.is-mall) .tab.active { color: #1C1A16; box-shadow: 0 1px 2px rgba(22, 19, 15, .14); }
-body:not(.is-mall) .tbl .link { color: #6E5630; }
-body:not(.is-mall) .tbl .link:hover { background: #F1EDE3; }
-body:not(.is-mall) .tbl thead th { background: linear-gradient(#FCFAF5, #F6F3EA); }
+body:not(.is-mall) .chip-f.on, body:not(.is-mall) .chip.on { background: var(--brand); border-color: var(--brand); }
+body:not(.is-mall) .tab.on, body:not(.is-mall) .tab.active { color: var(--brand); box-shadow: 0 1px 2px rgba(70, 35, 18, .14); }
+body:not(.is-mall) .tbl .link { color: var(--brand); }
+body:not(.is-mall) .tbl .link:hover { background: var(--brand-soft); }
+body:not(.is-mall) .tbl thead th { background: linear-gradient(#FDF6EC, #F6EDDF); }
 body:not(.is-mall) .tbl tbody tr:hover { background: #FCFAF3; }
 body:not(.is-mall) .tag.blue { background: #EEF0F3; color: #46505C; }
 body:not(.is-mall) .tag.good { background: #ECF1E8; color: #48603C; }

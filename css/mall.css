@@ -541,18 +541,18 @@ body.is-mall { background: var(--page); }
 
 /* ===== v6 黑白金 + 更大留白（经销商端） ===== */
 body.is-mall {
-  --ink: #16130F;
-  --ink-2: #4A443B;
-  --muted: #8B8375;
-  --gold: #B08D57;
-  --gold-deep: #8C6C3B;
-  --line: #E7E2D6;
-  --paper: #FBFAF6;
+  --ink: #241611;
+  --ink-2: #5B463A;
+  --muted: #8C7A6B;
+  --gold: #C49A4F;
+  --gold-deep: #8A2311;
+  --line: #EADCCB;
+  --paper: #FAF5EC;
   --surface: #FFFFFF;
   --surface-2: #F4F1E8;
-  --page: #FBFAF6;
-  --brand: #1C1A16;
-  --brand-deep: #111009;
+  --page: #FAF5EC;
+  --brand: #A32F1B;
+  --brand-deep: #8A2311;
   background: var(--page);
 }
 body.is-mall .m-ic { width: 20px; height: 20px; display: block; }
@@ -663,8 +663,8 @@ body.is-mall .tabbar .tb-item.active .tb-ic { color: #B08D57; }
 body.is-mall .tabbar .tb-item { color: #8B8375; }
 body.is-mall .m-brand-banner {
   background:
-    radial-gradient(420px 220px at 100% 0%, rgba(176,141,87,.22), transparent 62%),
-    linear-gradient(135deg, #1A1814 0%, #2E2A22 55%, #3B342A 100%);
+    radial-gradient(420px 220px at 100% 0%, rgba(196,154,79,.30), transparent 62%),
+    linear-gradient(135deg, #6E1C0D 0%, #A32F1B 55%, #8A2311 100%);
   border: 1px solid #2E2A22;
 }
 body.is-mall .m-brand-banner .mbb-title { color: #F6EDDC; }

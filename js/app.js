@@ -264,15 +264,15 @@ function lineChart(rows) {
   }).join('');
   const poly = pts.map(p => p.join(',')).join(' ');
   const area = `${pad+step/2},${h-40} ${poly} ${pad+step*(n-1)+step/2},${h-40}`;
-  const dots = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#8C6C3B" stroke="#fff" stroke-width="2"><title>${months[i]}：${money(vals[i])} 元</title></circle>`).join('');
+  const dots = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#A32F1B" stroke="#fff" stroke-width="2"><title>${months[i]}：${money(vals[i])} 元</title></circle>`).join('');
   const labels = pts.map((p, i) => `<text x="${p[0]}" y="${h-12}" text-anchor="middle" font-size="11" fill="#898781">${months[i]}</text>`).join('');
-  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="销售额趋势">${grid}<polygon points="${area}" fill="#B08D57" opacity="0.12"/><polyline points="${poly}" fill="none" stroke="#8C6C3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="销售额趋势">${grid}<polygon points="${area}" fill="#A32F1B" opacity="0.10"/><polyline points="${poly}" fill="none" stroke="#A32F1B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}</svg>`;
 }
 
 function shareChart(rows) {
   if (!rows || !rows.length) return '<div class="empty">暂无数据</div>';
   const total = rows.reduce((s, r) => s + Number(r.qty || 0), 0) || 1;
-  const colors = ['#1C1A16', '#B08D57', '#8C6C3B', '#6E7A5E', '#A99274', '#7A6A55', '#4A443B', '#C9B79A'];
+  const colors = ['#A32F1B', '#C49A4F', '#8C6A3F', '#6E7F52', '#B4552F', '#9E7B57', '#7A3B2E', '#C9A87C'];
   const segs = rows.map((r, i) => {
     const pct = Math.round(Number(r.qty || 0) / total * 100);
     return `<div class="seg" style="width:${pct}%;background:${colors[i % colors.length]}" title="${esc(r.name)} ${pct}%"></div>`;
