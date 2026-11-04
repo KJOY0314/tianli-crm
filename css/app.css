@@ -211,14 +211,14 @@
 /* 订单表：固定列宽，避免长文本把每列挤成竖排 */
 #ordTbl { table-layout:fixed; width:100%; }
 #ordTbl th:nth-child(1) { width:17%; }
-#ordTbl th:nth-child(2) { width:17%; }
+#ordTbl th:nth-child(2) { width:16%; }
 #ordTbl th:nth-child(3) { width:9%; }
 #ordTbl th:nth-child(4) { width:6%; }
 #ordTbl th:nth-child(5) { width:7%; }
 #ordTbl th:nth-child(6) { width:12%; }
 #ordTbl th:nth-child(7) { width:7%; }
-#ordTbl th:nth-child(8) { width:12%; }
-#ordTbl th:nth-child(9) { width:13%; }
+#ordTbl th:nth-child(8) { width:11%; }
+#ordTbl th:nth-child(9) { width:15%; }
 #ordTbl td, #ordTbl th { overflow-wrap:anywhere; }
 #ordTbl td:nth-child(1), #ordTbl td:nth-child(3), #ordTbl td:nth-child(6), #ordTbl td:nth-child(7) { white-space:nowrap; }
 #ordTbl td .tag { white-space:nowrap; }
@@ -348,3 +348,35 @@ body:not(.is-mall) select { cursor:pointer; }
   .price-hd b { font-size:15px; }
   #priceCustTbl td:first-child { font-size:15px; }
 }
+
+/* =========================================================
+   v2.3 订单手机卡片（每项单行，不折行）
+   ========================================================= */
+.o-card { padding:12px 14px; }
+.o-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+.o-no { font-weight:700; font-size:14px; color:var(--brand); }
+.o-line { display:flex; align-items:baseline; gap:8px; min-width:0; font-size:13px; line-height:1.55; }
+.o-k { flex:none; width:26px; color:var(--muted); font-size:12px; }
+.o-v { flex:1 1 auto; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.o-cust { text-align:left; font-weight:600; font-size:14px; }
+.o-sub { flex:none; color:var(--muted); font-size:12px; white-space:nowrap; }
+.o-money { margin:2px 0; }
+.o-amt { flex:none; font-weight:700; font-size:16px; color:var(--ink); }
+.o-time { flex:none; margin-left:auto; color:var(--muted); font-size:12px; white-space:nowrap; }
+.o-acts { display:flex; flex-wrap:wrap; gap:4px 14px; justify-content:flex-end; margin-top:8px; padding-top:8px; border-top:1px dashed var(--hairline); }
+.o-acts .link { font-size:13px; }
+.o-range-tip { display:flex; align-items:center; gap:10px; margin:4px 0 8px; font-size:12.5px; color:var(--muted); }
+.o-range-tip:empty { display:none; }
+.o-range { background:var(--surface-2); border-radius:20px; padding:3px 10px; white-space:nowrap; }
+
+@media (max-width:768px) {
+  body:not(.is-mall) .filters .ord-date { width:calc(50% - 5px) !important; }
+  body:not(.is-mall) .filters #ord_q { width:100% !important; }
+  .o-card { padding:12px 14px; }
+  .o-cust { max-width:none; }
+}
+
+/* 订单日期快捷区间 */
+.o-presets { display:flex; flex-wrap:wrap; gap:6px; width:100%; margin:2px 0 2px; }
+.o-presets .chip-f { font-size:12.5px; padding:5px 12px; border-radius:20px; border:1px solid var(--border); background:var(--surface); color:var(--ink-2); cursor:pointer; }
+.o-presets .chip-f.on { background:var(--brand); border-color:var(--brand); color:#fff; }

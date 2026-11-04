@@ -103,6 +103,47 @@ function ordRow(o) {
   </tr>`;
 }
 
+// 手机端：一行一项，不折行（超长省略号），点卡片进详情
+function ordIsPhone() { return typeof isPhone === 'function' ? isPhone() : window.matchMedia('(max-width:768px)').matches; }
+
+function ordCard(o) {
+  const line = (k, v, cls) => v ? `<div class="o-line"><span class="o-k">${k}</span><span class="o-v${cls ? ' ' + cls : ''}">${v}</span></div>` : '';
+  const sub = [esc(o.salesperson_name || ''), o.is_reserve ? '预订单' : ''].filter(Boolean).join(' · ');
+  const goods = [esc(o.product_name || ''), o.total_qty ? '共 ' + o.total_qty + ' 件' : ''].filter(Boolean).join(' · ');
+  return `<div class="c-card o-card">
+    <div class="o-top">
+      <span class="o-no" onclick="orderDetail(${o.id})">${esc(o.order_no || '')}</span>
+      <span class="o-tags">${orderStatusBadge(o.status)}</span>
+    </div>
+    <div class="o-line"><span class="o-v o-cust">${esc(o.customer_name || '')}</span>${sub ? `<span class="o-sub">${sub}</span>` : ''}</div>
+    <div class="o-line o-money">
+      <span class="o-v o-amt">¥${money(o.total_amount)}</span>
+      ${orderSettleTag(o.settle_mode)}
+      <span class="o-time">${fmtTime(o.created_at)}</span>
+    </div>
+    ${line('商品', goods)}
+    ${line('物流', esc(o.delivery_no || '') + (o.carrier ? ' · ' + esc(o.carrier) : ''))}
+    <div class="o-acts">${orderActions(o)}</div>
+  </div>`;
+}
+
+function ordListHTML(rows) {
+  if (ordIsPhone()) {
+    if (!rows.length) return `<div class="empty">${ordEmptyText()}</div>`;
+    return `<div class="c-list">${rows.map(ordCard).join('')}</div>`;
+  }
+  return `<div class="tbl-wrap"><table id="ordTbl">
+        <thead><tr><th>单号</th><th>客户</th><th>金额</th><th>结算</th><th>状态</th><th>下单时间</th><th>物流单号</th><th>商品摘要</th><th>操作</th></tr></thead>
+        <tbody id="ordBody">${rows.length ? rows.map(ordRow).join('') : `<tr><td colspan="9"><div class="empty">${ordEmptyText()}</div></td></tr>`}</tbody>
+      </table></div>`;
+}
+
+function ordEmptyText() {
+  const r = ordRange();
+  if (r.from || r.to) return `该时间段（${r.from || '最早'} ~ ${r.to || '至今'}）没有订单，试着放宽时间范围`;
+  return '还没有订单';
+}
+
 function orderActions(o) {
   const s = String(o.status || '');
   const out = [`<span class="link" onclick="orderDetail(${o.id})">详情</span>`];
@@ -136,11 +177,52 @@ function orderActionBtns(o) {
   return b.join('');
 }
 
+function ordDateVal(id) {
+  const el = document.getElementById(id);
+  const v = el ? String(el.value || '').trim() : '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+}
+
+// 只填开始 = 从该日至今；只填结束 = 截至该日；都填 = 区间；都没填 = 不限
+function ordRange() {
+  const from = ordDateVal('ord_from');
+  const to = ordDateVal('ord_to');
+  const today = new Date();
+  const pad = n => (n < 10 ? '0' + n : '' + n);
+  const todayStr = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
+  if (from && !to) return { from, to: todayStr, fromOnly: true };
+  if (!from && to) return { from: '', to, toOnly: true };
+  return { from, to, fromOnly: false, toOnly: false };
+}
+
+function ordFmtDate(dt) {
+  const p = n => (n < 10 ? '0' + n : '' + n);
+  return dt.getFullYear() + '-' + p(dt.getMonth() + 1) + '-' + p(dt.getDate());
+}
+
+// 快捷区间：today / 7d / month / lastmonth / clear
+function ordPreset(kind) {
+  const now = new Date();
+  let from = '', to = '';
+  if (kind === 'today') { from = to = ordFmtDate(now); }
+  else if (kind === '7d') { from = ordFmtDate(new Date(now.getTime() - 6 * 86400000)); to = ordFmtDate(now); }
+  else if (kind === 'month') { from = ordFmtDate(new Date(now.getFullYear(), now.getMonth(), 1)); to = ordFmtDate(new Date(now.getFullYear(), now.getMonth() + 1, 0)); }
+  else if (kind === 'lastmonth') { from = ordFmtDate(new Date(now.getFullYear(), now.getMonth() - 1, 1)); to = ordFmtDate(new Date(now.getFullYear(), now.getMonth(), 0)); }
+  const a = document.getElementById('ord_from'), b = document.getElementById('ord_to');
+  if (a) a.value = from;
+  if (b) b.value = to;
+  document.querySelectorAll('.o-presets .chip-f').forEach(el => el.classList.remove('on'));
+  const hit = document.querySelector('.o-presets .chip-f[data-k="' + kind + '"]');
+  if (hit && from) hit.classList.add('on');
+  ordFilter();
+}
+
 function ordFilterList() {
   const st = ordVal('ord_status');
   const cid = ordVal('ord_cust');
-  const from = ordVal('ord_from');
-  const to = ordVal('ord_to');
+  const range = ordRange();
+  const from = range.from;
+  const to = range.to;
   const kw = ordVal('ord_q').toLowerCase();
   return ORDER_ROWS.filter(o => {
     if (st && String(o.status || '') !== st) return false;
@@ -157,12 +239,29 @@ function ordFilterList() {
   });
 }
 
+matchMedia('(max-width:768px)').addEventListener('change', () => { if (document.getElementById('ordList')) ordFilter(); });
+
 function ordFilter() {
   const rows = ordFilterList();
-  const body = document.getElementById('ordBody');
-  if (body) body.innerHTML = rows.length ? rows.map(ordRow).join('') : '<tr><td colspan="9"><div class="empty">没有符合条件的订单</div></td></tr>';
+  const box = document.getElementById('ordList');
+  if (box) box.innerHTML = ordListHTML(rows);
   const cnt = document.getElementById('ordCount');
   if (cnt) cnt.textContent = `共 ${rows.length} 单`;
+  const tip = document.getElementById('ordRangeTip');
+  if (tip) {
+    const r = ordRange();
+    const active = r.from || r.to;
+    tip.innerHTML = active
+      ? `<span class="o-range">时间：${r.from || '最早'} ~ ${r.to || '至今'}</span><span class="link" onclick="ordClearDates()">清除时间</span>`
+      : '';
+  }
+}
+
+function ordClearDates() {
+  const a = document.getElementById('ord_from'), b = document.getElementById('ord_to');
+  if (a) a.value = '';
+  if (b) b.value = '';
+  ordFilter();
 }
 
 async function ordReload() {
@@ -192,17 +291,22 @@ PAGES_MAP['order'] = async () => {
       <div class="filters" style="flex-wrap:wrap;gap:8px">
         <select id="ord_status" onchange="ordFilter()"><option value="">全部状态</option>${statusOpts}</select>
         <select id="ord_cust" onchange="ordFilter()"><option value="">全部客户</option>${custOpts}</select>
-        <input id="ord_from" type="date" onchange="ordFilter()" title="开始日期">
-        <input id="ord_to" type="date" onchange="ordFilter()" title="结束日期">
+        <input id="ord_from" type="date" class="ord-date" onchange="ordFilter()" oninput="ordFilter()" title="开始日期（不填=不限，只填开始=至今）">
+        <input id="ord_to" type="date" class="ord-date" onchange="ordFilter()" oninput="ordFilter()" title="结束日期（只填结束=截至该日）">
         <input id="ord_q" placeholder="单号 / 客户 / 商品 / 物流单号" style="width:220px" oninput="ordFilter()">
+        <div class="o-presets">
+          <span class="chip-f" data-k="today" onclick="ordPreset('today')">今天</span>
+          <span class="chip-f" data-k="7d" onclick="ordPreset('7d')">近 7 天</span>
+          <span class="chip-f" data-k="month" onclick="ordPreset('month')">本月</span>
+          <span class="chip-f" data-k="lastmonth" onclick="ordPreset('lastmonth')">上月</span>
+          <span class="chip-f" data-k="clear" onclick="ordPreset('clear')">全部时间</span>
+        </div>
         <span class="spacer"></span>
         <button class="btn" onclick="ordReload()">刷新</button>
         <button class="btn primary" onclick="orderCreate()">新增订单</button>
       </div>
-      <div class="tbl-wrap"><table id="ordTbl">
-        <thead><tr><th>单号</th><th>客户</th><th>金额</th><th>结算</th><th>状态</th><th>下单时间</th><th>物流单号</th><th>商品摘要</th><th>操作</th></tr></thead>
-        <tbody id="ordBody">${ORDER_ROWS.length ? ORDER_ROWS.map(ordRow).join('') : '<tr><td colspan="9"><div class="empty">还没有订单</div></td></tr>'}</tbody>
-      </table></div>
+      <div class="o-range-tip" id="ordRangeTip"></div>
+      <div id="ordList">${ordListHTML(ORDER_ROWS)}</div>
       <div class="hint">金额按 单价 ×（数量 + 赠品）计算；审核、发货、签收按角色与订单状态显示。</div>
     </div>
   </div>`;
