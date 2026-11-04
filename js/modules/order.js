@@ -402,13 +402,13 @@ async function orderDetail(id) {
         ${o.cancel_reason ? `<div class="full"><span class="muted">取消原因</span> ${esc(o.cancel_reason)}</div>` : ''}
       </div>
       <div class="section-title">商品明细</div>
-      <div style="overflow-x:auto"><table>
+      <div class="tbl-wrap"><table>
         <thead><tr><th>商品</th><th>单位</th><th>数量</th><th>赠品</th><th>单价</th><th>金额</th><th>价格来源</th><th>备注</th></tr></thead>
         <tbody>${itemRows || '<tr><td colspan="8"><div class="empty">无明细</div></td></tr>'}</tbody>
       </table></div>
-      ${shipRows ? `<div class="section-title mt16">发货记录</div><div style="overflow-x:auto"><table>
+      ${shipRows ? `<div class="section-title mt16">发货记录</div><div class="tbl-wrap"><table>
         <thead><tr><th>物流单号</th><th>承运商</th><th>发货时间</th><th>备注</th></tr></thead><tbody>${shipRows}</tbody></table></div>` : ''}
-      ${logRows ? `<div class="section-title mt16">状态日志</div><div style="overflow-x:auto"><table>
+      ${logRows ? `<div class="section-title mt16">状态日志</div><div class="tbl-wrap"><table>
         <thead><tr><th>时间</th><th>操作人</th><th>操作</th><th>说明</th></tr></thead><tbody>${logRows}</tbody></table></div>` : ''}
       <div class="section-title mt16">付款凭证</div>
       ${orderVoucherHTML(o.pay_voucher) || '<div class="muted">暂无凭证</div>'}
@@ -475,7 +475,7 @@ async function orderShip(id) {
       </div>
       <div class="flex mt8"><label><input id="os_partial" type="checkbox" onchange="orderShipPartial(this)"> 分批发货（只发下面填写的数量）</label>
         <span class="spacer"></span><span class="muted">不勾选则整单全部发出</span></div>
-      <div style="overflow-x:auto"><table class="mt8">
+      <div class="tbl-wrap"><table class="mt8">
         <thead><tr><th>商品</th><th>订单数量</th><th>已发</th><th>待发</th><th>本次发货</th></tr></thead>
         <tbody>${rows || '<tr><td colspan="5"><div class="empty">无明细</div></td></tr>'}</tbody>
       </table></div>
@@ -591,7 +591,7 @@ async function orderEdit(id) {
     const items = o.items || [];
     openModal(`<div class="section-title">改单 ${esc(o.order_no || '')}</div>
       <div class="hint">修改商品、数量或单价后保存；只有手动改过的单价才会按「手工改价」记录。库存与授信会按差额自动调整。</div>
-      <div style="overflow-x:auto"><table class="mt8">
+      <div class="tbl-wrap"><table class="mt8">
         <thead><tr><th>商品</th><th>数量</th><th>赠品</th><th>单价</th><th>备注</th><th></th></tr></thead>
         <tbody id="oe_rows">${items.map(orderEditRow).join('')}</tbody>
       </table></div>

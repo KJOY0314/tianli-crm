@@ -7,9 +7,9 @@
 <meta name="description" content="天津市天立独流老醋股份有限公司 经销商订货平台：下单、对账、返利、售后一体。">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=20261104c">
-<link rel="stylesheet" href="css/app.css?v=20261104c">
-<link rel="stylesheet" href="css/mall.css?v=20261104c">
+<link rel="stylesheet" href="css/style.css?v=20261104d">
+<link rel="stylesheet" href="css/app.css?v=20261104d">
+<link rel="stylesheet" href="css/mall.css?v=20261104d">
 </head>
 <body>
 
@@ -52,10 +52,19 @@
   </aside>
 
   <div class="main">
-    <div class="topbar">
+    <header class="topbar">
       <button class="hamburger" onclick="toggleSidebar()" aria-label="菜单">☰</button>
-      <div class="title" id="pageTitle">工作台</div>
-    </div>
+      <div class="crumb"><span id="crumbSec">经营</span><span class="sep">/</span><b class="title" id="pageTitle">工作台</b></div>
+      <span class="spacer"></span>
+      <span class="clock" id="topClock"></span>
+      <button class="who" onclick="logout()" title="退出登录">
+        <span class="av" id="topAvatar">板</span>
+        <span>
+          <span class="nm" id="topName">—</span>
+          <span class="rl" id="topRole">—</span>
+        </span>
+      </button>
+    </header>
     <div class="content" id="content"></div>
   </div>
 
@@ -70,24 +79,24 @@
 <div class="toast" id="toast"></div>
 
 <!-- 加载顺序：先全局逻辑，再各模块（模块往 PAGES_MAP 注册页面），最后启动 -->
-<script src="js/app.js?v=20261104c"></script>
-<script src="js/modules/dashboard.js?v=20261104c"></script>
-<script src="js/modules/customer.js?v=20261104c"></script>
-<script src="js/modules/accounts.js?v=20261104c"></script>
-<script src="js/modules/product.js?v=20261104c"></script>
-<script src="js/modules/price.js?v=20261104c"></script>
-<script src="js/modules/stock.js?v=20261104c"></script>
-<script src="js/modules/contract.js?v=20261104c"></script>
-<script src="js/modules/order.js?v=20261104c"></script>
-<script src="js/modules/statement.js?v=20261104c"></script>
-<script src="js/modules/rebate.js?v=20261104c"></script>
-<script src="js/modules/aftersale.js?v=20261104c"></script>
-<script src="js/modules/announce.js?v=20261104c"></script>
-<script src="js/modules/visit.js?v=20261104c"></script>
-<script src="js/modules/finance.js?v=20261104c"></script>
-<script src="js/modules/report.js?v=20261104c"></script>
-<script src="js/modules/system.js?v=20261104c"></script>
-<script src="js/modules/mall.js?v=20261104c"></script>
+<script src="js/app.js?v=20261104d"></script>
+<script src="js/modules/dashboard.js?v=20261104d"></script>
+<script src="js/modules/customer.js?v=20261104d"></script>
+<script src="js/modules/accounts.js?v=20261104d"></script>
+<script src="js/modules/product.js?v=20261104d"></script>
+<script src="js/modules/price.js?v=20261104d"></script>
+<script src="js/modules/stock.js?v=20261104d"></script>
+<script src="js/modules/contract.js?v=20261104d"></script>
+<script src="js/modules/order.js?v=20261104d"></script>
+<script src="js/modules/statement.js?v=20261104d"></script>
+<script src="js/modules/rebate.js?v=20261104d"></script>
+<script src="js/modules/aftersale.js?v=20261104d"></script>
+<script src="js/modules/announce.js?v=20261104d"></script>
+<script src="js/modules/visit.js?v=20261104d"></script>
+<script src="js/modules/finance.js?v=20261104d"></script>
+<script src="js/modules/report.js?v=20261104d"></script>
+<script src="js/modules/system.js?v=20261104d"></script>
+<script src="js/modules/mall.js?v=20261104d"></script>
 <script>if (TOKEN && CURRENT_USER) go(homePage());</script>
 </body>
 </html>

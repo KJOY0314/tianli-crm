@@ -126,17 +126,34 @@ function visiblePages() {
   return PAGES.filter(p => !MALL_PAGES.includes(p.id)); // 员工不分职级，全部模块可见
 }
 
+// 侧栏分组（顺序与文案只影响观感）
+const NAV_SECS = [
+  { name: '经营', ids: ['dash', 'cust', 'accounts'] },
+  { name: '交易', ids: ['order', 'price', 'prod', 'stock'] },
+  { name: '财务', ids: ['statement', 'rebate', 'contract'] },
+  { name: '渠道', ids: ['visit', 'aftersale', 'announce'] },
+  { name: '系统', ids: ['sys'] },
+];
 function renderNav() {
-  document.getElementById('nav').innerHTML = visiblePages().map(p =>
+  const vis = visiblePages().filter(p => !MALL_PAGES.includes(p.id));
+  const groups = NAV_SECS.map(sec => {
+    const items = vis.filter(p => sec.ids.includes(p.id));
+    if (!items.length) return '';
+    return `<div class="nav-sec">${sec.name}</div>` + items.map(p =>
+      `<div class="nav-item" data-page="${p.id}" onclick="go('${p.id}')"><span class="ic">${p.ic}</span>${p.name}</div>`
+    ).join('');
+  }).join('');
+  const rest = vis.filter(p => !NAV_SECS.some(sec => sec.ids.includes(p.id)));
+  document.getElementById('nav').innerHTML = groups + rest.map(p =>
     `<div class="nav-item" data-page="${p.id}" onclick="go('${p.id}')"><span class="ic">${p.ic}</span>${p.name}</div>`
   ).join('');
   // 底部 tabbar（手机端主导航）：经销商端用订货四件套，员工沿用 工作台/订单/客户/拜访 + 更多
-  const vis = visiblePages().map(p => p.id);
+  const visIds = visiblePages().map(p => p.id);
   const isMall = CURRENT_USER && CURRENT_USER.role === '客户';
   const tabs = (isMall
     ? ['mall-home', 'mall-product', 'mall-order', 'mall-fin', 'mall-me']   // 经销商端 5 个入口全放底部导航
     : ['dash', 'order', 'cust', 'visit'])
-    .filter(id => vis.includes(id));
+    .filter(id => visIds.includes(id));
   document.getElementById('tabbar').innerHTML =
     tabs.map(id => { const p = PAGES.find(x => x.id === id); return `<div class="tb-item" data-page="${id}" onclick="go('${id}')"><span class="tb-ic">${p.ic}</span><span class="tb-label">${p.name}</span></div>`; }).join('') +
     (isMall ? '' : `<div class="tb-item" onclick="toggleSidebar()"><span class="tb-ic">☰</span><span class="tb-label">更多</span></div>`);
@@ -149,10 +166,14 @@ async function go(id, arg) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === id));
   document.querySelectorAll('.tb-item').forEach(n => n.classList.toggle('active', n.dataset.page === id));
   const p = PAGES.find(x => x.id === id);
-  document.getElementById('pageTitle').textContent = p ? p.title : '详情';
+  const el = document.getElementById('pageTitle');
+  if (el) el.textContent = p ? p.title : '详情';
+  const secMap = { dash: '经营', cust: '经营', accounts: '经营', order: '交易', price: '交易', prod: '交易', stock: '交易', statement: '财务', rebate: '财务', contract: '财务', visit: '渠道', aftersale: '渠道', announce: '渠道', sys: '系统' };
+  const cs = document.getElementById('crumbSec');
+  if (cs) cs.textContent = secMap[id] || '天立';
   document.getElementById('app').classList.remove('nav-open');
   const content = document.getElementById('content');
-  content.innerHTML = '<div class="loading">加载中…</div>';
+  content.innerHTML = '<div class="skeleton-wrap"><div class="sk bar"></div><div class="sk big"></div><div class="sk bar"></div><div class="sk bar"></div></div>';
   content.scrollTop = 0;
   try {
     content.innerHTML = PAGES_MAP[id] ? await PAGES_MAP[id](arg) : `<div class="empty">页面不存在或已下线<br><br><button class="btn" onclick="go(homePage())">返回首页</button></div>`;
@@ -196,6 +217,7 @@ async function doLogin() {
     document.getElementById('userAvatar').textContent = data.user.name[0];
     document.getElementById('userName').textContent = data.user.name;
     document.getElementById('userRole').textContent = roleLabel(data.user.role);
+    paintShell();
     renderNav();
     go(homePage());
   } catch (e) { toast(e.message); }
@@ -263,6 +285,18 @@ function shareChart(rows) {
 }
 
 // 启动：有登录态则直接进入
+function paintShell() {
+  const u = CURRENT_USER || {};
+  const initial = (u.name || u.username || '天').slice(-1);
+  const set = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
+  set('topAvatar', initial);
+  set('topName', u.name || u.username || '—');
+  set('topRole', roleLabel(u.role || ''));
+  const d = new Date();
+  const wk = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
+  set('topClock', `${d.getMonth() + 1} 月 ${d.getDate()} 日 · 周${wk}`);
+}
+
 function boot() {
   if (TOKEN && CURRENT_USER) {
     document.getElementById('login').style.display = 'none';
@@ -270,6 +304,7 @@ function boot() {
     document.getElementById('userAvatar').textContent = CURRENT_USER.name[0];
     document.getElementById('userName').textContent = CURRENT_USER.name;
     document.getElementById('userRole').textContent = roleLabel(CURRENT_USER.role);
+    paintShell();
   }
   renderNav();
 }

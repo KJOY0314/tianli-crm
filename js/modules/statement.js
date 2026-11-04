@@ -169,7 +169,7 @@ async function stmtDetail(id) {
       </div>
       <div class="flex mb8"><span class="muted">期末应收</span><b>¥${money(s.end_amount)}</b>
         <span class="spacer"></span>${stmtStatusBadge(s.status)}</div>
-      <div style="overflow-x:auto"><table>
+      <div class="tbl-wrap"><table>
         <thead><tr><th>分类</th><th>单号</th><th>日期</th><th>金额</th><th>说明</th></tr></thead>
         <tbody>${rows || '<tr><td colspan="5"><div class="empty">本期无明细</div></td></tr>'}</tbody>
       </table></div>
@@ -245,7 +245,7 @@ PAGES_MAP['statement'] = async () => {
         <button class="btn" onclick="stmtExport()">导出 CSV</button>
         <button class="btn primary" onclick="stmtGenerate()">生成本期对账单</button>
       </div>
-      <div style="overflow-x:auto"><table>
+      <div class="tbl-wrap"><table class="tbl-stmt">
         <thead><tr><th>客户</th><th>期间</th><th>期初</th><th>订货</th><th>回款</th><th>返利</th><th>期末</th><th>状态</th><th>操作</th></tr></thead>
         <tbody id="stmtBody">${stmtRowsHTML()}</tbody>
       </table></div>

@@ -96,7 +96,7 @@ function rebatePolicyForm(id) {
     </div>
     <div class="section-title mt16">返利阶梯</div>
     <div class="hint mb8">按基数落在 [min, max] 区间取对应返利率，多档时取满足条件且下限最高的一档。</div>
-    <div style="overflow-x:auto"><table>
+    <div class="tbl-wrap"><table>
       <thead><tr><th>下限 min</th><th>上限 max</th><th>返利率</th><th></th></tr></thead>
       <tbody id="rb_tiers">${tierRows}</tbody>
     </table></div>
@@ -253,7 +253,7 @@ function rebateCalcHTML() {
     : `<tr><td>${esc(x.customer_name || '')}</td><td>${esc(x.policy_name || '')}</td><td class="num">${Number(x.base_value || 0).toLocaleString()}</td><td class="num">¥${money(x.rebate_amount)}</td><td><span class="tag good">已生成</span></td></tr>`
   ).join('');
   return `<div class="flex mb8"><b>${esc(d.period || '')}</b><span class="muted">共生成 ${d.count || 0} 条</span></div>
-    <div style="overflow-x:auto"><table>
+    <div class="tbl-wrap"><table>
       <thead><tr><th>客户</th><th>政策</th><th>基数</th><th>返利金额</th><th>结果</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="5"><div class="empty">没有命中政策</div></td></tr>'}</tbody>
     </table></div>`;
@@ -316,7 +316,7 @@ PAGES_MAP['rebate'] = async () => {
       <div class="tabpane on" id="rbPane_policy">
         <div class="flex mb8"><span class="muted">返利政策按周期与阶梯计算，生成的台账在「台账」页兑现。</span><span class="spacer"></span>
           <button class="btn primary hide-m" onclick="rebatePolicyForm(0)">新增政策</button></div><button class="fab fab-rebate" title="新增返利政策" onclick="rebatePolicyForm(0)">＋</button>
-        <div style="overflow-x:auto"><table>
+        <div class="tbl-wrap"><table>
           <thead><tr><th>名称</th><th>周期</th><th>期间</th><th>基数</th><th>分组</th><th>阶梯</th><th>兑现方式</th><th>状态</th><th>操作</th></tr></thead>
           <tbody>${rebatePolicyRows()}</tbody>
         </table></div>
@@ -335,7 +335,7 @@ PAGES_MAP['rebate'] = async () => {
           <span class="spacer"></span>
           <span class="muted" id="rbLedgerSum">共 ${REBATE_ROWS.length} 条</span>
         </div>
-        <div style="overflow-x:auto"><table>
+        <div class="tbl-wrap"><table>
           <thead><tr><th>客户</th><th>政策</th><th>期间</th><th>达成基数</th><th>返利金额</th><th>状态</th><th>兑现方式</th><th>备注</th><th>操作</th></tr></thead>
           <tbody id="rbLedgerBody">${rebateLedgerRows()}</tbody>
         </table></div>

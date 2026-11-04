@@ -150,7 +150,7 @@ async function asDetail(id) {
       </div>
       ${a.review_note ? `<div class="hint">审核意见：${esc(a.review_note)}</div>` : ''}
       <div class="section-title mt16">售后明细</div>
-      <div style="overflow-x:auto"><table>
+      <div class="tbl-wrap"><table>
         <thead><tr><th>产品</th><th>编码</th><th>数量</th><th>原因</th></tr></thead>
         <tbody>${itemRows || '<tr><td colspan="4"><div class="empty">无明细</div></td></tr>'}</tbody>
       </table></div>
@@ -261,7 +261,7 @@ PAGES_MAP['aftersale'] = async () => {
         <button class="btn" onclick="asFilter()">刷新</button>
       </div>
       <div class="o-range-tip" id="asRangeTip"></div>
-      <div style="overflow-x:auto"><table>
+      <div class="tbl-wrap"><table>
         <thead><tr><th>售后单号</th><th>客户</th><th>订单号</th><th>类型</th><th>诉求</th><th>数量</th><th>金额</th><th>状态</th><th>申请时间</th><th>操作</th></tr></thead>
         <tbody id="asBody">${asRowsHTML()}</tbody>
       </table></div>

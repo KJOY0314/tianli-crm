@@ -80,7 +80,7 @@ function custCardHTML(c, canMg) {
 function custTableHTML(rows, canMg) {
   return `<div class="card">
     <div class="tbl-wrap"><table class="tbl tbl-cust">
-      <colgroup><col style="width:19%"><col style="width:6%"><col style="width:6%"><col style="width:11%"><col style="width:14%"><col style="width:6%"><col style="width:8%"><col style="width:7%"><col style="width:23%"></colgroup>
+      <colgroup><col style="width:20%"><col style="width:6%"><col style="width:6%"><col style="width:12%"><col style="width:13%"><col style="width:6%"><col style="width:8%"><col style="width:6%"><col style="width:23%"></colgroup>
       <thead><tr><th>客户</th><th>等级</th><th>结算</th><th>授信（可用 / 额度）</th><th>联系人</th><th>业务员</th><th>账号</th><th>状态</th><th class="ta-r">操作</th></tr></thead>
       <tbody>${rows.map(c => {
         const st = custCreditState(c);
