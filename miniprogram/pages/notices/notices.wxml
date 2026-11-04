@@ -1,0 +1,28 @@
+<view class="page">
+  <view class="bar">
+    <view class="chip {{onlyUnread ? 'on' : ''}}" bindtap="toggleUnread">
+      {{onlyUnread ? '只看未读' : '全部消息'}}{{unread ? '（' + unread + '）' : ''}}
+    </view>
+    <text class="link" bindtap="readAll">全部标记已读</text>
+  </view>
+
+  <view wx:if="{{err}}" class="empty">{{err}}</view>
+  <view wx:if="{{!loading && !rows.length}}" class="empty">
+    暂无消息
+    <view class="small muted mt8">订单审核、发货、对账提醒都会出现在这里</view>
+  </view>
+
+  <view class="card" wx:for="{{rows}}" wx:key="id" bindtap="readOne" data-id="{{item.id}}">
+    <view class="card-b">
+      <view class="n-top">
+        <text class="n-ic">{{item.icon}}</text>
+        <view class="min0">
+          <view class="n-title {{item.unread ? 'bold' : ''}}">{{item.title}}</view>
+          <view class="small muted mt4">{{item.time}}{{item.unread ? ' · 未读' : ''}}</view>
+        </view>
+        <view wx:if="{{item.unread}}" class="dot"></view>
+      </view>
+      <view wx:if="{{item.content}}" class="n-body">{{item.content}}</view>
+    </view>
+  </view>
+</view>

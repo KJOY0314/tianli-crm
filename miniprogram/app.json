@@ -5,7 +5,13 @@
     "pages/product/product",
     "pages/order/order",
     "pages/fin/fin",
-    "pages/me/me"
+    "pages/me/me",
+    "pages/checkout/checkout",
+    "pages/order-detail/order-detail",
+    "pages/aftersale/aftersale",
+    "pages/statement/statement",
+    "pages/address/address",
+    "pages/notices/notices"
   ],
   "window": {
     "backgroundTextStyle": "dark",
@@ -21,11 +27,26 @@
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [
-      { "pagePath": "pages/home/home", "text": "首页" },
-      { "pagePath": "pages/product/product", "text": "订货" },
-      { "pagePath": "pages/order/order", "text": "订单" },
-      { "pagePath": "pages/fin/fin", "text": "对账" },
-      { "pagePath": "pages/me/me", "text": "我的" }
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/product/product",
+        "text": "订货"
+      },
+      {
+        "pagePath": "pages/order/order",
+        "text": "订单"
+      },
+      {
+        "pagePath": "pages/fin/fin",
+        "text": "对账"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的"
+      }
     ]
   },
   "style": "v2",

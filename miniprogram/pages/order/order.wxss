@@ -1,1 +1,35 @@
-/* 占位页样式复用 app.wxss */
+.tabs {
+  white-space: nowrap;
+  padding: 8rpx 0 16rpx;
+  position: sticky; top: 0; z-index: 5;
+  background: var(--page);
+}
+.tab {
+  display: inline-flex; align-items: center;
+  height: 60rpx; padding: 0 24rpx; margin-right: 12rpx;
+  border-radius: 30rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--border);
+  font-size: 26rpx; color: var(--ink-2);
+}
+.tab.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+.ocard {
+  background: var(--surface);
+  border-radius: 20rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 16rpx;
+}
+.o-top { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
+.o-no { font-size: 28rpx; font-weight: 600; letter-spacing: 0.3rpx; }
+.o-line { display: flex; align-items: baseline; gap: 14rpx; margin-top: 12rpx; }
+.o-amt { font-size: 36rpx; font-weight: 700; }
+.o-time { margin-left: auto; }
+.o-sub { margin-top: 8rpx; }
+.o-foot {
+  display: flex; align-items: center; gap: 14rpx;
+  margin-top: 16rpx; padding-top: 14rpx;
+  border-top: 1rpx solid var(--hairline);
+}
+.o-more { margin-left: auto; font-size: 26rpx; color: var(--brand); }
+.link { color: var(--brand); }

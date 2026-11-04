@@ -86,8 +86,7 @@ Page({
   },
 
   viewNotices() {
-    wx.switchTab({ url: '/pages/me/me' });
-    wx.showToast({ title: '消息列表将在批次 3 上线', icon: 'none' });
+    wx.navigateTo({ url: '/pages/notices/notices' });
   },
 
   goOrdering() {

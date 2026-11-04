@@ -1,1 +1,35 @@
-/* 占位页样式复用 app.wxss */
+.min0 { min-width: 0; }
+.hd-name { font-size: 34rpx; font-weight: 700; line-height: 1.35; }
+.hd-tags { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 12rpx; }
+.hd-sub { font-size: 24rpx; color: var(--muted); margin-top: 10rpx; }
+
+.cr-row { display: flex; gap: 10rpx; }
+.cr { flex: 1; display: flex; flex-direction: column; gap: 8rpx; }
+.cr .k { font-size: 23rpx; color: var(--muted); }
+.cr .v { font-size: 32rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cr-bar { height: 10rpx; border-radius: 6rpx; background: var(--surface-2); margin-top: 18rpx; overflow: hidden; }
+.cr-in { height: 10rpx; background: var(--brand); border-radius: 6rpx; }
+.cr-in.warn { background: #e08e00; }
+.cr-in.crit { background: #d33a3a; }
+
+.minput {
+  flex: 1; height: 64rpx; text-align: right; font-size: 27rpx;
+  border-bottom: 1rpx solid var(--hairline);
+}
+.ops { display: flex; justify-content: flex-end; gap: 36rpx; margin-top: 16rpx; }
+.link { color: var(--brand); font-size: 27rpx; }
+.link.strong { font-weight: 600; }
+.link.crit { color: #d33a3a; }
+.link.muted { color: var(--muted); }
+
+.ad { padding: 16rpx 0; border-bottom: 1rpx solid var(--hairline); display: flex; gap: 16rpx; align-items: flex-start; }
+.ad:last-of-type { border-bottom: none; }
+.ad-name { font-size: 28rpx; font-weight: 600; display: flex; align-items: center; gap: 10rpx; }
+.ad-ops { display: flex; flex-direction: column; align-items: flex-end; gap: 10rpx; flex: none; }
+.between { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.bold { font-weight: 600; }
+.logout {
+  margin: 28rpx 0 12rpx; padding: 26rpx 0; text-align: center;
+  font-size: 29rpx; color: #d33a3a; background: var(--surface);
+  border-radius: 16rpx; border: 1rpx solid var(--hairline);
+}

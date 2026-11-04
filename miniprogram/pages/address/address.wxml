@@ -1,0 +1,26 @@
+<view class="page">
+  <view wx:if="{{err}}" class="empty">{{err}}</view>
+
+  <view class="card">
+    <view class="card-b">
+      <view class="cell col"><text class="k">收货人</text>
+        <input class="ipt" placeholder="必填，如 王经理" value="{{form.name}}" data-k="name" bindinput="onInput" /></view>
+      <view class="cell col"><text class="k">联系电话</text>
+        <input class="ipt" type="number" placeholder="必填，11 位手机号" value="{{form.contact}}" data-k="contact" bindinput="onInput" /></view>
+      <view class="cell col"><text class="k">手机号</text>
+        <input class="ipt" type="number" placeholder="联系手机号" value="{{form.phone}}" data-k="phone" bindinput="onInput" /></view>
+      <view class="cell col"><text class="k">所在地区</text>
+        <input class="ipt" placeholder="选填，如 天津市武清区" value="{{form.region}}" data-k="region" bindinput="onInput" /></view>
+      <view class="cell col"><text class="k">详细地址</text>
+        <input class="ipt" placeholder="必填，街道门牌 / 仓库位置" value="{{form.addr}}" data-k="addr" bindinput="onInput" /></view>
+      <view class="cell" bindtap="onDefault">
+        <text class="k">设为默认收货地址</text>
+        <view class="sw {{form.is_default ? 'on' : ''}}"><view class="dot"></view></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="footbar">
+    <button class="btn primary block" loading="{{saving}}" disabled="{{saving}}" bindtap="save">保存地址</button>
+  </view>
+</view>

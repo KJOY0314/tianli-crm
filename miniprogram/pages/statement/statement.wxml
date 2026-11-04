@@ -1,0 +1,48 @@
+<view class="page">
+  <view wx:if="{{err}}" class="empty">{{err}}</view>
+
+  <block wx:if="{{st}}">
+    <view class="card">
+      <view class="card-h">
+        {{st.period}} 对账单
+        <text class="tag {{st.statusStyle}}">{{st.status}}</text>
+      </view>
+      <view class="card-b">
+        <view class="kv-grid">
+          <view class="kv"><text class="k">期初</text><text class="v">{{st.begin_amount}}</text></view>
+          <view class="kv"><text class="k">本期订货</text><text class="v">{{st.total_amount}}</text></view>
+          <view class="kv"><text class="k">本期回款</text><text class="v">{{st.payment_amount}}</text></view>
+          <view class="kv"><text class="k">返利抵扣</text><text class="v">{{st.rebate_amount}}</text></view>
+        </view>
+        <view class="balance">
+          <text class="muted small">期末欠款</text>
+          <text class="bal">{{st.balance}}</text>
+        </view>
+        <view class="small muted mt8">生成时间 {{st.generated_at}}{{st.confirmed_at ? ' · 确认于 ' + st.confirmed_at : ''}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-h">明细 <text class="small muted">{{items.length}} 条</text></view>
+      <view class="card-b">
+        <view wx:if="{{!items.length}}" class="empty">本期没有发生明细</view>
+        <view class="it" wx:for="{{items}}" wx:key="index">
+          <view class="it-top">
+            <text class="it-kind">{{item.kindLabel}}</text>
+            <text class="it-amt {{item.amount < 0 ? 'neg' : ''}}">{{item.amount}}</text>
+          </view>
+          <view class="it-sub">
+            <text>{{item.happen_date}}</text>
+            <text wx:if="{{item.ref_no}}"> · {{item.ref_no}}</text>
+          </view>
+          <view wx:if="{{item.note}}" class="it-note">{{item.note}}</view>
+        </view>
+        <view class="tips mt16">期末 = 期初 + 订货 − 回款 − 返利；回款、返利在明细中为负数。</view>
+      </view>
+    </view>
+
+    <view wx:if="{{st.status === '待确认'}}" class="footbar">
+      <button class="btn primary block" loading="{{confirming}}" bindtap="confirm">确认对账</button>
+    </view>
+  </block>
+</view>

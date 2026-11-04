@@ -1,0 +1,14 @@
+.bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18rpx; }
+.chip {
+  padding: 12rpx 26rpx; border-radius: 999rpx; font-size: 25rpx;
+  background: var(--surface); border: 1rpx solid var(--border); color: var(--ink-2);
+}
+.chip.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.link { color: var(--brand); font-size: 25rpx; }
+.n-top { display: flex; align-items: flex-start; gap: 16rpx; }
+.n-ic { font-size: 32rpx; line-height: 1.2; }
+.n-title { font-size: 28rpx; line-height: 1.4; }
+.bold { font-weight: 600; }
+.n-body { font-size: 26rpx; color: var(--ink-2); line-height: 1.6; margin-top: 12rpx; }
+.dot { width: 14rpx; height: 14rpx; border-radius: 50%; background: #d33a3a; margin-top: 10rpx; flex: none; }
+.min0 { min-width: 0; flex: 1; }

@@ -1,0 +1,58 @@
+<view class="page pb">
+  <view wx:if="{{err}}" class="empty">{{err}}</view>
+
+  <view class="card">
+    <view class="card-h">售后申请 <text wx:if="{{order}}" class="small muted">{{order.order_no}}</text></view>
+    <view class="card-b">
+      <picker range="{{types}}" value="{{typeIndex}}" bindchange="onType">
+        <view class="cell"><text class="k">问题类型</text><text class="v">{{types[typeIndex]}} ›</text></view>
+      </picker>
+      <picker range="{{claims}}" value="{{claimIndex}}" bindchange="onClaim">
+        <view class="cell"><text class="k">处理诉求</text><text class="v">{{claims[claimIndex]}} ›</text></view>
+      </picker>
+      <view class="cell"><text class="k">按发货数量申报</text><text class="v small muted">最多不超过购买数量</text></view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-h">商品与数量</view>
+    <view class="card-b">
+      <view class="ai" wx:for="{{items}}" wx:key="product_id">
+        <view class="min0">
+          <view class="ai-name">{{item.name}}</view>
+          <view class="small muted">{{item.price}} / {{item.unit}} · 可申报 {{item.max}}</view>
+          <input class="reason" placeholder="问题描述（选填）：如 6 瓶碎裂" maxlength="50"
+                 value="{{item.reason}}" data-i="{{index}}" bindinput="onReason" />
+        </view>
+        <view class="qty-box">
+          <input class="qty-input" type="number" value="{{item.claim_qty}}" data-i="{{index}}" bindinput="onQty" />
+          <text class="small muted">{{item.unit}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-h">现场照片 <text class="small muted">{{photos.length}}/5</text></view>
+    <view class="card-b">
+      <view class="photos">
+        <view class="ph-item" wx:for="{{previews}}" wx:key="index">
+          <image class="ph" src="{{item}}" mode="aspectFill" />
+          <text class="ph-del" bindtap="delPhoto" data-i="{{index}}">×</text>
+        </view>
+        <view wx:if="{{photos.length < 5}}" class="ph-add" bindtap="addPhoto">＋</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-b">
+      <textarea class="ta" placeholder="补充说明（选填）：破损位置、包装情况、希望的处理时间…"
+                maxlength="200" value="{{remark}}" bindinput="onRemark" />
+    </view>
+  </view>
+
+  <view class="submitbar">
+    <button class="btn primary block" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">提交售后申请</button>
+  </view>
+</view>

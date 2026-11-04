@@ -1,0 +1,15 @@
+.page { padding-bottom: 200rpx; }
+.cell.col { flex-direction: column; align-items: stretch; gap: 10rpx; }
+.ipt {
+  height: 72rpx; padding: 0 20rpx; font-size: 28rpx;
+  border: 1rpx solid var(--border); border-radius: 14rpx; background: var(--surface-2);
+}
+.sw { width: 88rpx; height: 50rpx; border-radius: 25rpx; background: #d7d6d0; position: relative; transition: background .18s; }
+.sw.on { background: var(--brand); }
+.sw .dot { position: absolute; top: 5rpx; left: 5rpx; width: 40rpx; height: 40rpx; border-radius: 50%; background: #fff; transition: left .18s; }
+.sw.on .dot { left: 43rpx; }
+.footbar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  background: var(--surface); border-top: 1rpx solid var(--hairline);
+}

@@ -1,0 +1,24 @@
+.page { padding-bottom: 200rpx; }
+.kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14rpx 24rpx; }
+.kv { display: flex; align-items: baseline; justify-content: space-between; }
+.kv .k { font-size: 24rpx; color: var(--muted); }
+.kv .v { font-size: 27rpx; font-variant-numeric: tabular-nums; }
+.balance {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-top: 18rpx; padding-top: 16rpx; border-top: 1rpx dashed var(--hairline);
+}
+.bal { font-size: 38rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
+.it { padding: 16rpx 0; border-bottom: 1rpx solid var(--hairline); }
+.it:last-child { border-bottom: none; }
+.it-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16rpx; }
+.it-kind { font-size: 27rpx; font-weight: 600; }
+.it-amt { font-size: 28rpx; font-variant-numeric: tabular-nums; }
+.it-amt.neg { color: #0f7b46; }
+.it-sub { font-size: 23rpx; color: var(--muted); margin-top: 6rpx; }
+.it-note { font-size: 24rpx; color: var(--ink-2); margin-top: 6rpx; }
+.tips { font-size: 23rpx; color: var(--muted); line-height: 1.6; }
+.footbar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  background: var(--surface); border-top: 1rpx solid var(--hairline);
+}

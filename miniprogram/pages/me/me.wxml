@@ -1,11 +1,104 @@
 <view class="page">
-  <view class="card">
-    <view class="card-h">我的</view>
-    <view class="card-b">
-      <view class="empty">
-        该模块正在开发中（批次 3）
-        <view class="small muted mt8">授信、地址簿、消息与账号设置 稍后上线</view>
+  <view wx:if="{{err}}" class="empty">{{err}}</view>
+
+  <block wx:if="{{me}}">
+    <!-- 客户档案 -->
+    <view class="card">
+      <view class="card-b">
+        <view class="hd">
+          <view class="min0">
+            <view class="hd-name">{{me.customer.name}}</view>
+            <view class="hd-tags">
+              <text wx:if="{{me.customer.level}}" class="tag blue">{{me.customer.level}}级</text>
+              <text class="tag {{me.customer.settle_mode === '赊销' ? 'warn' : ''}}">{{me.customer.settle_mode || '现款'}}</text>
+              <text wx:if="{{me.credit.locked}}" class="tag crit">已锁单</text>
+            </view>
+          </view>
+        </view>
+        <view class="hd-sub">{{me.customer.ctype || '经销商'}} · {{me.customer.code || '—'}}</view>
       </view>
     </view>
-  </view>
+
+    <!-- 授信 -->
+    <view class="card">
+      <view class="card-h">授信与账期</view>
+      <view class="card-b">
+        <view class="cr-row">
+          <view class="cr"><text class="k">可用额度</text><text class="v">{{me.credit.available}}</text></view>
+          <view class="cr"><text class="k">已用</text><text class="v">{{me.credit.used}}</text></view>
+          <view class="cr"><text class="k">总额度</text><text class="v">{{me.credit.limit}}</text></view>
+        </view>
+        <view class="cr-bar"><view class="cr-in {{creditPercent >= 90 ? 'crit' : (creditPercent >= 70 ? 'warn' : '')}}" style="width:{{creditPercent}}%"></view></view>
+        <view class="small muted mt8">账期 {{me.credit.credit_days || 0}} 天{{me.credit.enabled ? '' : ' · 授信未开启，下单需现款'}}</view>
+      </view>
+    </view>
+
+    <!-- 联系方式 -->
+    <view class="card">
+      <view class="card-h">联系方式</view>
+      <view class="card-b">
+        <block wx:if="{{!editing}}">
+          <view class="cell"><text class="k">联系人</text><text class="v">{{me.customer.contact || '—'}}</text></view>
+          <view class="cell"><text class="k">电话</text><text class="v">{{me.customer.phone || '—'}}</text></view>
+          <view class="ops"><text class="link" bindtap="startEdit">修改</text></view>
+        </block>
+        <block wx:else>
+          <view class="cell"><text class="k">联系人</text><input class="minput" value="{{contact}}" bindinput="onContact" placeholder="联系人姓名" /></view>
+          <view class="cell"><text class="k">电话</text><input class="minput" type="number" value="{{phone}}" bindinput="onPhone" placeholder="11 位手机号" /></view>
+          <view class="ops">
+            <text class="link muted" bindtap="cancelEdit">取消</text>
+            <text class="link strong" bindtap="saveContact">保存</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 业务员 -->
+    <view class="card" wx:if="{{me.salesperson}}">
+      <view class="card-b">
+        <view class="between">
+          <view class="min0">
+            <view class="bold">专属业务员 {{me.salesperson.name || ''}}</view>
+            <view class="small muted mt4">{{me.salesperson.phone || '暂无电话'}}</view>
+          </view>
+          <button class="btn mini" bindtap="callSales">拨打</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 地址簿 -->
+    <view class="card">
+      <view class="card-h">收货地址 <text class="small muted">{{addresses.length}}</text></view>
+      <view class="card-b">
+        <view wx:if="{{!addresses.length}}" class="empty">还没有收货地址</view>
+        <view class="ad" wx:for="{{addresses}}" wx:key="id">
+          <view class="min0">
+            <view class="ad-name">
+              {{item.name}} {{item.contact}}
+              <text wx:if="{{item.is_default}}" class="tag good">默认</text>
+            </view>
+            <view class="small muted mt4">{{item.phone}}</view>
+            <view class="small mt4">{{item.area}}</view>
+          </view>
+          <view class="ad-ops">
+            <text wx:if="{{!item.is_default}}" class="link" bindtap="setDefault" data-id="{{item.id}}">设默认</text>
+            <text class="link crit" bindtap="delAddress" data-id="{{item.id}}">删除</text>
+          </view>
+        </view>
+        <view class="ops"><text class="link strong" bindtap="goAddress">＋ 新增收货地址</text></view>
+      </view>
+    </view>
+
+    <!-- 消息 -->
+    <view class="card">
+      <view class="card-b">
+        <view class="between" bindtap="goNotices">
+          <text class="bold">消息通知</text>
+          <text class="small {{unread ? 'crit' : 'muted'}}">{{unread ? unread + ' 条未读' : '暂无未读'}} ›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="logout" bindtap="logout">退出登录</view>
+  </block>
 </view>
