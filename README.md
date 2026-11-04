@@ -300,3 +300,20 @@ Desktop\Claude Project\CRM\
 - 改完记得走「十一、发布/自动同步工作流」把改动上传并更新看板；v2 起可直接 `bash scripts/deploy_v2.sh files`（打包上传+重启）或 `all`（含备份与数据库迁移）。
 - 验收工具：`scripts/probe_pages.html` 上传到 `/var/www/crm/app/_probe.html`，用 Edge 无头浏览器 `--headless=new --virtual-time-budget=60000 --dump-dom "http://47.94.5.75/app/_probe.html?u=boss&p=123456"` 可逐页渲染并抓出 JS 报错（验完记得删掉这个文件）。
 - 本地没有 PostgreSQL/puppeteer：数据库调试走服务器临时库（重建 `crm_migtest` + 跑 `schema.sql` + `migrate_v2_arch.sql`），`NODE_PATH=/var/www/crm/server/node_modules PGDATABASE=crm_migtest PORT=3100 node server/index.js` 起临时实例。
+
+---
+
+## 十六、Excel 导入（2026-11-04 新增）
+
+除了原先库存的「ERP 导入」，商品、订单、客户、客户专属价也支持用 Excel 批量录入，页面上的**导入**按钮（产品页 / 订单页 / 客户页搜索框右侧 / 价格体系页）打开同一个导入面板：可先「下载 CSV 模板」照着填，再选文件导入，导入完直接显示「新增 / 更新 / 跳过 / 问题行」。
+
+| 入口 | 接口 | 说明 |
+| --- | --- | --- |
+| 产品页 · 导入 | `POST /api/import/products-basic` | 有存货编码按编码更新，没有编码先按名称匹配、匹配不到自动生成 `IM…` 编码；带「库存 / 安全库存」列时同步更新库存 |
+| 订单页 · 导入订单 | `POST /api/import/orders` | 一行一个商品，同一「单号」（或同一客户同一天）的多行合并成一张订单；两种模式：**按新订单导入**（走正常下单，占授信、扣库存、状态待审核）/ **导入历史订单**（直接入库，不扣库存不占授信，状态取表格「状态」列、缺省已签收，下单时间取表格时间） |
+| 客户页 · 导入 | `POST /api/import/customers-basic` | 按客户编码或名称 upsert，同时写入等级 / 结算方式 / 授信额度 / 账期 / 返利分组；业务员按姓名或账号匹配 |
+| 价格体系页 · 导入专属价 | `POST /api/import/prices` | 一行「客户 + 商品 + 专属价」，已存在的覆盖 |
+
+表头支持常见叫法（`商品名称/存货名称/产品名称`、`数量/订购数量`、`客户/客户名称/经销商` 等），表头不在第一行时会在前 6 行内自动寻找。没有匹配到的客户或商品会逐行报错并跳过，不会写脏数据。
+
+导入实现：后端 `server/routes/import.js`（共 7 个端点，前 3 个是原有的 ERP 导入），前端通用面板在 `js/app.js` 的 `XL_PRESETS / xlOpen() / xlRun()`，样式在 `css/app.css` 的 `v2.4 Excel 导入弹窗` 段。

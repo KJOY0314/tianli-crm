@@ -167,6 +167,7 @@ PAGES_MAP['cust'] = async () => {
     <div class="search-box">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.6 16.6"/></svg>
       <input id="custQ" placeholder="搜客户名称 / 联系人 / 电话" oninput="custFilterSoon()" />
+      ${canMg ? '<button class="btn xl-entry" onclick="xlOpen(\'customer\')">导入</button>' : ''}
     </div>
     <div class="chips" id="custChips">
       ${chips.map(([k, label], i) => `<button class="chip-f${i === 0 ? ' on' : ''}" data-k="${k}" onclick="custPickChip(this,'${k}')">${label}</button>`).join('')}

@@ -34,6 +34,7 @@ PAGES_MAP['prod'] = async () => {
       <input id="prodKw" placeholder="搜索产品名称 / 存货编码" oninput="prodApplyFilter()" style="width:220px" />
       <select id="prodCatFilter" onchange="prodApplyFilter()" style="width:170px">${catOpts}</select>
       <span class="spacer"></span>
+      <button class="btn" onclick="xlOpen('product')">导入</button>
       <button class="btn" onclick="prodBatchPrice()">批量调价</button>
       <button class="btn primary" onclick="prodForm(null)">＋ 新增产品</button>
     </div>

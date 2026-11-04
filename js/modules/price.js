@@ -97,6 +97,7 @@ function priceCustPanelHTML() {
       <span class="tag">${esc(c.settle_mode || '现款')}</span>
       <span class="spacer"></span>
       <input class="price-filter" placeholder="筛选产品名称 / 编码" oninput="priceFilterProd(this)" />
+      <button class="btn" onclick="xlOpen('price')">导入专属价</button>
     </div>
     <div class="kpi-note price-sum">专属价 ${prices.length} 条 · 适用阶梯 ${tiers.length} 条 · 生效锁价 ${locks.length} 条</div>
     <div class="tbl-wrap"><table id="priceCustTbl">

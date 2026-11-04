@@ -274,3 +274,188 @@ function boot() {
   renderNav();
 }
 boot();
+
+// ============================================================
+// Excel 导入（商品 / 订单 / 客户 / 专属价）—— 与库存的 ERP 导入同一套交互
+// ============================================================
+const XL_PRESETS = {
+  product: {
+    url: '/import/products-basic',
+    title: '导入商品资料',
+    hint: '有「存货编码」按编码更新，没有编码先按名称找，找不到会自动生成编码。带库存列会同时更新库存。',
+    cols: ['商品名称', '存货编码（可选）', '分类', '规格', '单位', '起订量', '经销价', '零售价', '库存', '安全库存', '状态', '赠品', '节庆'],
+    template: [
+      ['商品名称', '存货编码', '分类', '规格', '单位', '起订量', '经销价', '零售价', '库存', '安全库存', '状态', '赠品', '节庆'],
+      ['山西老陈醋 500ml', '', '基础散醋/瓶装醋', '500ml*12', '箱', '1', '52.8', '65', '100', '20', '在售', '', ''],
+      ['天年礼盒', '', '礼盒装', '2瓶装', '盒', '1', '54', '68', '', '', '在售', '', '是'],
+    ],
+    after: 'prod',
+  },
+  order: {
+    url: '/import/orders',
+    title: '导入订单',
+    hint: '一行一个商品；同一「单号」（或同一客户同一天）的多行会合并成一张订单。客户按名称或编码匹配，商品按名称或存货编码匹配。',
+    cols: ['单号（可选）', '客户', '商品', '数量', '单价（可选）', '下单时间', '期望发货日', '状态', '赠品', '备注'],
+    modes: [
+      { key: 'new', label: '按新订单导入', desc: '走正常下单流程：占用授信、扣减库存，订单状态为「待审核」，之后可在订单页审核、发货。' },
+      { key: 'history', label: '导入历史订单', desc: '直接入库，不扣库存、不占授信；状态取表格「状态」列（没写记为已签收），下单时间用表格里的时间。适合把往年单据搬进系统。' },
+    ],
+    template: [
+      ['单号', '客户', '商品', '数量', '单价', '下单时间', '期望发货日', '状态', '赠品', '备注'],
+      ['', '天津市静海区陈官屯供销合作社纸制品厂', '1#桶醋1.2L', '10', '', '2026-10-20', '2026-10-22', '已签收', '0', '历史单示例'],
+    ],
+    after: 'order',
+  },
+  customer: {
+    url: '/import/customers-basic',
+    title: '导入客户档案',
+    hint: '按「客户编码」更新，没有编码按「客户名称」匹配。等级、结算方式、授信额度、账期、返利分组都会一并写入。',
+    cols: ['客户名称', '客户编码（可选）', '类型', '标签', '联系人', '电话', '地址', '业务员', '等级', '结算方式', '授信额度', '账期', '返利分组', '状态'],
+    template: [
+      ['客户名称', '客户编码', '类型', '标签', '联系人', '电话', '地址', '业务员', '等级', '结算方式', '授信额度', '账期', '返利分组', '状态'],
+      ['示例商贸有限公司', '', '经销商', '流通', '张三', '13800000000', '天津市静海区', '业务员1', 'B', '赊销', '50000', '30', '华北', '合作中'],
+    ],
+    after: 'cust',
+  },
+  price: {
+    url: '/import/prices',
+    title: '导入客户专属价',
+    hint: '一行一个「客户 + 商品 + 专属价」，已存在的会覆盖。价格优先级高于阶梯价。',
+    cols: ['客户', '商品名称', '专属价'],
+    template: [
+      ['客户', '商品名称', '专属价'],
+      ['天津市静海区陈官屯供销合作社纸制品厂', '1#桶醋1.2L', '48.5'],
+    ],
+    after: 'price',
+  },
+};
+
+let XL = null;
+
+function xlOpen(kind) {
+  const cfg = XL_PRESETS[kind];
+  if (!cfg) return toast('未知的导入类型');
+  XL = { kind, cfg, mode: (cfg.modes && cfg.modes[0] ? cfg.modes[0].key : ''), data: '', name: '' };
+  const modes = cfg.modes || [];
+  openModal(`
+    <h3>${esc(cfg.title)}</h3>
+    ${cfg.hint ? `<p class="hint">${esc(cfg.hint)}</p>` : ''}
+    ${modes.length ? `<div class="field"><label>导入方式</label>
+      <div class="chips" id="xlModes">${modes.map((m, i) => `<button type="button" class="chip-f${i === 0 ? ' on' : ''}" data-k="${m.key}" onclick="xlMode(this,'${m.key}')">${esc(m.label)}</button>`).join('')}</div>
+      <p class="hint" id="xlModeDesc">${esc(modes[0].desc || '')}</p>
+    </div>` : ''}
+    <p class="hint">表头需要包含：${cfg.cols.map(esc).join('、')}</p>
+    <div class="field">
+      <button class="btn" type="button" onclick="xlChoose()">📄 选择 Excel 文件（.xlsx / .xls）</button>
+      <p class="hint" id="xlFileName">尚未选择文件</p>
+    </div>
+    <div class="field">
+      <button class="btn ghost" type="button" onclick="xlTemplate()">下载 CSV 模板（可用 Excel 打开填写）</button>
+    </div>
+    <div id="xlResult"></div>
+    <div class="foot">
+      <button class="btn" type="button" onclick="closeModal()">关闭</button>
+      <button class="btn primary" type="button" id="xlRunBtn" onclick="xlRun()">开始导入</button>
+    </div>
+  `, 620);
+}
+
+function xlMode(el, key) {
+  if (!XL) return;
+  XL.mode = key;
+  document.querySelectorAll('#xlModes .chip-f').forEach(b => b.classList.toggle('on', b === el));
+  const m = (XL.cfg.modes || []).filter(x => x.key === key)[0];
+  const d = document.getElementById('xlModeDesc');
+  if (d && m) d.textContent = m.desc || '';
+}
+
+function xlChoose() {
+  let el = document.getElementById('_xlPick');
+  if (!el) {
+    el = document.createElement('input');
+    el.type = 'file';
+    el.id = '_xlPick';
+    el.accept = '.xlsx,.xls,.csv';
+    el.style.display = 'none';
+    document.body.appendChild(el);
+  }
+  el.value = '';
+  el.onchange = function () {
+    const f = el.files && el.files[0];
+    if (!f) return;
+    if (f.size > 12 * 1024 * 1024) return toast('文件超过 12MB，请拆分成小文件');
+    const fr = new FileReader();
+    fr.onload = function () {
+      XL.data = fr.result;
+      XL.name = f.name;
+      const box = document.getElementById('xlFileName');
+      if (box) box.textContent = '已选择：' + f.name;
+    };
+    fr.readAsDataURL(f);
+  };
+  el.click();
+}
+
+function xlTemplate() {
+  if (!XL) return;
+  const rows = XL.cfg.template || [XL.cfg.cols];
+  const csv = rows.map(r => r.map(v => {
+    const s = String(v == null ? '' : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(',')).join('\r\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = XL.cfg.title + '模板.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+async function xlRun() {
+  if (!XL) return;
+  if (!XL.data) return toast('请先选择 Excel 文件');
+  const btn = document.getElementById('xlRunBtn');
+  const box = document.getElementById('xlResult');
+  if (btn) { btn.disabled = true; btn.textContent = '导入中…'; }
+  if (box) box.innerHTML = '<p class="hint">正在解析并写入，请不要关闭…</p>';
+  try {
+    const body = Object.assign({ data: XL.data }, XL.mode ? { mode: XL.mode } : {});
+    const r = await api(XL.cfg.url, { method: 'POST', body });
+    if (box) box.innerHTML = xlResultHTML(r);
+    const n = r.count != null ? r.count : (r.orders || 0);
+    toast('✅ 导入完成：' + n + ' 条');
+  } catch (e) {
+    if (box) box.innerHTML = '<p class="err">导入失败：' + esc(e.message) + '</p>';
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '再导入一次'; }
+  }
+}
+
+function xlResultHTML(r) {
+  const rows = [];
+  if (r.count != null) rows.push(['成功处理', r.count + ' 条']);
+  if (r.created != null) rows.push(['新增', r.created]);
+  if (r.updated != null) rows.push(['更新', r.updated]);
+  if (r.stock != null && r.stock) rows.push(['同步库存', r.stock + ' 条']);
+  if (r.orders != null) rows.push(['生成订单', r.orders + ' 单']);
+  if (r.rows != null) rows.push(['数据行数', r.rows]);
+  if (r.skipped != null && r.skipped) rows.push(['跳过', r.skipped + ' 条']);
+  const errs = (r.errors || []).map(e => '<li>' + esc(e) + '</li>').join('');
+  const more = r.errorCount > (r.errors || []).length ? `<p class="hint">共 ${r.errorCount} 条问题，只显示前 ${(r.errors || []).length} 条。</p>` : '';
+  return `<div class="xl-res">
+      ${rows.length ? `<div class="kv">${rows.map(([k, v]) => `<div class="kv-i"><span>${esc(k)}</span><b>${esc(String(v))}</b></div>`).join('')}</div>` : ''}
+      ${r.orderNos && r.orderNos.length ? `<p class="hint">单号：${r.orderNos.map(esc).join('、')}${r.orders > r.orderNos.length ? '…' : ''}</p>` : ''}
+      ${errs ? `<div class="xl-err"><b>需要处理的问题</b><ul>${errs}</ul>${more}</div>` : '<p class="hint">没有发现问题行。</p>'}
+      <div class="foot" style="margin-top:10px">
+        <button class="btn primary" type="button" onclick="xlDone()">去查看</button>
+      </div>
+    </div>`;
+}
+
+function xlDone() {
+  const after = XL && XL.cfg ? XL.cfg.after : null;
+  closeModal();
+  if (after) go(after);
+}
