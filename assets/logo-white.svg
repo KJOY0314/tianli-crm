@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 88" width="320" height="88" role="img" aria-label="天立独流老醋">
+  <rect x="4" y="10" width="68" height="68" rx="10" fill="#F7E6C2"/>
+  <rect x="10" y="16" width="56" height="56" rx="7" fill="none" stroke="#B23A22" stroke-width="1.6" opacity=".55"/>
+  <text x="38" y="60" text-anchor="middle" font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',STSong,SimSun,serif"
+        font-size="34" font-weight="700" fill="#8A2311">天</text>
+  <text x="88" y="47" font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',STSong,SimSun,serif"
+        font-size="29" font-weight="700" letter-spacing="3" fill="#FBEFD8">天立</text>
+  <text x="90" y="69" font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',STSong,SimSun,serif"
+        font-size="13" letter-spacing="7" fill="#E2C79A">独流老醋</text>
+  <line x1="196" y1="22" x2="196" y2="66" stroke="#B9905A" stroke-width="1"/>
+  <text x="206" y="42" font-family="'PingFang SC','Microsoft YaHei',sans-serif"
+        font-size="10.5" letter-spacing=".5" fill="#DCC6A8">天津市天立独流</text>
+  <text x="206" y="57" font-family="'PingFang SC','Microsoft YaHei',sans-serif"
+        font-size="10.5" letter-spacing=".5" fill="#DCC6A8">老醋股份有限公司</text>
+</svg>

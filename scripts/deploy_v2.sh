@@ -42,13 +42,13 @@ do_files() {
   # 后端：server 全量（不含 node_modules / .env / 日志）
   tar czf "$PKG" \
     --exclude=node_modules --exclude=.env --exclude='*.log' \
-    server index.html css js
+    server index.html css js assets
   $SCP "$PKG" $HOST:$PKG
   $SSH "set -e; cd /tmp && rm -rf crm_v2_stage && mkdir crm_v2_stage && tar xzf $PKG -C crm_v2_stage
         cp -r /tmp/crm_v2_stage/server/. $APP/server/
         # 只替换前端三件套，保留 app/ 下其它可能的静态文件
-        rm -rf $APP/app/css $APP/app/js $APP/app/index.html
-        mkdir -p $APP/app && cp -r /tmp/crm_v2_stage/index.html /tmp/crm_v2_stage/css /tmp/crm_v2_stage/js $APP/app/
+        rm -rf $APP/app/css $APP/app/js $APP/app/assets $APP/app/index.html
+        mkdir -p $APP/app && cp -r /tmp/crm_v2_stage/index.html /tmp/crm_v2_stage/css /tmp/crm_v2_stage/js /tmp/crm_v2_stage/assets $APP/app/
         ls $APP/app"
   rm -f "$PKG"
 }

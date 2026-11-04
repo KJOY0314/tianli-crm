@@ -3,29 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>醋业销售 CRM</title>
-<link rel="stylesheet" href="css/style.css?v=20260922">
-<link rel="stylesheet" href="css/app.css?v=20261104b">
-<link rel="stylesheet" href="css/mall.css?v=20261104">
+<title>天立独流老醋 · 经销商订货平台</title>
+<meta name="description" content="天津市天立独流老醋股份有限公司 经销商订货平台：下单、对账、返利、售后一体。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css?v=20261104c">
+<link rel="stylesheet" href="css/app.css?v=20261104c">
+<link rel="stylesheet" href="css/mall.css?v=20261104c">
 </head>
 <body>
 
 <!-- 登录 -->
 <div id="login">
-  <div class="login-card">
-    <div class="logo">🍶 醋业销售 CRM</div>
-    <div class="sub">醋类调味品 · 饮品 销售管理系统</div>
-    <div class="field"><label>账号</label><input id="loginUser" value="boss" /></div>
-    <div class="field"><label>密码</label><input id="loginPass" type="password" value="123456" /></div>
-    <button class="btn-login" onclick="doLogin()">登 录</button>
-    <div class="login-tip">账号：boss / 业务员1 / 内勤1 / 财务1 / 管理层1 / 经销商1（密码 123456）</div>
+  <div class="login-shell">
+    <div class="login-brand">
+      <img class="lb-logo" src="assets/logo-white.svg" alt="天津市天立独流老醋股份有限公司">
+      <div class="lb-title">经销商订货平台</div>
+      <div class="lb-sub">在线下单 · 对账返利 · 售后报损<br>一处办完，不用再翻微信和 Excel</div>
+      <div class="lb-rule"></div>
+      <div class="lb-foot">天津市天立独流老醋股份有限公司</div>
+    </div>
+    <div class="login-card">
+      <div class="login-hd">
+        <div class="t">账号登录</div>
+        <div class="s">请使用公司分配的经销商 / 员工账号</div>
+      </div>
+      <div class="field"><label>账号</label><input id="loginUser" value="boss" /></div>
+      <div class="field"><label>密码</label><input id="loginPass" type="password" value="123456" /></div>
+      <button class="btn-login" onclick="doLogin()">登 录</button>
+      <div class="login-tip">账号：boss / 业务员1 / 内勤1 / 财务1 / 管理层1 / 经销商1（密码 123456）</div>
+    </div>
   </div>
 </div>
 
 <!-- 主界面 -->
 <div id="app">
   <aside class="sidebar">
-    <div class="brand">🍶 醋业销售 CRM<small>销售端管理系统</small></div>
+    <div class="brand">
+      <img class="brand-logo" src="assets/logo-white.svg" alt="天立独流老醋">
+      <small>经销商订货平台</small>
+    </div>
     <nav class="nav" id="nav"></nav>
     <div class="user">
       <div class="avatar" id="userAvatar">板</div>
@@ -53,24 +70,24 @@
 <div class="toast" id="toast"></div>
 
 <!-- 加载顺序：先全局逻辑，再各模块（模块往 PAGES_MAP 注册页面），最后启动 -->
-<script src="js/app.js?v=20261104"></script>
-<script src="js/modules/dashboard.js?v=20260922"></script>
-<script src="js/modules/customer.js?v=20261104b"></script>
-<script src="js/modules/accounts.js?v=20260922"></script>
-<script src="js/modules/product.js?v=20261104"></script>
-<script src="js/modules/price.js?v=20261104"></script>
-<script src="js/modules/stock.js?v=20261104"></script>
-<script src="js/modules/contract.js?v=20260922"></script>
-<script src="js/modules/order.js?v=20261104"></script>
-<script src="js/modules/statement.js?v=20261104"></script>
-<script src="js/modules/rebate.js?v=20261104"></script>
-<script src="js/modules/aftersale.js?v=20261104"></script>
-<script src="js/modules/announce.js?v=20261104"></script>
-<script src="js/modules/visit.js?v=20260922"></script>
-<script src="js/modules/finance.js?v=20260922"></script>
-<script src="js/modules/report.js?v=20260922"></script>
-<script src="js/modules/system.js?v=20261104"></script>
-<script src="js/modules/mall.js?v=20261104"></script>
+<script src="js/app.js?v=20261104c"></script>
+<script src="js/modules/dashboard.js?v=20261104c"></script>
+<script src="js/modules/customer.js?v=20261104c"></script>
+<script src="js/modules/accounts.js?v=20261104c"></script>
+<script src="js/modules/product.js?v=20261104c"></script>
+<script src="js/modules/price.js?v=20261104c"></script>
+<script src="js/modules/stock.js?v=20261104c"></script>
+<script src="js/modules/contract.js?v=20261104c"></script>
+<script src="js/modules/order.js?v=20261104c"></script>
+<script src="js/modules/statement.js?v=20261104c"></script>
+<script src="js/modules/rebate.js?v=20261104c"></script>
+<script src="js/modules/aftersale.js?v=20261104c"></script>
+<script src="js/modules/announce.js?v=20261104c"></script>
+<script src="js/modules/visit.js?v=20261104c"></script>
+<script src="js/modules/finance.js?v=20261104c"></script>
+<script src="js/modules/report.js?v=20261104c"></script>
+<script src="js/modules/system.js?v=20261104c"></script>
+<script src="js/modules/mall.js?v=20261104c"></script>
 <script>if (TOKEN && CURRENT_USER) go(homePage());</script>
 </body>
 </html>

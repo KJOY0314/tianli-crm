@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="天立独流老醋">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B23A22"/>
+      <stop offset="1" stop-color="#8A2311"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#s)"/>
+  <rect x="6" y="6" width="52" height="52" rx="10" fill="none" stroke="#E7C77E" stroke-width="1.8" opacity=".85"/>
+  <text x="32" y="46" text-anchor="middle" font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',STSong,SimSun,serif"
+        font-size="34" font-weight="700" fill="#F7E6C2">天</text>
+</svg>

@@ -18,11 +18,13 @@ fr.style.width = W + 'px'; fr.style.height = H + 'px';
   const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: user, password: pass }) });
   const j = await r.json();
   const win = fr.contentWindow;
-  win.localStorage.setItem('crm_token', j.token);
-  win.localStorage.setItem('crm_user', JSON.stringify(j.user));
+  if (!q.get('noauth')) {
+    win.localStorage.setItem('crm_token', j.token);
+    win.localStorage.setItem('crm_user', JSON.stringify(j.user));
+  }
   fr.src = '/app/index.html?shot=' + Date.now();
   fr.onload = () => setTimeout(() => {
-    try { fr.contentWindow.go(page, arg === null ? undefined : (isNaN(+arg) ? arg : +arg)); } catch (e) {}
+    if (!q.get('noauth')) { try { fr.contentWindow.go(page, arg === null ? undefined : (isNaN(+arg) ? arg : +arg)); } catch (e) {} }
     setTimeout(() => {
       if (call) { try { (fr.contentWindow[call] || function () {})(arg === null ? undefined : arg); } catch (e) {} }
       setTimeout(() => {

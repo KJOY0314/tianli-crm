@@ -317,3 +317,31 @@ Desktop\Claude Project\CRM\
 表头支持常见叫法（`商品名称/存货名称/产品名称`、`数量/订购数量`、`客户/客户名称/经销商` 等），表头不在第一行时会在前 6 行内自动寻找。没有匹配到的客户或商品会逐行报错并跳过，不会写脏数据。
 
 导入实现：后端 `server/routes/import.js`（共 7 个端点，前 3 个是原有的 ERP 导入），前端通用面板在 `js/app.js` 的 `XL_PRESETS / xlOpen() / xlRun()`，样式在 `css/app.css` 的 `v2.4 Excel 导入弹窗` 段。
+
+## 十七、品牌与素材（2026-11-04 品牌化改版）
+
+界面从「通用后台蓝」换成**天立独流老醋**的品牌观感：深红 + 赭金 + 米白，标题用衬线体，侧栏换深棕底反白 logo，登录页改左右分栏（左品牌右表单）。
+
+| 改动点 | 位置 |
+| --- | --- |
+| 色彩 / 字体令牌 | `css/style.css` 的 `:root`（`--brand:#A32F1B`、`--brand-deep:#8A2311`、`--brand-gold:#C49A4F`、`--sidebar:#2A130E`、`--page:#FAF5EC`、`--font-serif`） |
+| 登录页左右分栏 | `index.html` 的 `.login-shell / .login-brand / .login-card` |
+| 侧栏 logo | `index.html` 的 `.brand > img.brand-logo`（用 `assets/logo-white.svg`） |
+| 桌面首页横幅 | `js/modules/dashboard.js` 的 `brandBannerHTML()`，插在工作台顶部 |
+| 手机订货首页横幅 | `js/modules/mall.js` 的 `mallBrandBanner()`，插在 `.m-hero` 之前 |
+| 图表配色 | `js/app.js` 的 `lineChart()` / `shareChart()`（折线改品牌红，饼图改砖红/赭金/橄榄/深棕） |
+| 订货端配色 | `css/mall.css`（hero 改米白卡片、进度条改金→红、按钮按下态、浅底标签） |
+
+### 素材替换方式（设计给图后）
+
+整套素材放 `crm-project/assets/`，**同名覆盖即可，不用改代码**。横幅图片加载成功时自动隐藏渐变上的文字层（`.has-img`），所以客户给带图的横幅会直接铺满，没给图就走渐变兜底，不会出现「图 + 字重叠」。
+
+- `logo.svg` / `logo-white.svg` —— 浅底 / 深底横版 logo（现在是自己画的印章 + 字组合，占位）
+- `favicon.svg`、`apple-touch-icon.png` —— 站点图标
+- `banner-home.jpg` —— 电脑端工作台横幅（1600×420，主体放右 55%）
+- `banner-mall.jpg` —— 手机端订货首页横幅（750×360）
+- `login-side.jpg` —— 登录页左侧配图（760×900，会叠 70% 深红蒙版）
+
+**尺寸与格式汇总见 [`docs/品牌素材清单.md`](品牌素材清单.md)**，可直接转给设计；里面有必做 4 项、建议 2 项、可选 5 项，以及「别在图上压字」「深色底要反白 logo」等会返工的坑。
+
+线上验证：电脑 1440 宽看登录页 / 工作台，手机 390 宽看登录页 / 订货首页 / 客户列表，截图在 `docs/ui/ui-brand-*.png`。

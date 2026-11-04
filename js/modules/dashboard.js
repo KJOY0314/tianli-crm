@@ -1,4 +1,26 @@
 // 模块：工作台（真实数据）
+
+// 品牌横幅（图片存在就用图，不存在走 CSS 渐变兜底）
+function brandBannerHTML(kind) {
+  const isMall = kind === 'mall';
+  const img = isMall ? 'assets/banner-mall.jpg' : 'assets/banner-home.jpg';
+  const cls = isMall ? 'm-brand-banner' : 'brand-banner';
+  const kicker = isMall ? '天立独流老醋' : '天津市天立独流老醋股份有限公司';
+  const title = isMall ? '三百年老醋，一瓶一味' : '天立独流老醋 · 经销商订货平台';
+  const sub = isMall ? '下单 · 对账 · 返利 · 售后，手机上一次办完'
+    : '在线下单 · 价格专享 · 对账返利 · 售后报损，一处办完';
+  const seal = '<span class="bb-seal">天<br>立</span>';
+  return '<div class="' + cls + '">'
+    + '<img class="bb-img" src="' + img + '" alt="" onload="this.parentNode.classList.add(\'has-img\')" onerror="this.remove()">'
+    + '<div class="bb-inner">'
+    + '<div class="bb-kicker">' + kicker + '</div>'
+    + '<div class="bb-title">' + title + '</div>'
+    + '<div class="bb-sub">' + sub + '</div>'
+    + (isMall ? '' : seal)
+    + '</div>'
+    + '</div>';
+}
+
 PAGES_MAP['dash'] = async () => {
   const [d, trend, share] = await Promise.all([
     api('/dashboard'),
@@ -16,6 +38,7 @@ PAGES_MAP['dash'] = async () => {
   const visits = d.visits.map(v => `<tr><td>${esc(v.salesperson_name || '')}</td><td>${esc(v.customer_name || '')} · ${esc(v.content)}</td><td>${statusTag(v.status)}</td></tr>`).join('');
 
   return `
+    ${brandBannerHTML('desk')}
     <div class="grid cols-4 mb16">
       <div class="card tile"><div class="label">本月销售额（万元）</div><div class="value">${money(Number(t.sales) / 10000)}</div></div>
       <div class="card tile"><div class="label">本月回款（万元）</div><div class="value">${money(Number(t.payment) / 10000)}</div></div>

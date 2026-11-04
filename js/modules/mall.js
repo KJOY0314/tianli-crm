@@ -296,6 +296,18 @@ PAGES_MAP['mall-home'] = async () => {
   try { return await mallHomeHtml(); } catch (e) { return mErr(e); }
 };
 
+
+// 手机端品牌横幅（banner-mall.jpg 到位后自动替换渐变占位）
+function mallBrandBanner() {
+  return '<div class="m-brand-banner">'
+    + '<img class="mbb-img" src="assets/banner-mall.jpg" alt="" onload="this.parentNode.classList.add(\'has-img\')" onerror="this.remove()">'
+    + '<div class="mbb-inner">'
+    + '<div class="mbb-kicker">天津市天立独流老醋股份有限公司</div>'
+    + '<div class="mbb-title">三百年老醋 · 一瓶一味</div>'
+    + '<div class="mbb-sub">下单 · 对账 · 返利 · 售后</div>'
+    + '</div></div>';
+}
+
 async function mallHomeHtml() {
   try {
     const home = (await api('/mall/home')) || {};
@@ -371,7 +383,7 @@ async function mallHomeHtml() {
           : '')
       : '<div class="m-empty">暂无公告</div>';
 
-    return '<div class="m-hero">'
+    return mallBrandBanner() + '<div class="m-hero">'
       + '<div class="m-hero-row">'
       + '<div class="m-hero-main"><div class="m-hero-name">' + esc(name) + '</div>'
       + '<div class="m-hero-sub">' + esc(company || '经销商')
