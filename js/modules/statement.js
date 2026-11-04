@@ -22,7 +22,7 @@ function stmtVal(id) {
 
 function stmtQuery() {
   const p = new URLSearchParams();
-  p.set('period', STMT_PERIOD);
+  if (STMT_PERIOD) p.set('period', STMT_PERIOD);
   if (STMT_CID) p.set('customer_id', STMT_CID);
   if (STMT_STATUS) p.set('status', STMT_STATUS);
   return p.toString();
@@ -67,7 +67,7 @@ async function stmtReload() {
 }
 
 function stmtFilterChange() {
-  STMT_PERIOD = stmtVal('stmt_period') || STMT_PERIOD;
+  STMT_PERIOD = stmtVal('stmt_period');
   STMT_CID = stmtVal('stmt_cust');
   STMT_STATUS = stmtVal('stmt_status');
   stmtReload();
@@ -192,7 +192,7 @@ async function stmtExport() {
 }
 
 PAGES_MAP['statement'] = async () => {
-  if (!STMT_PERIOD) STMT_PERIOD = today().slice(0, 7);
+  // 期间留空表示全部期间；只有用户选了月份才过滤
   try {
     const [custs, r] = await Promise.all([
       stmtCustomerOptions(),
@@ -210,7 +210,7 @@ PAGES_MAP['statement'] = async () => {
     <div class="card-h">对账单 <span class="muted" id="stmtCount" style="font-weight:400">共 ${STMT_ROWS.length} 张</span></div>
     <div class="card-b">
       <div class="filters" style="flex-wrap:wrap;gap:8px">
-        <input id="stmt_period" type="month" value="${esc(STMT_PERIOD)}" onchange="stmtFilterChange()">
+        <input id="stmt_period" type="month" value="${esc(STMT_PERIOD)}" title="留空＝全部期间" onchange="stmtFilterChange()">
         <select id="stmt_cust" onchange="stmtFilterChange()">
           <option value="">全部客户</option>${custOpts}
         </select>

@@ -26,13 +26,13 @@ function paging(req) {
   const pageSize = Math.min(200, Math.max(1, Number(req.query.pageSize) || 20));
   return { page, pageSize, offset: (page - 1) * pageSize };
 }
-// 列表/导出共用的筛选条件
+// 列表/导出共用的筛选条件：期间留空＝全部期间（按期间倒序）
 function filters(req) {
-  const period = isPeriod(req.query.period) ? req.query.period : periodOf();
+  const period = isPeriod(req.query.period) ? req.query.period : '';
   const customerId = req.query.customer_id ? Number(req.query.customer_id) : null;
   const status = req.query.status || '';
   const q = req.query.q || '';
-  const where = `WHERE s.period = $1
+  const where = `WHERE ($1 = '' OR s.period = $1)
        AND ($2::int IS NULL OR s.customer_id = $2::int)
        AND ($3 = '' OR s.status = $3)
        AND ($4 = '' OR c.name ILIKE '%'||$4||'%' OR c.contact ILIKE '%'||$4||'%')`;
