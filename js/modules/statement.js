@@ -50,7 +50,7 @@ function stmtRowsHTML() {
       ${String(s.status || '') === '待确认' ? `<span class="link" onclick="stmtConfirm(${s.id})">确认</span>` : ''}
     </td>
   </tr>`).join('');
-  return rows || '<tr><td colspan="9"><div class="empty">本期还没有对账单，点击右上角「生成本期对账单」</div></td></tr>';
+  return rows || '<tr><td colspan="9"><div class="empty">本期还没有对账单，点上方「生成本期对账单」生成</div></td></tr>';
 }
 
 async function stmtReload() {
@@ -64,6 +64,22 @@ async function stmtReload() {
   } catch (e) {
     toast(e.message);
   }
+}
+
+function stmtPreset(kind) {
+  const now = new Date();
+  const pad = n => (n < 10 ? '0' + n : '' + n);
+  const ym = (y, m) => y + '-' + pad(m);
+  let v = '';
+  if (kind === 'month') v = ym(now.getFullYear(), now.getMonth() + 1);
+  else if (kind === 'last') { const d = new Date(now.getFullYear(), now.getMonth() - 1, 1); v = ym(d.getFullYear(), d.getMonth() + 1); }
+  else if (kind === 'year') v = ym(now.getFullYear(), 1);
+  const el = document.getElementById('stmt_period');
+  if (el) el.value = v;
+  document.querySelectorAll('.o-presets .chip-f').forEach(x => x.classList.remove('on'));
+  const hit = document.querySelector('.o-presets .chip-f[data-k="' + kind + '"]');
+  if (hit && v) hit.classList.add('on');
+  stmtFilterChange();
 }
 
 function stmtFilterChange() {
@@ -211,6 +227,12 @@ PAGES_MAP['statement'] = async () => {
     <div class="card-b">
       <div class="filters" style="flex-wrap:wrap;gap:8px">
         <input id="stmt_period" type="month" value="${esc(STMT_PERIOD)}" title="留空＝全部期间" onchange="stmtFilterChange()">
+        <div class="o-presets">
+          <span class="chip-f" data-k="month" onclick="stmtPreset('month')">本月</span>
+          <span class="chip-f" data-k="last" onclick="stmtPreset('last')">上月</span>
+          <span class="chip-f" data-k="year" onclick="stmtPreset('year')">今年</span>
+          <span class="chip-f" data-k="all" onclick="stmtPreset('all')">全部期间</span>
+        </div>
         <select id="stmt_cust" onchange="stmtFilterChange()">
           <option value="">全部客户</option>${custOpts}
         </select>

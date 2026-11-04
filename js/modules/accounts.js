@@ -26,7 +26,7 @@ PAGES_MAP['accounts'] = async () => {
             </tr>`).join('')}
         </tbody>
       </table>
-      ${ACCOUNT_ROWS.length ? '' : '<div class="empty">暂无客户账号，点右上角「新建客户账号」创建</div>'}
+      ${ACCOUNT_ROWS.length ? '' : '<div class="empty">暂无客户账号，点左上「新建客户账号」创建</div>'}
     </div>
     <div class="kpi-note mt8">一个客户账号可关联<b>一家或多家公司</b>；客户登录下单时选择「下单给哪家公司」。创建后把账号密码发给客户即可。</div>`;
 };

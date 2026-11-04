@@ -380,3 +380,6 @@ body:not(.is-mall) select { cursor:pointer; }
 .o-presets { display:flex; flex-wrap:wrap; gap:6px; width:100%; margin:2px 0 2px; }
 .o-presets .chip-f { font-size:12.5px; padding:5px 12px; border-radius:20px; border:1px solid var(--border); background:var(--surface); color:var(--ink-2); cursor:pointer; }
 .o-presets .chip-f.on { background:var(--brand); border-color:var(--brand); color:#fff; }
+
+/* 表格内空状态：不要被单元格压成窄条 */
+td > .empty { min-width:240px; margin:6px auto; }

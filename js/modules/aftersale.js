@@ -17,8 +17,9 @@ function asStatusBadge(s) {
   return statusTag(v);
 }
 
-function asRowsHTML() {
-  const rows = AS_ROWS.map(r => `<tr>
+function asRowsHTML(list) {
+  const src = Array.isArray(list) ? list : AS_ROWS;
+  const rows = src.map(r => `<tr>
     <td>${esc(r.as_no || '')}</td>
     <td>${esc(r.customer_name || '')}</td>
     <td>${esc(r.order_no || '')}</td>
@@ -51,6 +52,62 @@ async function asReload() {
   } catch (e) {
     toast(e.message);
   }
+}
+
+function asDateVal(id) {
+  const el = document.getElementById(id);
+  const v = el ? String(el.value || '').trim() : '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+}
+function asRange() {
+  const from = asDateVal('as_from');
+  const to = asDateVal('as_to');
+  const now = new Date();
+  const pad = n => (n < 10 ? '0' + n : '' + n);
+  const today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  if (from && !to) return { from, to: today };
+  return { from, to };
+}
+function asPreset(kind) {
+  const now = new Date();
+  const pad = n => (n < 10 ? '0' + n : '' + n);
+  const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  let from = '', to = '';
+  if (kind === 'today') { from = to = fmt(now); }
+  else if (kind === '7d') { from = fmt(new Date(now.getTime() - 6 * 86400000)); to = fmt(now); }
+  else if (kind === 'month') { from = fmt(new Date(now.getFullYear(), now.getMonth(), 1)); to = fmt(new Date(now.getFullYear(), now.getMonth() + 1, 0)); }
+  const a = document.getElementById('as_from'), b = document.getElementById('as_to');
+  if (a) a.value = from;
+  if (b) b.value = to;
+  document.querySelectorAll('.o-presets .chip-f').forEach(x => x.classList.remove('on'));
+  const hit = document.querySelector('.o-presets .chip-f[data-k="' + kind + '"]');
+  if (hit && from) hit.classList.add('on');
+  asRender();
+}
+function asRender() {
+  const body = document.getElementById('asBody');
+  if (!body) return;
+  const r = asRange();
+  const rows = AS_ROWS.filter(a => {
+    const d = String(a.created_at || '').slice(0, 10);
+    if (r.from && (!d || d < r.from)) return false;
+    if (r.to && (!d || d > r.to)) return false;
+    return true;
+  });
+  body.innerHTML = rows.length ? asRowsHTML(rows)
+    : `<tr><td colspan="10"><div class="empty">${(r.from || r.to) ? '该时间段没有售后单，试着放宽时间范围' : '没有售后单'}</div></td></tr>`;
+  const cnt = document.getElementById('asCount');
+  if (cnt) cnt.textContent = `共 ${rows.length} 单`;
+  const tip = document.getElementById('asRangeTip');
+  if (tip) tip.innerHTML = (r.from || r.to)
+    ? `<span class="o-range">时间：${r.from || '最早'} ~ ${r.to || '至今'}</span><span class="link" onclick="asClearDates()">清除时间</span>`
+    : '';
+}
+function asClearDates() {
+  const a = document.getElementById('as_from'), b = document.getElementById('as_to');
+  if (a) a.value = '';
+  if (b) b.value = '';
+  asRender();
 }
 
 function asFilter() {
@@ -185,6 +242,14 @@ PAGES_MAP['aftersale'] = async () => {
     <div class="card-b">
       <div class="filters" style="flex-wrap:wrap;gap:8px">
         <input id="as_q" placeholder="售后单号 / 客户 / 订单号" style="width:220px" onchange="asFilter()">
+        <input id="as_from" type="date" class="ord-date" onchange="asRender()" oninput="asRender()" title="开始日期（只填开始＝至今）">
+        <input id="as_to" type="date" class="ord-date" onchange="asRender()" oninput="asRender()" title="结束日期（只填结束＝截至该日）">
+        <div class="o-presets">
+          <span class="chip-f" data-k="today" onclick="asPreset('today')">今天</span>
+          <span class="chip-f" data-k="7d" onclick="asPreset('7d')">近 7 天</span>
+          <span class="chip-f" data-k="month" onclick="asPreset('month')">本月</span>
+          <span class="chip-f" data-k="all" onclick="asPreset('all')">全部时间</span>
+        </div>
         <select id="as_status" onchange="asFilter()">
           <option value="">全部状态</option>
           <option value="待审核">待审核</option>
@@ -195,6 +260,7 @@ PAGES_MAP['aftersale'] = async () => {
         <span class="spacer"></span>
         <button class="btn" onclick="asFilter()">刷新</button>
       </div>
+      <div class="o-range-tip" id="asRangeTip"></div>
       <div style="overflow-x:auto"><table>
         <thead><tr><th>售后单号</th><th>客户</th><th>订单号</th><th>类型</th><th>诉求</th><th>数量</th><th>金额</th><th>状态</th><th>申请时间</th><th>操作</th></tr></thead>
         <tbody id="asBody">${asRowsHTML()}</tbody>
