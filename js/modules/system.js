@@ -1,5 +1,7 @@
-// 模块：系统管理（用户与角色）
+// 模块：系统管理（用户与角色 / 系统开关）
 let _SYS_USERS = [];
+let _SYS_SETTINGS = {};
+let _SYS_WAREHOUSES = null;
 
 // 可导出的数据集（CSV，Excel 可直接打开）
 const EXPORTS = [
@@ -11,8 +13,18 @@ const EXPORTS = [
 ];
 
 PAGES_MAP['sys'] = async () => {
-  const [users, perms] = await Promise.all([api('/users'), api('/users/permissions')]);
+  const [users, perms, settings, warehouses] = await Promise.all([
+    api('/users'),
+    api('/users/permissions'),
+    api('/settings').catch(() => ({})),
+    // 后端暂未提供 /api/warehouses 时返回 null，仓库区块自动跳过
+    api('/warehouses').catch(() => null),
+  ]);
   _SYS_USERS = users;
+  _SYS_SETTINGS = settings || {};
+  _SYS_WAREHOUSES = Array.isArray(warehouses) ? warehouses : (warehouses && warehouses.items) || null;
+  const on = v => v === '1' || v === 'true' || v === true;
+  const stockMode = _SYS_SETTINGS.stock_check_mode || 'warn';
   return `
     <div class="grid cols-2">
       <div class="card">
@@ -34,6 +46,39 @@ PAGES_MAP['sys'] = async () => {
         </div>
       </div>
     </div>
+    <div class="card mt16">
+      <div class="card-h">系统开关</div>
+      <div class="card-b">
+        <div class="grid cols-2">
+          <label class="inline"><input type="checkbox" id="set_sign" ${on(_SYS_SETTINGS.order_sign_required) ? 'checked' : ''} /> 发货后需经销商线上确认签收</label>
+          <label class="inline"><input type="checkbox" id="set_credit" ${on(_SYS_SETTINGS.credit_enabled) ? 'checked' : ''} /> 启用授信赊销（超授信锁单）</label>
+          <label class="inline"><input type="checkbox" id="set_scope" ${on(_SYS_SETTINGS.strict_sales_scope) ? 'checked' : ''} /> 业务员仅可查看本人客户</label>
+        </div>
+        <div class="form-grid mt8">
+          <div><label>对账单生成日（每月几号）</label><input id="set_day" type="number" min="1" max="28" value="${esc(_SYS_SETTINGS.statement_day || '1')}" /></div>
+          <div><label>库存不足校验</label>
+            <select id="set_stock">
+              <option value="off" ${stockMode === 'off' ? 'selected' : ''}>off 不校验</option>
+              <option value="warn" ${stockMode === 'warn' ? 'selected' : ''}>warn 提示缺货不拦截</option>
+              <option value="block" ${stockMode === 'block' ? 'selected' : ''}>block 拦截下单</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex mt8">
+          <button class="btn primary" onclick="sysSaveSettings()">保存系统开关</button>
+          <span class="muted">仅老板/管理层可保存，保存后立即生效。</span>
+        </div>
+      </div>
+    </div>
+    ${_SYS_WAREHOUSES && _SYS_WAREHOUSES.length ? `
+    <div class="card mt16">
+      <div class="card-h">仓库</div>
+      <div class="card-b">
+        <table><thead><tr><th>仓库名称</th><th>编码</th><th>地址</th><th>状态</th></tr></thead><tbody>
+          ${_SYS_WAREHOUSES.map(w => `<tr><td>${esc(w.name)}</td><td>${esc(w.code || '')}</td><td>${esc(w.address || '')}</td><td>${w.active === false ? '<span class="tag serious">停用</span>' : '<span class="tag good">启用</span>'}</td></tr>`).join('')}
+        </tbody></table>
+      </div>
+    </div>` : ''}
     <div class="card mt16">
       <div class="card-h">数据导出与备份</div>
       <div class="card-b">
@@ -138,5 +183,22 @@ async function importExcel(type, input) {
     });
     const r = await api('/import/' + type, { method: 'POST', body: { data } });
     toast('✅ 已导入' + label + ' ' + r.count + ' 条');
+  } catch (e) { toast(e.message); }
+}
+
+// 保存系统开关（order_sign_required / credit_enabled / statement_day / stock_check_mode / strict_sales_scope）
+async function sysSaveSettings() {
+  const body = {
+    order_sign_required: document.getElementById('set_sign').checked ? '1' : '0',
+    credit_enabled: document.getElementById('set_credit').checked ? '1' : '0',
+    strict_sales_scope: document.getElementById('set_scope').checked ? '1' : '0',
+    statement_day: String(Number(document.getElementById('set_day').value) || 1),
+    stock_check_mode: document.getElementById('set_stock').value,
+  };
+  try {
+    const r = await api('/settings', { method: 'PUT', body });
+    _SYS_SETTINGS = r || body;
+    toast('系统开关已保存');
+    go('sys');
   } catch (e) { toast(e.message); }
 }

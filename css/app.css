@@ -45,3 +45,24 @@
 .o-opt:hover { background: var(--surface-2); }
 .o-opt .muted { color: var(--muted); font-size: 12px; white-space: nowrap; }
 
+
+/* ===== 订单/价格/对账/返利/售后/公告等页面补充 ===== */
+.filters { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.filters input, .filters select { padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-sm); font-size: 13px; outline: none; background: #fff; }
+.filters .spacer { flex: 1; }
+
+.kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 13px; }
+.kv .full { grid-column: 1 / -1; }
+.kv > div { padding: 6px 0; border-bottom: 1px dashed var(--hairline); }
+
+.hint { font-size: 12px; color: var(--muted); background: var(--surface-2); border-radius: 6px; padding: 8px 10px; margin-top: 8px; }
+
+.voucher-img { max-width: 220px; max-height: 220px; border: 1px solid var(--border); border-radius: 8px; cursor: zoom-in; display: block; }
+
+.inline { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.inline input { width: auto; }
+
+.as-thumb { width: 80px; height: 80px; object-fit: cover; }
+
+.btn.danger { color: #d03b3b; border-color: rgba(208, 59, 59, 0.35); }
+.btn.danger:hover { background: #fbe5e5; }

@@ -11,6 +11,25 @@ function requireManage(req, res, next) {
   next();
 }
 
+// 可选角色（新建/编辑账号时的下拉数据）：与生产库角色对齐，v2 新增「仓库」
+// ?detail=1 时返回与 /api/users/permissions 同结构的对象数组，默认返回角色名数组（可直接填进表单）
+const ROLE_OPTIONS = ['老板', '管理层', '财务', '内勤', '业务员', '仓库', '客户'];
+const ROLE_DETAIL = [
+  { role: '老板', modules: '全部模块', scope: '全公司' },
+  { role: '管理层', modules: '全部模块', scope: '全公司' },
+  { role: '财务', modules: '全部模块', scope: '全公司' },
+  { role: '内勤', modules: '全部模块', scope: '全公司' },
+  { role: '业务员', modules: '全部模块', scope: '全公司' },
+  { role: '仓库', modules: '库存 / 发货', scope: '全公司' },
+  { role: '客户', modules: '仅下单 / 我的订单', scope: '仅自己' },
+];
+
+// 角色列表（供账号管理页新建账号时选择；固定数据，不查库）
+router.get('/roles', wrap(async (req, res) => {
+  const detail = req.query.detail === '1' || req.query.detail === 'true';
+  res.json(detail ? ROLE_DETAIL : ROLE_OPTIONS);
+}));
+
 // 列表：所有客户账号 + 其关联公司
 router.get('/', wrap(async (req, res) => {
   const r = await query(
@@ -61,6 +80,47 @@ router.post('/', requireManage, wrap(async (req, res) => {
   } finally {
     client.release();
   }
+}));
+
+// 关联公司（给已有客户账号追加一家公司）
+router.post('/link', requireManage, wrap(async (req, res) => {
+  const b = req.body || {};
+  const uid = Number(b.user_id);
+  const cid = Number(b.customer_id);
+  if (!uid || !cid) return res.status(400).json({ error: '请提供账号和客户 ID' });
+
+  const u = await query("SELECT id, name FROM users WHERE id=$1 AND role='客户'", [uid]);
+  if (!u.rows.length) return res.status(404).json({ error: '账号不存在' });
+  const c = await query('SELECT id, name FROM customers WHERE id=$1', [cid]);
+  if (!c.rows.length) return res.status(404).json({ error: '客户档案不存在，请先在客户档案中建档' });
+
+  // customer_companies.customer_id 唯一：一家公司只能属于一个账号
+  const used = await query('SELECT user_id FROM customer_companies WHERE customer_id=$1', [cid]);
+  if (used.rows.length) {
+    if (Number(used.rows[0].user_id) === uid) {
+      return res.json({ ok: true, user_id: uid, customer_id: cid, already: true });
+    }
+    return res.status(400).json({ error: '该公司已被其它账号关联，请先解除原关联' });
+  }
+
+  await query('INSERT INTO customer_companies (user_id, customer_id) VALUES ($1,$2)', [uid, cid]);
+  res.json({ ok: true, user_id: uid, customer_id: cid, already: false });
+}));
+
+// 解除关联（账号保留；body 或 query 传 user_id + customer_id）
+router.delete('/link', requireManage, wrap(async (req, res) => {
+  const src = { ...(req.query || {}), ...(req.body || {}) };
+  const uid = Number(src.user_id);
+  const cid = Number(src.customer_id);
+  if (!cid) return res.status(400).json({ error: '请提供要解除关联的客户 ID' });
+
+  const where = ['customer_id = $1'];
+  const params = [cid];
+  if (uid) { params.push(uid); where.push('user_id = $' + params.length); }
+
+  const r = await query(`DELETE FROM customer_companies WHERE ${where.join(' AND ')} RETURNING user_id, customer_id`, params);
+  if (!r.rows.length) return res.status(404).json({ error: '未找到该关联记录' });
+  res.json({ ok: true, removed: r.rows.length, user_id: r.rows[0].user_id, customer_id: r.rows[0].customer_id });
 }));
 
 // 更新：改名 / 重置密码 / 替换关联公司

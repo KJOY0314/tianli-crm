@@ -28,6 +28,13 @@ function statusTag(s) {
     '已完成':'good','进行中':'blue','待打卡':'serious',
     '正常':'good','已逾期':'warn','严重逾期':'crit',
     '已归档':'good',
+    // —— v2 订货新增状态 ——
+    '部分发货':'blue','已取消':'crit','待确认':'warn','已确认':'good',
+    '待兑现':'warn','已兑现':'good','已抵扣':'good',
+    '已通过':'good','已驳回':'crit','已完结':'good',
+    '启用':'good','停用':'serious','草稿':'warn','已发布':'good','已下线':'serious',
+    '锁定':'crit','已锁单':'crit','未锁单':'good',
+    '现款':'blue','赊销':'warn','已补发':'good','已扣款':'good',
   };
   return `<span class="tag ${m[s] || ''}">${esc(s)}</span>`;
 }
@@ -67,9 +74,12 @@ function toggleSidebar() {
 }
 
 function roleLabel(role) {
-  const m = { '老板':'老板', '管理层':'管理层', '财务':'财务', '内勤':'内勤', '业务员':'业务员', '客户':'客户' };
+  const m = { '老板':'老板', '管理层':'管理层', '财务':'财务', '内勤':'内勤', '业务员':'业务员', '客户':'客户', '仓库':'仓库' };
   return m[role] || role;
 }
+
+// 通用：确认框（避免各页面重复写 window.confirm）
+function ask(msg) { return window.confirm(msg); }
 
 // 客户增减管理权限：仅内勤（及老板）可新增/编辑/删除客户、开通账号
 function isCustManager() {
@@ -77,41 +87,61 @@ function isCustManager() {
   return r === '内勤' || r === '老板';
 }
 
-// 登录后默认落地页：客户进「订单」下单，员工进「工作台」
-function homePage() { return (CURRENT_USER && CURRENT_USER.role === '客户') ? 'order' : 'dash'; }
+// 登录后默认落地页：客户进「订货首页」，员工进「工作台」
+function homePage() { return (CURRENT_USER && CURRENT_USER.role === '客户') ? 'mall-home' : 'dash'; }
 
 // ===== 导航（含角色可见性） =====
 const PAGES = [
-  { id:'dash', name:'工作台', ic:'▦', title:'工作台', roles:['老板','销售总监','销售经理'] },
-  { id:'cust', name:'客户', ic:'☰', title:'客户管理', roles:['老板','销售总监','销售经理','业务员'] },
+  // ---- 员工（PC 后台） ----
+  { id:'dash', name:'工作台', ic:'▦', title:'工作台', roles:['老板','销售总监','销售经理','管理层','财务','内勤','仓库'] },
+  { id:'cust', name:'客户', ic:'☰', title:'客户管理', roles:['老板','销售总监','销售经理','管理层','内勤','业务员'] },
   { id:'accounts', name:'客户账号', ic:'👤', title:'客户账号管理', roles:['老板','管理层','财务','内勤','业务员'] },
-  { id:'prod', name:'产品', ic:'▤', title:'产品管理', roles:['老板','销售总监','销售经理','销售内勤'] },
-  { id:'stock', name:'库存', ic:'▥', title:'库存管理', roles:['老板','管理层','财务','内勤','业务员'] },
+  { id:'prod', name:'产品', ic:'▤', title:'产品管理', roles:['老板','销售总监','销售经理','销售内勤','内勤','管理层'] },
+  { id:'price', name:'价格', ic:'¥', title:'价格体系', roles:['老板','管理层','内勤'] },
+  { id:'stock', name:'库存', ic:'▥', title:'库存管理', roles:['老板','管理层','财务','内勤','业务员','仓库'] },
   { id:'contract', name:'合同', ic:'▤', title:'经销合同', roles:['老板','销售总监','销售经理','销售内勤'] },
-  { id:'order', name:'订单', ic:'▦', title:'订单管理', roles:['老板','销售总监','销售经理','业务员','销售内勤'] },
+  { id:'order', name:'订单', ic:'▦', title:'订单管理', roles:['老板','销售总监','销售经理','管理层','业务员','销售内勤','内勤','财务','仓库'] },
+  { id:'statement', name:'对账', ic:'⊞', title:'对账中心', roles:['老板','管理层','财务','内勤'] },
+  { id:'rebate', name:'返利', ic:'%', title:'返利政策', roles:['老板','管理层','财务'] },
+  { id:'aftersale', name:'售后', ic:'⚑', title:'售后报损', roles:['老板','管理层','财务','内勤','业务员','仓库'] },
+  { id:'announce', name:'公告', ic:'✉', title:'公告管理', roles:['老板','管理层','内勤'] },
   { id:'visit', name:'拜访', ic:'◎', title:'渠道动销', roles:['老板','销售总监','销售经理','业务员'] },
   // 财务(fin)/报表(report) 暂缓上线：仅从导航移除，后端与页面代码保留，后续可随时恢复
-  { id:'sys', name:'系统', ic:'⚙', title:'系统管理', roles:['老板','销售总监'] },
+  { id:'sys', name:'系统', ic:'⚙', title:'系统管理', roles:['老板','销售总监','管理层'] },
+  // ---- 经销商（移动端 / 订货端） ----
+  { id:'mall-home', name:'首页', ic:'⌂', title:'订货首页', roles:['客户'] },
+  { id:'mall-product', name:'订货', ic:'🛒', title:'商品中心', roles:['客户'] },
+  { id:'mall-order', name:'订单', ic:'▦', title:'我的订单', roles:['客户'] },
+  { id:'mall-fin', name:'对账', ic:'⊞', title:'对账与返利', roles:['客户'] },
+  { id:'mall-me', name:'我的', ic:'👤', title:'个人中心', roles:['客户'] },
 ];
 
 const PAGES_MAP = {};
 
+const MALL_PAGES = ['mall-home', 'mall-product', 'mall-order', 'mall-fin', 'mall-me'];
+
 function visiblePages() {
   const role = CURRENT_USER ? CURRENT_USER.role : '老板';
-  if (role === '客户') return PAGES.filter(p => p.id === 'order'); // 客户只能下单 / 看自己的订单
-  return PAGES; // 员工不分职级，全部模块可见
+  if (role === '客户') return PAGES.filter(p => MALL_PAGES.includes(p.id)); // 经销商端：订货/订单/对账/我的
+  return PAGES.filter(p => !MALL_PAGES.includes(p.id)); // 员工不分职级，全部模块可见
 }
 
 function renderNav() {
   document.getElementById('nav').innerHTML = visiblePages().map(p =>
     `<div class="nav-item" data-page="${p.id}" onclick="go('${p.id}')"><span class="ic">${p.ic}</span>${p.name}</div>`
   ).join('');
-  // 底部 tabbar（手机端主导航）：工作台 / 订单 / 客户 / 拜访 + 更多（按角色可见性过滤）
+  // 底部 tabbar（手机端主导航）：经销商端用订货四件套，员工沿用 工作台/订单/客户/拜访 + 更多
   const vis = visiblePages().map(p => p.id);
-  const tabs = ['dash', 'order', 'cust', 'visit'].filter(id => vis.includes(id));
+  const isMall = CURRENT_USER && CURRENT_USER.role === '客户';
+  const tabs = (isMall
+    ? ['mall-home', 'mall-product', 'mall-order', 'mall-fin', 'mall-me']   // 经销商端 5 个入口全放底部导航
+    : ['dash', 'order', 'cust', 'visit'])
+    .filter(id => vis.includes(id));
   document.getElementById('tabbar').innerHTML =
     tabs.map(id => { const p = PAGES.find(x => x.id === id); return `<div class="tb-item" data-page="${id}" onclick="go('${id}')"><span class="tb-ic">${p.ic}</span><span class="tb-label">${p.name}</span></div>`; }).join('') +
-    `<div class="tb-item" onclick="toggleSidebar()"><span class="tb-ic">☰</span><span class="tb-label">更多</span></div>`;
+    (isMall ? '' : `<div class="tb-item" onclick="toggleSidebar()"><span class="tb-ic">☰</span><span class="tb-label">更多</span></div>`);
+  // 经销商端隐藏侧栏入口（只有 5 个页面，用底部导航即可）
+  document.body.classList.toggle('is-mall', !!isMall);
 }
 
 // 页面跳转（arg 用于详情页等）
