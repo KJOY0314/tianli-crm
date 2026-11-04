@@ -22,6 +22,7 @@ Page({
       return;
     }
     this.load();
+    if (app.refreshBadge) app.refreshBadge();
   },
 
   onPullDownRefresh() {

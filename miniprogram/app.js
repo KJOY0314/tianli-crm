@@ -18,7 +18,12 @@ App({
     if (token) {
       this.globalData.token = token;
       this.globalData.user = user;
+      this.refreshBadge();
     }
+  },
+
+  onShow() {
+    if (this.globalData.token) this.refreshBadge();
   },
 
   // 统一登录态清理
@@ -27,10 +32,33 @@ App({
     this.globalData.user = null;
     wx.removeStorageSync('token');
     wx.removeStorageSync('user');
+    this.clearBadge();
   },
 
   goLogin() {
     this.clearLogin();
     wx.reLaunch({ url: '/pages/login/login' });
+  },
+
+  // 「我的」tab 上的未读消息角标
+  refreshBadge() {
+    if (!this.globalData.token) return;
+    wx.request({
+      url: this.globalData.baseUrl + '/api/mall/notifications/unread_count',
+      header: { Authorization: 'Bearer ' + this.globalData.token },
+      success: (res) => {
+        const n = res && res.data && Number(res.data.unread || 0);
+        if (!(n > 0)) {
+          this.clearBadge();
+          return;
+        }
+        wx.setTabBarBadge({ index: 4, text: n > 99 ? '99+' : String(n), fail() {} });
+      },
+      fail() {},
+    });
+  },
+
+  clearBadge() {
+    wx.removeTabBarBadge({ index: 4, fail() {} });
   },
 });
