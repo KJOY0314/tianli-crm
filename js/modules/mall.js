@@ -1,3 +1,32 @@
+
+// ===== 图标（内联 SVG，线性、随文字颜色） =====
+const M_ICONS = {
+  home: 'M3.5 10.5 12 3.6l8.5 6.9M5.4 9.3V20h13.2V9.3',
+  cart: 'M3.2 4.2h2.3l2.2 10.1h9.6l2.1-7.3H6.4M9 19.4a1.3 1.3 0 1 0 0-.1M17 19.4a1.3 1.3 0 1 0 0-.1',
+  order: 'M6 3.6h9l3.6 3.6v13.2H6zM9 9.2h6M9 12.6h6M9 16h3.6',
+  money: 'M12 3.6v16.8M16.4 7.4c-.9-1.2-2.5-1.9-4.4-1.9-2.4 0-4.2 1.1-4.2 2.9 0 4 8.6 2.1 8.6 6 0 1.9-1.9 3-4.4 3-2 0-3.7-.8-4.6-2.1',
+  user: 'M12 11.4a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8ZM4.8 20.4c.7-3.6 3.7-5.7 7.2-5.7s6.5 2.1 7.2 5.7',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7.2V12l3.4 2',
+  wallet: 'M3.6 7.8h13.2a3.6 3.6 0 0 1 3.6 3.6v5.4a2.4 2.4 0 0 1-2.4 2.4H6a2.4 2.4 0 0 1-2.4-2.4zM3.6 7.8V6.6a2 2 0 0 1 2-2h9M16.2 13.8h1.8',
+  box: 'M12 3.4 20.4 7v10L12 20.6 3.6 17V7zM3.6 7 12 10.6 20.4 7M12 10.6v10',
+  truck: 'M2.8 6.6h10.4v9.6H2.8zM13.2 9.8h3.6l3.2 3.4v3H13.2M6.4 19a1.6 1.6 0 1 0 0-.2M17 19a1.6 1.6 0 1 0 0-.2',
+  receipt: 'M6 3.4h12v17.2l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6zM9 8h6M9 11.6h6M9 15.2h3.6',
+  gift: 'M3.8 8.6h16.4V12H3.8zM5.4 12h13.2v7.6H5.4zM12 8.6v11M12 8.6c-1.4-3.4-3-4.2-4.2-3.4-1.2.8-.6 2.6 1 3.4zM12 8.6c1.4-3.4 3-4.2 4.2-3.4 1.2.8.6 2.6-1 3.4z',
+  bank: 'M3.6 9.8 12 4.2l8.4 5.6M5.6 9.8V19h12.8V9.8M9.4 19v-6h5.2v6',
+  tool: 'M14.4 3.8a4.6 4.6 0 0 0-4 6.9L4.2 16.9l2.9 2.9 6.2-6.2a4.6 4.6 0 0 0 6.9-4l-3 1.5-2.4-2.4z',
+  bell: 'M6.4 16.6V10a5.6 5.6 0 1 1 11.2 0v6.6l1.6 2H4.8zM9.6 19a2.4 2.4 0 0 0 4.8 0',
+  phone: 'M6.2 3.6h3l1.4 3.6-2 1.4a10 10 0 0 0 5 5l1.4-2 3.6 1.4v3c0 1.2-1 2.2-2.2 2.2A15.4 15.4 0 0 1 4 5.8c0-1.2 1-2.2 2.2-2.2Z',
+  plus: 'M12 4.6v14.8M4.6 12h14.8',
+  chev: 'M9 5.4 15.6 12 9 18.6',
+  edit: 'M4.2 19.8h4l10-10-4-4-10 10zM13.2 5.8l4 4',
+  pin: 'M12 21s6.6-6.1 6.6-10.4A6.6 6.6 0 0 0 5.4 10.6C5.4 14.9 12 21 12 21ZM12 13a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8Z',
+  alert: 'M12 8.4v5M12 17.2v.1M10.6 3.9 2.9 17.4a1.6 1.6 0 0 0 1.4 2.4h15.4a1.6 1.6 0 0 0 1.4-2.4L13.4 3.9a1.6 1.6 0 0 0-2.8 0Z'
+};
+function mIcon(name, cls) {
+  const d = M_ICONS[name] || M_ICONS.dot || '';
+  return '<svg class="m-ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    + 'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+}
 // ===== 经销商订货端（移动 H5，客户角色）=====
 // 注册 5 个页面：mall-home / mall-product / mall-order / mall-fin / mall-me
 // 依赖 app.js 全局：api / esc / money / today / statusTag / toast / openModal / closeModal / go / ask
@@ -347,33 +376,40 @@ async function mallHomeHtml() {
     const spPhone = mfirst(sp, ['phone', 'mobile', 'tel'], mfirst(cust, ['salesperson_phone'], ''));
     const unread = mallCount(counts, ['未读消息', 'unread', 'unread_count', 'messages'], mn(mfirst(home, ['unread', 'unread_count'], 0)));
 
-    const cells = [
-      { ic: '⏳', label: '待审核', v: mallCount(counts, ['待审核', 'audit', 'pending_audit', 'to_audit', 'wait_audit']), go: "go('mall-order',{status:'待审核'})" },
-      { ic: '💳', label: '待付款', v: mallCount(counts, ['待付款', 'pay', 'unpaid', 'to_pay', 'wait_pay']), go: "go('mall-order')" },
-      { ic: '📦', label: '待发货', v: mallCount(counts, ['待发货', 'ship', 'to_ship', 'wait_ship']), go: "go('mall-order',{status:'待发货'})" },
-      { ic: '🚚', label: '已发货', v: mallCount(counts, ['已发货', 'shipped', 'shipping']), go: "go('mall-order',{status:'已发货'})" },
-      { ic: '🧾', label: '待对账', v: mallCount(counts, ['待对账', 'statement', 'to_statement', 'pending_statement']), go: "go('mall-fin')" },
-      { ic: '🎁', label: '返利余额', money: rebateAvail, go: "go('mall-fin',{tab:'rebate'})" },
-      { ic: '🏦', label: '授信剩余', money: left, go: "go('mall-me')" },
-      { ic: '🛠', label: '售后处理中', v: mallCount(counts, ['售后处理中', 'aftersale', 'aftersales', 'aftersale_open', 'after_sale', 'aftersale_pending']), go: "go('mall-order',{status:'售后'})" },
-      { ic: '🔔', label: '未读消息', v: unread, go: 'mallMsgOpen()' },
+    const kpi = [
+      { ic: 'clock', label: '待审核', v: mallCount(counts, ['待审核', 'audit', 'pending_audit', 'to_audit', 'wait_audit']), go: "go('mall-order',{status:'待审核'})" },
+      { ic: 'box', label: '待发货', v: mallCount(counts, ['待发货', 'ship', 'to_ship', 'wait_ship']), go: "go('mall-order',{status:'待发货'})" },
+      { ic: 'receipt', label: '待对账', v: mallCount(counts, ['待对账', 'statement', 'to_statement', 'pending_statement']), go: "go('mall-fin')" },
+      { ic: 'bell', label: '未读消息', v: unread, go: 'mallMsgOpen()' },
     ];
-
-    const grid = cells.map(function (c) {
-      const num = c.money !== undefined ? '¥' + money(c.money) : (c.v ? String(c.v) : '0');
-      return '<div class="m-cell" onclick="' + c.go + '">'
-        + '<span class="m-cell-ic">' + c.ic + '</span>'
-        + '<span class="m-cell-num' + (c.money !== undefined ? ' money' : '') + '">' + num + '</span>'
-        + '<span class="m-cell-label">' + c.label + '</span>'
-        + ((c.money === undefined && c.v > 0) ? '<i class="m-badge">' + (c.v > 99 ? '99+' : c.v) + '</i>' : '')
+    const mini = [
+      { ic: 'truck', label: '已发货', v: mallCount(counts, ['已发货', 'shipped', 'shipping']), go: "go('mall-order',{status:'已发货'})" },
+      { ic: 'tool', label: '售后中', v: mallCount(counts, ['售后处理中', 'aftersale', 'aftersales', 'aftersale_open', 'after_sale', 'aftersale_pending']), go: "go('mall-order',{status:'售后'})" },
+      { ic: 'gift', label: '返利余额', money: rebateAvail, go: "go('mall-fin',{tab:'rebate'})" },
+      { ic: 'bank', label: '授信剩余', money: left, go: "go('mall-me')" },
+    ];
+    const kpiGrid = kpi.map(function (c) {
+      const n = c.v ? String(c.v) : '0';
+      return '<div class="mk-tile' + (c.v > 0 ? ' has' : '') + '" onclick="' + c.go + '">'
+        + '<span class="mk-ic">' + mIcon(c.ic) + '</span>'
+        + '<span class="mk-num">' + n + '</span>'
+        + '<span class="mk-label">' + c.label + '</span>'
+        + '</div>';
+    }).join('');
+    const miniRow = mini.map(function (c) {
+      const n = c.money !== undefined ? '¥' + money(c.money) : (c.v ? String(c.v) : '0');
+      return '<div class="mk-mini" onclick="' + c.go + '">'
+        + '<span class="mk-mini-ic">' + mIcon(c.ic) + '</span>'
+        + '<span class="mk-mini-num">' + n + '</span>'
+        + '<span class="mk-mini-label">' + c.label + '</span>'
         + '</div>';
     }).join('');
 
     const ticker = anns.length
-      ? '<div class="m-ann-bar" onclick="mallAnnOpen()"><span class="m-ann-ic">📢</span><span class="m-ann-txt">'
+      ? '<div class="m-ann-bar" onclick="mallAnnOpen()"><span class="m-ann-ic">' + mIcon('bell') + '</span><span class="m-ann-txt">'
         + esc(anns[0].title || anns[0].content || (typeof anns[0] === 'string' ? anns[0] : '') || '公告')
-        + '</span><span class="m-ann-arrow">›</span></div>'
-      : '<div class="m-ann-bar"><span class="m-ann-ic">📢</span><span class="m-ann-txt">暂无公告</span></div>';
+        + '</span><span class="m-ann-arrow">' + mIcon('chev') + '</span></div>'
+      : '<div class="m-ann-bar"><span class="m-ann-ic">' + mIcon('bell') + '</span><span class="m-ann-txt">暂无公告</span></div>';
 
     const annList = anns.length
       ? anns.slice(0, 2).map(mallAnnItem).join('')
@@ -383,39 +419,50 @@ async function mallHomeHtml() {
           : '')
       : '<div class="m-empty">暂无公告</div>';
 
-    return mallBrandBanner() + '<div class="m-hero">'
-      + '<div class="m-hero-row">'
-      + '<div class="m-hero-main"><div class="m-hero-name">' + esc(name) + '</div>'
-      + '<div class="m-hero-sub">' + esc(company || '经销商')
-      + (level ? ' · ' + esc(level) + ' 级' : '') + '</div></div>'
-      + '<div class="m-avatar">' + esc(String(name || '经').slice(0, 1)) + '</div>'
+    return mallBrandBanner()
+      + '<div class="m-idcard">'
+      + '<div class="m-id-main">'
+      + '<div class="m-id-kicker">经销商</div>'
+      + '<div class="m-id-name">' + esc(name) + '</div>'
+      + '<div class="m-id-meta">'
+      + (level ? '<span class="m-tag gold">' + esc(level) + ' 级</span>' : '')
+      + '<span class="m-tag">' + (mfirst(cust, ['settle_mode'], '现款') === '赊销' ? '赊销' : '现款') + '结算</span>'
+      + (locked ? '<span class="m-tag danger">已锁单</span>' : '')
       + '</div>'
-      + ticker
       + '</div>'
-      + (locked ? '<div class="m-lockbar">⛔ 已暂停订货，请联系业务员处理后再下单</div>' : '')
-      + '<div class="m-grid9">' + grid + '</div>'
+      + '<div class="m-id-seal">' + esc(String(name || '经').slice(0, 1)) + '</div>'
+      + '</div>'
+      + (locked ? '<div class="m-lockbar">' + mIcon('alert') + ' 已暂停订货，请联系业务员处理后再下单</div>' : '')
+      + '<div class="m-sec-h"><b>待办</b><span>共 ' + (kpi.reduce(function (a, b) { return a + (b.v || 0); }, 0)) + ' 项</span></div>'
+      + '<div class="mk-grid">' + kpiGrid + '</div>'
+      + '<div class="mk-mini-row">' + miniRow + '</div>'
       + '<div class="m-card m-credit">'
-      + '<div class="m-row m-between"><span class="m-label">授信额度</span><span class="m-credit-num">¥' + money(limit) + '</span></div>'
+      + '<div class="m-credit-top"><span class="m-label">授信额度</span><span class="m-credit-num">¥' + money(limit) + '</span></div>'
       + '<div class="m-progress' + (pct >= 90 ? ' warn' : '') + '"><i style="width:' + pct + '%"></i></div>'
-      + '<div class="m-row m-between m-credit-sub"><span>已用 ¥' + money(used) + '</span><span>可用 <b>¥' + money(left) + '</b></span></div>'
+      + '<div class="m-credit-foot"><span>已用 <b>¥' + money(used) + '</b></span><span>可用 <b class="gold-text">¥' + money(left) + '</b></span></div>'
       + (debt > 0 ? '<div class="m-note">当前欠款 ¥' + money(debt) + '</div>' : '')
       + '</div>'
-      + '<div class="m-quick">'
-      + '<div class="m-quick-i" onclick="go(\'mall-product\')"><span>🛒</span><em>去订货</em></div>'
-      + '<div class="m-quick-i" onclick="go(\'mall-order\')"><span>▦</span><em>我的订单</em></div>'
-      + '<div class="m-quick-i" onclick="go(\'mall-fin\')"><span>⊞</span><em>对账单</em></div>'
-      + '<div class="m-quick-i" onclick="go(\'mall-fin\',{tab:\'rebate\'})"><span>％</span><em>返利</em></div>'
+      + '<div class="m-card m-acts">'
+      + mallAct('cart', '去订货', "go('mall-product')")
+      + mallAct('order', '我的订单', "go('mall-order')")
+      + mallAct('receipt', '对账单', "go('mall-fin')")
+      + mallAct('gift', '返利', "go('mall-fin',{tab:'rebate'})")
       + (spPhone
-        ? '<a class="m-quick-i" href="tel:' + esc(spPhone) + '"><span>📞</span><em>联系业务员</em></a>'
-        : '<div class="m-quick-i" onclick="toast(\'未设置业务员电话\')"><span>📞</span><em>联系业务员</em></div>')
+        ? '<a class="m-act" href="tel:' + esc(spPhone) + '"><span class="m-act-ic">' + mIcon('phone') + '</span><em>联系业务员</em></a>'
+        : '<div class="m-act" onclick="toast(\'未设置业务员电话\')"><span class="m-act-ic">' + mIcon('phone') + '</span><em>联系业务员</em></div>')
       + '</div>'
-      + (spName ? '<div class="m-note m-sp">专属业务员：' + esc(spName) + (spPhone ? ' · ' + esc(spPhone) : '') + '</div>' : '')
+      + (spName ? '<div class="m-note m-sp">专属业务员 ' + esc(spName) + (spPhone ? ' · ' + esc(spPhone) : '') + '</div>' : '')
       + '<div class="m-card">'
       + '<div class="m-card-h"><b>公告</b><span class="m-link" onclick="mallAnnOpen()">全部</span></div>'
       + annList + '</div>';
   } catch (e) {
     return mErr(e);
   }
+}
+
+function mallAct(ic, label, goExpr) {
+  return '<div class="m-act" onclick="' + goExpr + '">'
+    + '<span class="m-act-ic">' + mIcon(ic) + '</span><em>' + label + '</em></div>';
 }
 
 function mallCount(counts, keys, dflt) {
@@ -1411,19 +1458,20 @@ async function mallMeHtml() {
     const unread = notif.filter(function (n) { return !n.read_at; }).length;
     const settleMode = mfirst(c, ['settle_mode'], '现款');
 
-    return '<div class="m-hero">'
-      + '<div class="m-hero-row"><div class="m-hero-main"><div class="m-hero-name">' + esc(name) + '</div>'
-      + '<div class="m-hero-sub">' + esc(company || '经销商') + (level ? ' · ' + esc(level) + ' 级' : '') + '</div></div>'
-      + '<div class="m-avatar">' + esc(String(name || '经').slice(0, 1)) + '</div></div>'
-      + '<div class="m-hero-meta">'
-      + '<span>' + (settleMode === '赊销' ? '赊销' : '现款') + '结算</span>'
-      + (phone ? '<span>' + esc(phone) + '</span>' : '')
-      + (contact ? '<span>' + esc(contact) + '</span>' : '')
+    return '<div class="m-idcard big">'
+      + '<div class="m-id-main">'
+      + '<div class="m-id-kicker">' + esc(company || '经销商') + '</div>'
+      + '<div class="m-id-name">' + esc(name) + '</div>'
+      + '<div class="m-id-meta">'
+      + '<span class="m-tag gold">' + (settleMode === '赊销' ? '赊销结算' : '现款结算') + '</span>'
+      + (level ? '<span class="m-tag">' + esc(level) + ' 级</span>' : '')
+      + (phone ? '<span class="m-tag">' + esc(phone) + '</span>' : '')
+      + (contact ? '<span class="m-tag">' + esc(contact) + '</span>' : '')
       + '</div>'
-      + (spName
-        ? '<div class="m-hero-sp">专属业务员：' + esc(spName)
-          + (spPhone ? ' <a class="m-call" href="tel:' + esc(spPhone) + '">📞 拨号</a>' : '') + '</div>'
-        : '')
+      + (spName ? '<div class="m-id-sp">专属业务员 ' + esc(spName)
+        + (spPhone ? ' · <a href="tel:' + esc(spPhone) + '">' + esc(spPhone) + '</a>' : '') + '</div>' : '')
+      + '</div>'
+      + '<div class="m-id-seal">' + esc(String(name || '经').slice(0, 1)) + '</div>'
       + '</div>'
       + '<div class="m-card m-credit">'
       + '<div class="m-row m-between"><span class="m-label">授信额度</span><span class="m-credit-num">¥' + money(cr.limit) + '</span></div>'
@@ -1438,10 +1486,10 @@ async function mallMeHtml() {
       + (addrs.length ? addrs.map(mallAddrRow).join('') : '<div class="m-empty">还没有收货地址</div>')
       + '</div>'
       + '<div class="m-card m-links">'
-      + '<div class="m-link-row" onclick="mallAnnOpen()"><span class="m-link-ic">📢</span><span>公告</span><span class="arr">›</span></div>'
-      + '<div class="m-link-row" onclick="mallMsgOpen()"><span class="m-link-ic">🔔</span><span>消息中心</span>'
-      + (unread ? '<i class="m-pill">' + unread + '</i>' : '') + '<span class="arr">›</span></div>'
-      + '<div class="m-link-row" onclick="mallMeEdit()"><span class="m-link-ic">✎</span><span>修改联系人 / 手机号</span><span class="arr">›</span></div>'
+      + '<div class="m-link-row" onclick="mallAnnOpen()"><span class="m-link-ic">' + mIcon('bell') + '</span><span>公告</span><span class="arr">' + mIcon('chev') + '</span></div>'
+      + '<div class="m-link-row" onclick="mallMsgOpen()"><span class="m-link-ic">' + mIcon('alert') + '</span><span>消息中心</span>'
+      + (unread ? '<i class="m-pill">' + unread + '</i>' : '') + '<span class="arr">' + mIcon('chev') + '</span></div>'
+      + '<div class="m-link-row" onclick="mallMeEdit()"><span class="m-link-ic">' + mIcon('edit') + '</span><span>修改联系人 / 手机号</span><span class="arr">' + mIcon('chev') + '</span></div>'
       + '</div>'
       + '<button class="m-btn danger block" onclick="logout()">退出登录</button>'
       + '<div class="m-foot-note">天津天立 · 经销商订货端</div>';

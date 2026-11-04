@@ -237,8 +237,18 @@ PAGES_MAP['aftersale'] = async () => {
   } catch (e) {
     toast(e.message);
   }
-  return `<div class="card">
-    <div class="card-h">售后处理 <span class="muted" id="asCount" style="font-weight:400">共 ${AS_ROWS.length} 单</span></div>
+  return `
+    <div class="pg-hd">
+      <div>
+        <div class="pg-kicker">渠道 / 售后</div>
+        <div class="t">售后报损</div>
+        <div class="s">共 <span id="asCount">${AS_ROWS.length}</span> 单 · 玻璃瓶破损、少货、质量问题在这里审核，通过后可补发或扣款</div>
+      </div>
+      <div class="pg-acts">
+        <button class="btn" onclick="asReload && asReload()">刷新</button>
+      </div>
+    </div>
+    <div class="card">
     <div class="card-b">
       <div class="filters" style="flex-wrap:wrap;gap:8px">
         <input id="as_q" placeholder="售后单号 / 客户 / 订单号" style="width:220px" onchange="asFilter()">

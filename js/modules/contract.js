@@ -3,14 +3,24 @@ let CONTRACT_ROWS = [];
 
 PAGES_MAP['contract'] = async () => {
   CONTRACT_ROWS = await api('/contracts');
+  const expiring = CONTRACT_ROWS.filter(c => c.status_calc === '即将到期' || c.status_calc === '已到期').length;
   return `
-    <div class="toolbar">
-      <input placeholder="搜索客户 / 合同编号" oninput="filterTable(this,'ctTbl')" style="width:240px" />
-      <span class="spacer"></span>
-      <button class="btn primary hide-m" onclick="contractForm(null)">＋ 新建合同</button><button class="fab" title="新建合同" onclick="contractForm(null)">＋</button>
+    <div class="pg-hd">
+      <div>
+        <div class="pg-kicker">渠道 / 合同</div>
+        <div class="t">经销合同</div>
+        <div class="s">共 ${CONTRACT_ROWS.length} 份${expiring ? ` · ${expiring} 份临期或已到期` : ''}</div>
+      </div>
+      <div class="pg-acts">
+        <button class="btn primary hide-m" onclick="contractForm(null)">＋ 新建合同</button>
+        <button class="fab" title="新建合同" onclick="contractForm(null)">＋</button>
+      </div>
     </div>
-    <div class="card">
-      <table id="ctTbl">
+    <div class="toolbar">
+      <input placeholder="搜索客户 / 合同编号" oninput="filterTable(this,'ctTbl')" />
+    </div>
+    <div class="card tbl-wrap">
+      <table class="tbl" id="ctTbl">
         <thead><tr><th>客户</th><th>合同编号</th><th>合同名称</th><th>有效期起</th><th>有效期止</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
           ${CONTRACT_ROWS.map(c => `

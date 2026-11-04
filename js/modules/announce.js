@@ -117,19 +117,25 @@ PAGES_MAP['announce'] = async () => {
   } catch (e) {
     toast(e.message);
   }
-  return `<div class="card">
-    <div class="card-h">公告管理 <span class="muted" id="anCount" style="font-weight:400">共 ${AN_ROWS.length} 条</span></div>
-    <div class="card-b">
-      <div class="filters" style="flex-wrap:wrap;gap:8px">
-        <span class="muted">公告会展示在客户端与业务员首页，可设置置顶和有效期。</span>
-        <span class="spacer"></span>
-        <button class="btn" onclick="anReload()">刷新</button>
-        <button class="btn primary hide-m" onclick="anForm(0)">新建公告</button><button class="fab" title="新建公告" onclick="anForm(0)">＋</button>
+  return `
+    <div class="pg-hd">
+      <div>
+        <div class="pg-kicker">渠道 / 公告</div>
+        <div class="t">公告管理</div>
+        <div class="s">共 <span id="anCount">${AN_ROWS.length}</span> 条 · 会展示在经销商小程序与业务员首页，可设置置顶与有效期</div>
       </div>
-      <div style="overflow-x:auto"><table>
+      <div class="pg-acts">
+        <button class="btn" onclick="anReload()">刷新</button>
+        <button class="btn primary hide-m" onclick="anForm(0)">新建公告</button>
+        <button class="fab" title="新建公告" onclick="anForm(0)">＋</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-b">
+      <div class="tbl-wrap"><table class="tbl">
         <thead><tr><th>标题</th><th>类型</th><th>有效期</th><th>状态</th><th>创建人</th><th>创建时间</th><th>操作</th></tr></thead>
         <tbody id="anBody">${anRowsHTML()}</tbody>
       </table></div>
-    </div>
-  </div>`;
+      </div>
+    </div>`;
 };

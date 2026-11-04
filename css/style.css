@@ -329,7 +329,7 @@
     background:
       radial-gradient(620px 320px at 88% 8%, rgba(231,199,126,0.22), transparent 62%),
       radial-gradient(520px 380px at 4% 100%, rgba(255,255,255,0.07), transparent 60%),
-      linear-gradient(120deg, #7F2412 0%, #A32F1B 58%, #6E1D0D 100%);
+      linear-gradient(120deg, #1A1814 0%, #2E2A22 58%, #3B342A 100%);
     color: #FBEFD8; min-height: 132px; display: flex; align-items: center;
   }
   .brand-banner .bb-inner { padding: 26px 150px 26px 30px; position: relative; z-index: 1; }
