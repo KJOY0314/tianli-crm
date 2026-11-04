@@ -110,7 +110,10 @@ async function detail(id, q = query) {
   );
   if (!s.rows.length) return null;
   const items = await q(
-    `SELECT * FROM statement_items WHERE statement_id = $1 ORDER BY happen_date, id`,
+    `SELECT id, statement_id, kind, ref_id, ref_no,
+            to_char(happen_date, 'YYYY-MM-DD') AS happen_date,
+            amount, note
+     FROM statement_items WHERE statement_id = $1 ORDER BY happen_date, id`,
     [id]
   );
   return { ...s.rows[0], items: items.rows };

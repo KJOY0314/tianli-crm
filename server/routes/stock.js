@@ -65,17 +65,20 @@ router.get('/moves', wrap(async (req, res) => {
   res.json(r.rows);
 }));
 
-// 库存预警：数量 ≤ 安全库存，或数量 ≤ 产品预警线 stock_alert（预警线 > 0 时生效）
+// 库存预警：已建库存档的商品，缺货（≤0）或低于安全库存；或低于产品预警线 stock_alert（>0 时生效）。
+// 注意：完全没有库存记录的产品不参与预警（那是「未建档」而非缺货），否则会把几百个空档案全报出来。
 router.get('/alerts', wrap(async (req, res) => {
   const r = await query(
     `SELECT p.id, p.sku, p.name, p.unit, p.category, p.cat_code, p.spec, p.stock_alert,
             COALESCE(s.quantity,0) AS quantity, COALESCE(s.safety_stock,0) AS safety_stock,
             COALESCE(s.quantity,0) - COALESCE(s.safety_stock,0) AS available,
-            CASE WHEN COALESCE(p.stock_alert,0) > 0 AND COALESCE(s.quantity,0) <= p.stock_alert
-                 THEN '低于预警线' ELSE '低于安全库存' END AS alert_reason
+            CASE WHEN s.product_id IS NOT NULL AND COALESCE(s.quantity,0) <= 0 THEN '缺货'
+                 WHEN COALESCE(p.stock_alert,0) > 0 AND COALESCE(s.quantity,0) <= p.stock_alert THEN '低于预警线'
+                 ELSE '低于安全库存' END AS alert_reason
      FROM products p LEFT JOIN stock s ON s.product_id = p.id
      WHERE COALESCE(p.status,'在售') = '在售'
-       AND (COALESCE(s.quantity,0) <= COALESCE(s.safety_stock,0)
+       AND ((s.product_id IS NOT NULL AND COALESCE(s.quantity,0) <= 0)
+            OR (s.product_id IS NOT NULL AND COALESCE(s.safety_stock,0) > 0 AND COALESCE(s.quantity,0) <= s.safety_stock)
             OR (COALESCE(p.stock_alert,0) > 0 AND COALESCE(s.quantity,0) <= p.stock_alert))
      ORDER BY available ASC, p.sku`
   );

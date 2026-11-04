@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>醋业销售 CRM · 项目看板</title>
+<style>
+  :root{
+    --brand:#2a78d6; --brand-dark:#1d5bb0;
+    --ink:#1a1a19; --muted:#6b6f76; --line:#e4e7ec;
+    --bg:#f5f6f8; --card:#ffffff;
+    --good:#0ca30c; --warn:#fab219; --serious:#ec835a;
+    --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); line-height:1.65; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px; margin:0 auto; padding:32px 20px 64px}
+  header.top{padding:8px 0 24px; border-bottom:2px solid var(--brand)}
+  .brand{font-size:26px; font-weight:700; letter-spacing:.5px}
+  .brand small{display:block; font-size:13px; font-weight:400; color:var(--muted); margin-top:4px}
+  .updated{margin-top:10px; font-size:13px; color:var(--muted)}
+  .banner{margin-top:20px; background:linear-gradient(90deg,var(--brand),#3d8be8); color:#fff; border-radius:12px; padding:18px 22px; display:flex; align-items:center; gap:14px}
+  .banner .dot{width:10px; height:10px; border-radius:50%; background:#8ef29a; box-shadow:0 0 0 4px rgba(255,255,255,.25); flex:none}
+  .banner b{font-size:16px}
+  .banner span{opacity:.92; font-size:14px}
+  h2{font-size:18px; margin:32px 0 14px; padding-left:12px; border-left:4px solid var(--brand)}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 22px; box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .grid{display:grid; gap:14px}
+  .kv{display:grid; grid-template-columns:110px 1fr; gap:10px 16px; font-size:14px}
+  .kv dt{color:var(--muted)}
+  .kv dd{font-weight:500}
+  .chip{display:inline-block; padding:3px 12px; border-radius:999px; font-size:13px; font-weight:600; margin:2px 4px 2px 0}
+  .chip.b{background:#e8f1fd; color:var(--s1)}
+  .chip.o{background:#fdeee6; color:var(--s2)}
+  .chip.g{background:#e6f7ee; color:var(--s3)}
+  .chip.y{background:#fdf4dd; color:#b98500}
+  ul.list{margin:6px 0 0 2px; padding-left:0; list-style:none}
+  ul.list li{position:relative; padding:7px 0 7px 26px; border-bottom:1px dashed var(--line); font-size:14px}
+  ul.list li:last-child{border-bottom:none}
+  ul.list li::before{content:""; position:absolute; left:4px; top:15px; width:8px; height:8px; border-radius:50%; background:var(--brand)}
+  .links{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px}
+  a.item{display:block; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; text-decoration:none; color:var(--ink); transition:.15s}
+  a.item:hover{border-color:var(--brand); box-shadow:0 4px 14px rgba(42,120,214,.14); transform:translateY(-2px)}
+  a.item .t{font-weight:700; font-size:15px}
+  a.item .d{font-size:13px; color:var(--muted); margin-top:4px}
+  a.item .go{display:inline-block; margin-top:10px; font-size:13px; color:var(--brand); font-weight:600}
+  .tag{display:inline-block; font-size:12px; font-weight:600; padding:1px 10px; border-radius:999px}
+  .tag.good{background:#e6f7ee; color:var(--good)}
+  .tag.warn{background:#fdf4dd; color:#b98500}
+  .foot{margin-top:40px; text-align:center; color:var(--muted); font-size:12px}
+  @media(max-width:640px){ .kv{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">醋业销售 CRM 系统
+      <small>Vinegar &amp; Beverage Sales CRM</small>
+    </div>
+    <div class="updated">📅 最后更新：2026-11-04　·　欢迎随时访问本页查看最新进度</div>
+  </header>
+
+  <div class="banner">
+    <div class="dot"></div>
+    <div>
+      <b>当前阶段：B2B 订货架构（v2）已上线，进入经销商试用</b><br>
+      <span>经销商订货端（5 页）+ 工厂后台（14 模块）全部接入真实数据：专属价/阶梯价/锁价、授信与锁单、库存流水、订单状态机与分批发货、对账中心、返利政策、售后报损、公告与消息。</span>
+    </div>
+  </div>
+
+  <h2>项目概况</h2>
+  <div class="card">
+    <dl class="kv">
+      <dt>开发方</dt><dd>委托 Claude 编写</dd>
+      <dt>使用规模</dt><dd>联网云端，多人共用一套数据</dd>
+      <dt>技术栈</dt><dd>Vue3 + Electron（.exe）+ Node.js + PostgreSQL</dd>
+      <dt>使用方式</dt><dd>手机为主 + 电脑辅助（移动优先）</dd>
+      <dt>角色（7）</dt><dd>老板 / 管理层 / 财务 / 内勤 / 业务员 / 仓库（新增）/ 客户（订货端）</dd>
+      <dt>模块（14）</dt>
+      <dd>
+        <span class="chip b">工作台</span><span class="chip b">客户档案</span><span class="chip b">客户账号</span>
+        <span class="chip b">产品SKU</span><span class="chip g">价格体系</span><span class="chip b">库存</span>
+        <span class="chip b">经销合同</span><span class="chip b">订单</span><span class="chip g">对账中心</span>
+        <span class="chip g">返利政策</span><span class="chip g">售后报损</span><span class="chip g">公告管理</span>
+        <span class="chip b">渠道动销</span><span class="chip b">系统管理</span>
+        <div style="margin-top:10px; font-size:13px; color:var(--muted)">另：经销商订货端（手机）5 页 — 订货首页 / 商品中心 / 我的订单 / 对账返利 / 我的</div>
+      </dd>
+    </dl>
+  </div>
+
+    <h2>最近更新（2026-11-04）· B2B 订货架构 v2 上线</h2>
+  <div class="card">
+    <ul class="list">
+      <li><b>前后台拆分</b>：客户登录后自动进入「经销商订货端」（手机 5 页：订货首页含待办九宫格与授信进度、商品中心含分类/专属价/起订量/购物车结算、我的订单含状态筛选与详情时间轴、对账返利、我的含多收货地址与消息）；员工登录仍是 PC 后台，扩展到 14 个模块</li>
+      <li><b>价格体系（客户看不到彼此的价格）</b>：五级解析「锁价 → 客户专属价 → 阶梯价(客户) → 阶梯价(等级) → 默认价」；客户接口只返回自己解析后的价格，`dist_price / retail_price` 原值一律不下发；后台新增「价格体系」页可设专属价、阶梯价、锁价；产品支持批量调价（按分类/全选，百分比或固定值）</li>
+      <li><b>授信与账期</b>：客户档案新增客户等级、结算方式（现款/赊销）、授信额度、账期、返利分组；赊销下单自动占用额度、回款自动冲减、超授信拒单、锁单客户一律不可下单；客户详情可查授信台账并重算</li>
+      <li><b>订单全流程</b>：状态机「待审核 → 待发货 → 已发货/部分发货 → 已签收」，可驳回（写原因）、发货前改单（回补→重扣→重算金额）、分批发货（录物流单号与承运商）、取消（回补库存、释放授信），每步写状态日志；签收默认由仓库后台确认，开关打开后由经销商在手机上签收</li>
+      <li><b>库存</b>：下单扣减、取消回补并写库存流水；库存页四 Tab（总览/流水/预警/期初导入）+ 手工调整；预警口径改为「仅对已建库存档的商品」，修正了原来把无库存记录商品误判为缺货、线上预警 209 条远超 SKU 107 的问题（现为 2 条真实预警）</li>
+      <li><b>对账中心</b>：按月幂等生成对账单（期初 + 订货 − 回款 − 返利抵扣 = 期末），明细三类可溯源，支持导出 CSV、确认；只统计「待发货/部分发货/已发货/已签收」订单，待审核不计入；期间格式非法直接报错（不再静默改成当月），明细日期修正为 `YYYY-MM-DD` 不串日</li>
+      <li><b>返利政策</b>：政策 CRUD（季度/年度/时段，按数量或金额，阶梯费率，抵货款/返货/返现金）+ 台账 + 一键计算（幂等）+ 兑现</li>
+      <li><b>售后报损</b>：客户在订单详情申请破损/少货/质量问题（最多 5 张照片，补发或扣款），业务员/仓库审核后自动补发扣库存或登记扣款，再「完成」</li>
+      <li><b>公告与消息</b>：后台发布公告（调价/停产/新品/促销/发货排期/停单，可置顶定时）即时推送到订货端首页并给客户发消息；消息中心支持已读</li>
+      <li><b>数据库</b>：15 表 → 34 表（新增价格、授信台账、对账、返利、售后、库存流水、地址、公告、消息、订单日志、发货记录、系统开关等），迁移幂等可重复执行，附回滚脚本；上线前备份 `/var/backups/crm/db_20261104_1440.dump`</li>
+      <li><b>验收</b>：预发库全链路冒烟（下单含授信→审核→发货→签收→对账→返利→售后→公告）全通过；线上用无头浏览器逐页渲染，员工 14 页 + 客户 5 页全部真实数据、无 JS 报错</li>
+    </ul>
+  </div>
+
+    <h2>最近更新（2026-09-22）</h2>
+  <div class="card">
+    <ul class="list">
+      <li>新增「客户账号」管理页：一个表单填客户名字+账号+密码并勾选一家或多家公司，一次建号；建好后弹「账号信息」，方便把账号密码发给客户</li>
+      <li>一个客户账号可关联多家公司（客商）；一家公司只归属一个账号；可编辑/删除，删除时解绑公司、公司档案保留</li>
+      <li>客户下单时显示自己的名字；名下多家公司出现下拉框选「下单给哪家公司」，只有一家则直接显示公司名</li>
+      <li>订单流程调整：下单时同时上传付款凭证（客户必传）→ 待审核 → 审核通过变「待发货」→ 发货变「已发货」，去掉「已签收」环节</li>
+    </ul>
+  </div>
+
+    <h2>最近更新（2026-09-21）</h2>
+  <div class="card">
+    <ul class="list">
+      <li>库存模块接入 ERP 真实「成品现存量」：按存货编码匹配、多批次自动求和，共导入 105 条（合计约 9.8 万箱/桶）</li>
+      <li>提示口径改为「超过现存量」：库存不足弹窗文案更新为「因该品可用量不足原因，可能延长送货周期」（不阻断下单）</li>
+    </ul>
+  </div>
+
+<h2>最近更新（2026-09-15）</h2>
+  <div class="card">
+    <ul class="list">
+      <li>新增「库存」模块：ERP 早导入 / 下单扣减 / 晚导出对账，分类筛选+模糊搜索，安全库存不对客户展示</li>
+      <li>下单即扣库存、删单回补；库存不足下单前弹「确认知晓会晚发货」提示（不阻断下单）</li>
+      <li>订单流程重构：审核通过后客户才付款上传支付凭证；员工审核时可见「需补货」提示（库存低于安全库存）</li>
+      <li>价目表精简为「批发销售」：产品只保留批发货品与批发价（现 314 条），删除零售/商超/专供等 41 条非批发货品，订单统一用批发价（如 1#桶醋1.2L = 8.90 元）</li>
+      <li>下单前置上传凭证：客户在「新建订单」即可上传支付凭证、且必须上传后才能提交；提交时若缺「存货编码 / 数量 / 支付凭证」会逐项提示缺了什么</li>
+      <li>新建订单产品名称改为「输入即搜索」下拉匹配；订单单价/数量/赠品单位按产品计量单位动态显示</li>
+      <li>订单审核流程定稿：待审核 → 审核通过 → 已发货 → 已签收；修复客户自建账户看不到自己订单的问题</li>
+      <li>拜访打卡：拜访客户改手动填写、只允许拍照、照片自动加「位置+时间」水印；客户增删改仅内勤有权限</li>
+      <li>正式数据上线：Excel 导入产品 355 条、客户 943 条；清理示例数据，建立正式账号（业务员1/2/3、内勤1/2/3、财务1、经销商1、管理层1/2/3，密码 123456）</li>
+      <li>新增「数据导入」：系统管理页可从 Excel 导入产品价目表 / 客商档案，按编码自动匹配去重（已有则更新、没有则新增）</li>
+      <li>角色体系升级为 老板/管理层/财务/内勤/业务员/客户；财务、报表两个模块暂缓上线（导航移除、代码保留）</li>
+      <li>拜访打卡升级：手机现场「定位 + 拍照 + 确认打卡」，打卡后按日期查看自己的记录，每天每次打卡的照片都留存、可看大图</li>
+      <li>客户登录账号上线：客户档案可一键「开通账号」，客户登录后仅能自助下单、查看自己的订单（角色固定「客户」，可重置密码）</li>
+      <li>订单状态（审核 / 发货 / 签收）新增「二次确认」，防止管理员误操作</li>
+      <li>权限模型调整：员工不分职级、全部权限（老板/总监/经理/业务员/内勤均可看全部模块、做全部操作）；仅「客户」账户受限（只能下单、看自己的订单）</li>
+      <li>数据安全落地：服务器每日 03:00 自动备份数据库（保留 14 天），系统管理页新增「数据导出」CSV（客户 / 产品 / 订单 / 应收 / 回款，Excel 可直接打开）</li>
+      <li>锁定三大核心功能（客户档案 / 客户自主下单 / 拜访打卡），第④项「客户信息反馈（市场与质量反馈诉求）」列为后续模块</li>
+    </ul>
+  </div>
+
+  <h2>待确认事项</h2>
+  <div class="card">
+    <ul class="list">
+      <li>破损补偿的「瓶装/袋装」如何自动判断（方案：按产品规格里的「瓶/袋」自动识别）</li>
+      <li>拜访打卡手机端的标签文案（待业务侧提供）</li>
+    </ul>
+  </div>
+
+  <h2>在线资源</h2>
+  <div class="links">
+    <a class="item" href="app/" target="_blank">
+      <div class="t">🖱️ 可点击原型（真实数据版）</div>
+      <div class="d">8 大模块已接真实数据库，登录即可增删改（测试账号 boss / 密码 123456）</div>
+      <span class="go">立即试用 →</span>
+    </a>
+    <a class="item" href="docs/spec-v3.md" target="_blank">
+      <div class="t">📄 需求规格书 V3</div>
+      <div class="d">8 大模块 + 5 角色的完整需求（纯文本查看）</div>
+      <span class="go">查看 →</span>
+    </a>
+    <a class="item" href="docs/progress.md" target="_blank">
+      <div class="t">🗂️ 项目进度纪要</div>
+      <div class="d">已完成 / 已决策 / 待办的最新记录</div>
+      <span class="go">查看 →</span>
+    </a>
+    <a class="item" href="docs/requirements.docx">
+      <div class="t">📥 原始需求文档</div>
+      <div class="d">最初的 Word 需求（下载后打开）</div>
+      <span class="go">下载 →</span>
+    </a>
+  </div>
+
+  <div class="foot">本项目由 Claude 协助开发 · 本页为内部进度看板，数据敏感时请勿公开分享链接</div>
+</div>
+</body>
+</html>

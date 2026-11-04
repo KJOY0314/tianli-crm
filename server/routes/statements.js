@@ -66,6 +66,10 @@ router.post('/generate', wrap(async (req, res) => {
     return res.status(403).json({ error: '只有财务/内勤/管理岗可以生成对账单' });
   }
   const body = req.body || {};
+  // 传了非法期间就直接报错，避免「静默变成当月对账单」这种坑
+  if (body.period !== undefined && body.period !== null && body.period !== '' && !isPeriod(body.period)) {
+    return res.status(400).json({ error: '期间格式应为 YYYY-MM，例如 2026-09' });
+  }
   const period = isPeriod(body.period) ? body.period : periodOf();
   const all = body.all === true || body.all === 'true' || body.all === 1 || body.all === '1';
 

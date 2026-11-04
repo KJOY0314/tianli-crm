@@ -32,8 +32,8 @@ do_backup() {
 
 do_migrate() {
   say "2/5 执行数据库迁移（幂等，可重复跑）"
-  $SCP server/migrate_v2_arch.sql $HOST:/tmp/migrate_v2_arch.sql
-  $SSH "PGPASSWORD=$DBPASS psql -h 127.0.0.1 -U $DBUSER -d $DB -v ON_ERROR_STOP=1 -f /tmp/migrate_v2_arch.sql" | tail -30
+  $SCP server/migrate_v2_arch.sql $HOST:$PKG.sql
+  $SSH "PGPASSWORD=$DBPASS psql -h 127.0.0.1 -U $DBUSER -d $DB -v ON_ERROR_STOP=1 -f $PKG.sql" | tail -30
   $SSH "PGPASSWORD=$DBPASS psql -h 127.0.0.1 -U $DBUSER -d $DB -tAc \"select count(*) from information_schema.tables where table_schema='public'\""
 }
 
@@ -62,7 +62,7 @@ do_check() {
   say "5/5 接口验证"
   local base="http://127.0.0.1:3000/api"
   local tk
-  tk=$($SSH "curl -s -X POST $base/login -H 'Content-Type: application/json' -d '{\"username\":\"boss\",\"password\":\"123456\"}'" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("token",""))' 2>/dev/null || true)
+  tk=$($SSH "curl -s -X POST $base/login -H 'Content-Type: application/json' -d '{\"username\":\"boss\",\"password\":\"123456\"}'" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).token||'')}catch(e){}})")
   if [ -z "${tk:-}" ]; then echo "!! 登录失败，跳过鉴权接口验证"; fi
   for p in /settings /products /orders /customers /pricing/tiers /statements /rebates/policies /aftersales /announcements /notifications /stock/alerts /reports/sales-by-product; do
     code=$($SSH "curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer $tk' $base$p")
