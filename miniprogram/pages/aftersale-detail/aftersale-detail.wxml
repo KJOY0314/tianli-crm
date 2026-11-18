@@ -1,0 +1,56 @@
+<view class="page">
+  <view wx:if="{{err}}" class="empty">{{err}}</view>
+  <view wx:if="{{loading && !a}}" class="empty">加载中…</view>
+
+  <block wx:if="{{a}}">
+    <view class="card">
+      <view class="card-b">
+        <view class="between">
+          <text class="bold" bindtap="copyNo">{{a.as_no}}</text>
+          <text class="tag {{a.statusStyle}}">{{a.status_text}}</text>
+        </view>
+        <view class="small muted mt8">{{a.type}} · 诉求 {{a.demand}} · {{a.createdText}}</view>
+        <view class="kv mt8">
+          <text class="muted small">关联订单</text>
+          <text class="link" bindtap="openOrder">{{a.order_no || '查看订单'}} ›</text>
+        </view>
+        <view class="kv mt8">
+          <text class="muted small">申请金额</text>
+          <text class="amt">{{a.amount}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-b">
+        <view class="bold">申请明细</view>
+        <view wx:if="{{!a.items.length}}" class="small muted mt8">无明细</view>
+        <view wx:for="{{a.items}}" wx:key="id" class="kv mt8">
+          <text>{{item.product_name}}</text>
+          <text class="muted small">{{item.qty}} 件 · {{item.reason}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{a.photos.length}}" class="card">
+      <view class="card-b">
+        <view class="bold">现场照片</view>
+        <view class="photos">
+          <image wx:for="{{a.photos}}" wx:key="*this" src="{{item}}" mode="aspectFill"
+                 class="ph" bindtap="preview" data-i="{{index}}" />
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{a.review_note}}" class="card">
+      <view class="card-b">
+        <view class="bold">处理说明</view>
+        <view class="mt8">{{a.review_note}}</view>
+      </view>
+    </view>
+
+    <view class="ops-foot">
+      <button class="btn" bindtap="openOrder">查看关联订单</button>
+    </view>
+  </block>
+</view>

@@ -20,7 +20,7 @@
   display: flex; align-items: baseline; justify-content: space-between;
   margin-top: 18rpx; padding-top: 16rpx; border-top: 1rpx dashed var(--hairline);
 }
-.bal { font-size: 38rpx; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bal { font-size: 38rpx; font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
 
 .ops { display: flex; justify-content: flex-end; gap: 36rpx; margin-top: 16rpx; }
 .link { color: var(--brand); font-size: 27rpx; }
@@ -32,3 +32,5 @@
 .rb .v { font-size: 34rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
 .rb .v.warn { color: #b26a00; }
 .rb .v.good { color: #0f7b46; }
+
+.filter-row { display: flex; justify-content: flex-end; align-items: center; gap: 12rpx; padding: 8rpx 4rpx 12rpx; }

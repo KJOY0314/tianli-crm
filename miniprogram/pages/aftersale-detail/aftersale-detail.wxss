@@ -1,0 +1,3 @@
+.photos { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 16rpx; }
+.ph { width: 180rpx; height: 180rpx; border-radius: 12rpx; background: #EEE9E5; }
+.ops-foot { padding: 24rpx 24rpx 56rpx; }

@@ -10,6 +10,8 @@ Page({
     creditPercent: 0,
     announcements: [],
     greeting: '',
+    dateText: '',
+    issue: '',
     canCall: false,
   },
 
@@ -28,9 +30,13 @@ Page({
   },
 
   async load() {
+    const seq = this._loadSeq = (this._loadSeq || 0) + 1;
     this.setData({ loading: !this.data.home, err: '' });
     try {
       const home = await get('/api/mall/home');
+      if (seq !== this._loadSeq) return;
+      // 商品页/结算页按 customer.id 区分购物车，必须在这里落到全局
+      getApp().globalData.home = home;
       const c = home.customer || {};
       const t = home.todo || {};
       const limit = Number(c.credit_limit || 0);
@@ -42,12 +48,21 @@ Page({
         { k: 'pending_pay', label: '待付款', n: t.pending_pay || 0, page: 'order', status: '待审核' },
         { k: 'pending_ship', label: '待发货', n: t.pending_ship || 0, page: 'order', status: '待发货' },
         { k: 'shipped', label: '已发货', n: t.shipped || 0, page: 'order', status: '已发货' },
-        { k: 'pending_statement', label: '待对账', n: t.pending_statement || 0, page: 'fin' },
-        { k: 'aftersale_pending', label: '售后处理', n: t.aftersale_pending || 0, page: 'me' },
-      ];
+        { k: 'pending_statement', label: '待对账', n: t.pending_statement || 0, page: 'fin', focus: 1 },
+        { k: 'aftersale_pending', label: '售后处理', n: t.aftersale_pending || 0, page: 'me', url: '/pages/aftersales/aftersales' },
+      // 需求 REQ-2026-001 验收第 4 条：没有待确认对账单时，这一行不该出现
+      ].filter(it => !(it.k === 'pending_statement' && Number(it.n) === 0));
 
-      const hour = new Date().getHours();
-      const greeting = hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
+      const now = new Date();
+      const hour = now.getHours();
+      const greeting = hour < 5 ? '凌晨好'
+        : hour < 9 ? '早上好'
+        : hour < 12 ? '上午好'
+        : hour < 14 ? '中午好'
+        : hour < 18 ? '下午好'
+        : '晚上好';
+      const dateText = (now.getMonth() + 1) + '月' + now.getDate() + '日';
+      const issue = now.getFullYear() + ' · ' + String(now.getMonth() + 1).padStart(2, '0');
 
       this.setData({
         home,
@@ -55,18 +70,23 @@ Page({
         creditPercent: percent,
         announcements: (home.announcements || []).slice(0, 3),
         greeting,
+        dateText,
+        issue,
         canCall: !!(home.salesperson && home.salesperson.phone),
         loading: false,
       });
     } catch (e) {
+      if (seq !== this._loadSeq) return;
       this.setData({ loading: false, err: e.message || '加载失败' });
     }
   },
 
   // 待办 / 快捷入口跳转
   goTab(e) {
-    const { page, status } = e.currentTarget.dataset;
+    const { page, status, url, focus } = e.currentTarget.dataset;
+    if (url) { wx.navigateTo({ url }); return; }
     if (!page) return;
+    if (focus) wx.setStorageSync('fin_focus_pending', 1);
     if (status) {
       wx.setStorageSync('order_status_filter', status);
     }
@@ -88,6 +108,10 @@ Page({
 
   viewNotices() {
     wx.navigateTo({ url: '/pages/notices/notices' });
+  },
+
+  openCompanyCard() {
+    wx.navigateTo({ url: '/pages/company-card/company-card' });
   },
 
   goOrdering() {

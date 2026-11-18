@@ -8,8 +8,14 @@
 
   <!-- 对账单 -->
   <block wx:if="{{tab === 'stmt'}}">
+    <view class="filter-row">
+      <text wx:if="{{focus}}" class="small">只看待确认</text>
+      <text wx:if="{{focus}}" class="link" bindtap="toggleFocus" data-on="0">查看全部 ›</text>
+      <text wx:else class="link" bindtap="toggleFocus" data-on="1">只看待确认 ›</text>
+    </view>
+
     <view wx:if="{{!loading && !statements.length}}" class="empty">
-      暂无对账单
+      {{focus ? '没有待确认的对账单' : '暂无对账单'}}
       <view class="small muted mt8">厂家每月生成一次，生成后这里会显示「待确认」</view>
     </view>
 

@@ -12,21 +12,23 @@
     "pages/statement/statement",
     "pages/address/address",
     "pages/notices/notices",
-    "pages/aftersales/aftersales"
+    "pages/aftersales/aftersales",
+    "pages/company-card/company-card",
+    "pages/aftersale-detail/aftersale-detail"
   ],
   "window": {
     "backgroundTextStyle": "dark",
-    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarBackgroundColor": "#FFFFFF",
     "navigationBarTitleText": "天立订货",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f9f9f7",
+    "backgroundColor": "#F8F5F3",
     "enablePullDownRefresh": false
   },
   "tabBar": {
-    "color": "#898781",
-    "selectedColor": "#2a78d6",
-    "backgroundColor": "#ffffff",
-    "borderStyle": "black",
+    "color": "#7C6A63",
+    "selectedColor": "#A62B1C",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/home/home",
