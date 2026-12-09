@@ -10,3 +10,6 @@ docs/维保/_*report.json
 docs/维保/用户信息表-*.csv
 docs/使用手册/_docx_check.txt
 .shoot-tmp*/
+
+# 交付产物包
+docs/交付/*.zip
