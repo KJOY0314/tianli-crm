@@ -7,16 +7,14 @@ const MAX_ENTRIES = 60;
 module.exports = function respCache({ ttl = 15000 } = {}) {
   const store = new Map(); // key -> { etag, body, exp }
 
-  const keysOf = prefix => {
-    const out = [];
-    for (const k of store.keys()) if (k.includes(prefix)) out.push(k);
-    return out;
+  const dropByBase = base => {
+    for (const [k, v] of store) if (v.base === base) store.delete(k);
   };
 
   return (req, res, next) => {
-    // 写操作：直接让相关缓存失效，不做缓存
+    // 写操作：清掉这个挂载点下所有人的缓存，不做缓存
     if (req.method !== 'GET') {
-      for (const k of keysOf('|' + req.baseUrl)) store.delete(k);
+      dropByBase(req.baseUrl);
       return next();
     }
 
@@ -36,7 +34,7 @@ module.exports = function respCache({ ttl = 15000 } = {}) {
         const s = JSON.stringify(body);
         const etag = '"' + crypto.createHash('sha1').update(s).digest('base64url').slice(0, 27) + '"';
         if (store.size >= MAX_ENTRIES) store.delete(store.keys().next().value);
-        store.set(key, { etag, body: s, exp: Date.now() + ttl });
+        store.set(key, { etag, body: s, exp: Date.now() + ttl, base: req.baseUrl });
         res.setHeader('ETag', etag);
         res.setHeader('X-Cache', 'MISS');
         if (req.headers['if-none-match'] === etag) return res.status(304).end();
