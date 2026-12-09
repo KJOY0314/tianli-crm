@@ -5,7 +5,8 @@
   "description": "醋业销售 CRM 后端 API",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "node ../tests/respcache.test.mjs && node ../tests/prop.logic.test.mjs && node ../tests/prop.data.test.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
