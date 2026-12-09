@@ -1,4 +1,4 @@
-﻿// 客户档案
+// 客户档案
 const express = require('express');
 const router = express.Router();
 const { pool, query, wrap } = require('../db');
@@ -56,31 +56,34 @@ router.get('/', wrap(async (req, res) => {
         : null;
   const includeArchived = req.query.include_archived === '1';
   const r = await query(
-    `SELECT c.id, c.name, c.code, c.ctype, c.tag, c.address, c.contact, c.phone, c.status,
+    `WITH oa AS (
+       SELECT o.customer_id,
+              COUNT(*)::int AS order_count,
+              COALESCE(SUM(o.total_amount),0)::numeric(14,2) AS order_amount,
+              to_char(MAX(o.created_at)::date,'YYYY-MM-DD') AS last_order_date
+       FROM orders o WHERE o.status NOT IN ('已取消','已拒绝')
+       GROUP BY o.customer_id
+     ), lu AS (
+       SELECT DISTINCT ON (cc.customer_id) cc.customer_id, u2.username, u2.name
+       FROM customer_companies cc JOIN users u2 ON u2.id = cc.user_id
+       ORDER BY cc.customer_id, u2.id
+     )
+     SELECT c.id, c.name, c.code, c.ctype, c.tag, c.address, c.contact, c.phone, c.status,
             c.brand_scale, c.accumulated, c.receivable,
             c.level, c.settle_mode, c.credit_limit, c.credit_days, c.credit_used,
             c.order_locked, c.rebate_group,
             (COALESCE(c.credit_limit,0) - COALESCE(c.credit_used,0)) AS credit_available,
             u.name AS salesperson_name, lu.username AS login_username, lu.name AS account_name,
-            oa.order_count, oa.order_amount, oa.last_order_date,
-            CASE WHEN oa.order_count = 0 THEN '未分级'
-                 WHEN oa.order_amount >= 50000 THEN 'A'
-                 WHEN oa.order_amount >= 10000 THEN 'B'
+            COALESCE(oa.order_count,0) AS order_count,
+            COALESCE(oa.order_amount,0)::numeric(14,2) AS order_amount,
+            oa.last_order_date,
+            CASE WHEN COALESCE(oa.order_count,0) = 0 THEN '未分级'
+                 WHEN COALESCE(oa.order_amount,0) >= 50000 THEN 'A'
+                 WHEN COALESCE(oa.order_amount,0) >= 10000 THEN 'B'
                  ELSE 'C' END AS suggested_level
      FROM customers c LEFT JOIN users u ON u.id = c.salesperson_id
-     LEFT JOIN LATERAL (
-       SELECT u2.username, u2.name
-       FROM customer_companies cc JOIN users u2 ON u2.id = cc.user_id
-       WHERE cc.customer_id = c.id
-       ORDER BY u2.id LIMIT 1
-     ) lu ON true
-     LEFT JOIN LATERAL (
-       SELECT COUNT(*)::int AS order_count,
-              COALESCE(SUM(o.total_amount),0)::numeric(14,2) AS order_amount,
-              to_char(MAX(o.created_at)::date,'YYYY-MM-DD') AS last_order_date
-       FROM orders o
-       WHERE o.customer_id = c.id AND o.status NOT IN ('已取消','已拒绝')
-     ) oa ON true
+     LEFT JOIN lu ON lu.customer_id = c.id
+     LEFT JOIN oa ON oa.customer_id = c.id
      WHERE ($1 = '' OR c.name ILIKE '%'||$1||'%' OR c.contact ILIKE '%'||$1||'%' OR c.phone ILIKE '%'||$1||'%')
        AND ($2 = '' OR c.level = $2)
        AND ($3 = '' OR c.settle_mode = $3)

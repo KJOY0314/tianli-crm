@@ -107,8 +107,8 @@ app.get('/api/me', wrap(async (req, res) => {
 // 各模块路由
 app.use('/api/orgs', require('./routes/orgs'));
 app.use('/api/users', require('./routes/users'));
-app.use('/api/customers', require('./routes/customers'));
-app.use('/api/accounts', require('./routes/accounts'));
+app.use('/api/customers', require('./lib/respCache')({ ttl: 15000 }), require('./routes/customers'));
+app.use('/api/accounts', require('./lib/respCache')({ ttl: 15000 }), require('./routes/accounts'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/contracts', require('./routes/contracts'));
 app.use('/api/orders', require('./routes/orders'));

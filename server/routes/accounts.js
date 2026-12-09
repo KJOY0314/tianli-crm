@@ -261,7 +261,7 @@ async function bulkPlan(mode) {
   for (const c of cs.rows) {
     const phone = String(c.phone || '').replace(/\D/g, '');
     let key;
-    if (mode === 'code') key = 'kh' + c.id;
+    if (mode === 'code') key = 'kh' + String(c.id).padStart(6, '0'); // 与已有账号 kh000045 保持同一格式
     else {
       if (!PHONE_RE.test(phone)) { noPhone += 1; continue; }
       key = phone;
