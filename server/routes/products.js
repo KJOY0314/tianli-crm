@@ -64,6 +64,7 @@ router.get('/', wrap(async (req, res) => {
   const isGift = pickBool(req.query.is_gift);
   const isCustomer = req.user && req.user.role === '客户';
   const status = isCustomer ? '在售' : (req.query.status || '');
+  const includeArchived = !isCustomer && req.query.include_archived === '1';
 
   const cols = isCustomer
     // 客户：显式列，绝不查询 dist_price / retail_price
@@ -79,8 +80,9 @@ router.get('/', wrap(async (req, res) => {
        AND ($2 = '' OR p.cat_code = $2)
        AND ($3 = '' OR p.status = $3)
        AND ($4::boolean IS NULL OR COALESCE(p.is_gift,false) = $4::boolean)
+       AND ($5::boolean OR p.archived_at IS NULL)
      ORDER BY p.id`,
-    [q, catCode, status, isGift]
+    [q, catCode, status, isGift, includeArchived]
   );
   res.json(await maskPrices(r.rows, req.user));
 }));
@@ -93,7 +95,7 @@ router.get('/categories', wrap(async (req, res) => {
      FROM product_categories c
      LEFT JOIN (
        SELECT cat_code, COUNT(*)::int AS sku_count
-       FROM products WHERE status = '在售' AND COALESCE(cat_code,'') <> ''
+       FROM products WHERE status = '在售' AND archived_at IS NULL AND COALESCE(cat_code,'') <> ''
        GROUP BY cat_code
      ) x ON x.cat_code = c.code
      ORDER BY c.sort NULLS LAST, c.code`

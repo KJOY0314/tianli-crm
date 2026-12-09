@@ -1,10 +1,12 @@
-<view class="page">
+<view class="page me-page">
   <view wx:if="{{err}}" class="empty">{{err}}</view>
 
   <block wx:if="{{me}}">
     <!-- 客户档案 -->
-    <view class="card">
+    <view class="card profile-hero">
+      <image class="ph-icon" src="/images/brand-icon.png" mode="aspectFit" />
       <view class="card-b">
+        <view class="ph-kicker">DEALER ACCOUNT / 经销商账户</view>
         <view class="hd">
           <view class="min0">
             <view class="hd-name">{{me.customer.name}}</view>
@@ -66,6 +68,19 @@
       </view>
     </view>
 
+    <!-- 企业与成员 -->
+    <view class="card" bindtap="goOrg" hover-class="notice-hover">
+      <view class="card-b">
+        <view class="between">
+          <view class="min0">
+            <view class="bold">企业与成员</view>
+            <view class="small muted mt4">邀请同事、查看成员和待用邀请</view>
+          </view>
+          <text class="notice-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
     <!-- 地址簿 -->
     <view class="card">
       <view class="card-h">收货地址 <text class="small muted">{{addresses.length}}</text></view>
@@ -100,13 +115,22 @@
     </view>
 
     <!-- 消息 -->
-    <view class="card">
-      <view class="card-b">
-        <view class="between" bindtap="goNotices">
-          <text class="bold">消息通知</text>
-          <text class="small {{unread ? 'crit' : 'muted'}}">{{unread ? unread + ' 条未读' : '暂无未读'}} ›</text>
+    <view class="card notice-card {{unread ? 'has-unread' : ''}}" bindtap="goNotices" hover-class="notice-hover">
+      <view class="card-b notice-row">
+        <view class="notice-ic">✉</view>
+        <view class="min0">
+          <view class="notice-title">消息通知</view>
+          <view class="small muted mt4">{{unread ? unread + ' 条未读，点击查看' : '订单审核、发货、对账提醒都在这里'}}</view>
         </view>
+        <view wx:if="{{unread}}" class="notice-badge">{{unread}}</view>
+        <text class="notice-arrow">›</text>
       </view>
+    </view>
+
+    <view class="card company-card">
+      <image class="company-logo" src="/images/brand-logo-light.png" mode="widthFix" />
+      <view class="small muted mt8">天津市天立独流老醋股份有限公司</view>
+      <view class="small muted">天津市静海区独流镇老火车站 · 022-68815101</view>
     </view>
 
     <view class="logout" bindtap="logout">退出登录</view>

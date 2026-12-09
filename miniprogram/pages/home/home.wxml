@@ -8,9 +8,8 @@
       <text class="mh-date">{{dateText}}</text>
     </view>
     <view class="mh-rule"></view>
-    <image class="mh-logo" src="/images/brand-logo-dark.png" mode="widthFix" />
-    <view class="mh-sub">经销商订货平台</view>
-    <view class="mh-slogan">三百年老醋 <text class="mh-dot">·</text> 一瓶一味</view>
+    <image class="mh-logo" src="/images/brand-logo-badge.png" mode="widthFix" />
+    <view class="mh-sub">天立老醋CRM平台</view>
     <view class="mh-issue">TIANLI <text>/</text> {{issue}}</view>
   </view>
 

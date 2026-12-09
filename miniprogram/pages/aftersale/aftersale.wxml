@@ -25,7 +25,7 @@
                  value="{{item.reason}}" data-i="{{index}}" bindinput="onReason" />
         </view>
         <view class="qty-box">
-          <input class="qty-input" type="number" value="{{item.claim_qty}}" data-i="{{index}}" bindinput="onQty" />
+          <input class="qty-input" type="number" value="{{item.claim_qty}}" placeholder="申报数量" data-i="{{index}}" bindinput="onQty" />
           <text class="small muted">{{item.unit}}</text>
         </view>
       </view>

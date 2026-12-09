@@ -3,9 +3,13 @@
 
   <!-- 收货地址 -->
   <view class="card">
-    <view class="card-h">收货地址 <text class="small muted">{{addresses.length}} 个</text></view>
+    <view class="card-h">收货地址
+      <text class="small muted">{{addresses.length}} 个</text>
+      <text class="link ml-auto" bindtap="goAddress">+ 新增</text>
+    </view>
     <view wx:if="{{!addresses.length}}" class="card-b">
-      <view class="empty">还没有收货地址，请先到「我的 → 收货地址」添加</view>
+      <view class="empty">还没有收货地址</view>
+      <button class="btn primary block mt8" bindtap="goAddress">添加收货地址</button>
     </view>
     <view wx:for="{{addresses}}" wx:key="id" class="addr {{addressId === item.id ? 'on' : ''}}"
           bindtap="pickAddress" data-id="{{item.id}}">

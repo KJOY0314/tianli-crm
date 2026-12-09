@@ -1,7 +1,10 @@
 const { get, put } = require('../../utils/request');
 const fmt = require('../../utils/fmt');
+const share = require('../../utils/share');
 
 Page({
+  onShareAppMessage: share.onShareAppMessage,
+  onShareTimeline: share.onShareTimeline,
   data: {
     tab: 'info',
     me: null,
@@ -36,11 +39,13 @@ Page({
   },
 
   async load() {
+    const seq = this._loadSeq = (this._loadSeq || 0) + 1;
     try {
       const [me, addrs] = await Promise.all([
         get('/api/mall/me'),
         get('/api/mall/addresses'),
       ]);
+      if (seq !== this._loadSeq) return;
       this.setData({
         me,
         addresses: (addrs || []).map(a => ({
@@ -53,15 +58,18 @@ Page({
           ? Math.min(100, Math.round(me.credit.used / me.credit.limit * 100))
           : 0,
       });
-      this.loadNotices(true);
+      this.loadNotices();
     } catch (e) {
+      if (seq !== this._loadSeq) return;
       this.setData({ err: e.message || '加载失败' });
     }
   },
 
-  async loadNotices(onlyCount) {
+  async loadNotices() {
+    const seq = this._noticeSeq = (this._noticeSeq || 0) + 1;
     try {
       const res = await get('/api/mall/notifications');
+      if (seq !== this._noticeSeq) return;
       const rows = (res.rows || []).map(n => ({
         ...n,
         time: fmt.dateTime(n.created_at),
@@ -88,8 +96,8 @@ Page({
 
   async saveContact() {
     if (this.data.saving) return;
-    const phone = (this.data.phone || '').trim();
-    if (phone && !/^1\d{10}$/.test(phone)) {
+    const phone = (this.data.phone || '').split('-').join('').split(' ').join('');
+    if (phone && !/^1\d{10}$/.test(phone) && !/^0\d{9,11}$/.test(phone)) {
       wx.showToast({ title: '手机号格式不对', icon: 'none' });
       return;
     }
@@ -124,6 +132,10 @@ Page({
     wx.navigateTo({ url: '/pages/address/address' });
   },
 
+  goOrg() {
+    wx.navigateTo({ url: '/pages/org/org' });
+  },
+
   delAddress(e) {
     const id = e.currentTarget.dataset.id;
     wx.showModal({
@@ -146,22 +158,28 @@ Page({
     put('/api/mall/addresses/' + id, { is_default: true }).then(() => {
       wx.showToast({ title: '已设为默认', icon: 'success' });
       this.load();
-    });
+    }).catch(() => {});
   },
 
   readAll() {
     const { post } = require('../../utils/request');
     post('/api/mall/notifications/read_all', {}).then(() => {
+      const app = getApp();
+      if (app.refreshBadge) app.refreshBadge();
       this.loadNotices();
     });
   },
 
   readOne(e) {
     const id = e.currentTarget.dataset.id;
-    const n = this.data.notices.find(x => x.id === id);
+    const n = this.data.notices.find(x => String(x.id) === String(id));
     if (!n || n.read_at) return;
     const { post } = require('../../utils/request');
-    post('/api/mall/notifications/' + id + '/read', {}).then(() => this.loadNotices());
+    post('/api/mall/notifications/' + id + '/read', {}).then(() => {
+      const app = getApp();
+      if (app.refreshBadge) app.refreshBadge();
+      this.loadNotices();
+    });
   },
 
   logout() {

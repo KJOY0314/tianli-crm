@@ -19,6 +19,16 @@ function genOrderNo(prefix = 'ORD') {
 
 async function customerIdsOf(user, q = query) {
   if (!user || user.role !== '客户') return [];
+  // P1：优先用企业成员关系；老账号没有 org_members 时回退 customer_companies。
+  const m = await q(
+    `SELECT o.legacy_customer_id, m.status
+     FROM org_members m JOIN orgs o ON o.id=m.org_id
+     WHERE m.user_id=$1 AND o.type='dealer' AND o.legacy_customer_id IS NOT NULL`,
+    [user.id]
+  );
+  if (m.rows.length) {
+    return [...new Set(m.rows.filter(x => x.status === 'active').map(x => x.legacy_customer_id))];
+  }
   const r = await q('SELECT customer_id FROM customer_companies WHERE user_id = $1', [user.id]);
   return r.rows.map(x => x.customer_id);
 }
@@ -46,10 +56,33 @@ async function createOrder(opts) {
     throw orderFlow.httpError(400, '请选择下单客户');
   }
 
-  const cust = await query('SELECT id, name, order_locked, salesperson_id, settle_mode FROM customers WHERE id = $1', [cid]);
+  const cust = await query(
+    'SELECT id, name, contact, phone, address, order_locked, salesperson_id, settle_mode FROM customers WHERE id = $1',
+    [cid]
+  );
   if (!cust.rows.length) throw orderFlow.httpError(400, '下单客户不存在');
   const customer = cust.rows[0];
   if (customer.order_locked) throw orderFlow.httpError(400, '该客户已暂停订货，请联系业务员');
+
+  // 收货地址快照：优先用下单时选中的地址；没选则用客户档案地址。
+  // 这样客户之后删除/修改地址，历史订单里的收货信息仍然保持不变。
+  let addr = null;
+  if (addressId) {
+    const ar = await query(
+      `SELECT name, contact, phone, region, addr
+         FROM customer_addresses WHERE id = $1 AND customer_id = $2`,
+      [addressId, cid]
+    );
+    if (!ar.rows.length) throw orderFlow.httpError(400, '收货地址不存在');
+    addr = ar.rows[0];
+  }
+  const addrSnapshot = addr || {
+    name: customer.name || '',
+    contact: customer.contact || '',
+    phone: customer.phone || '',
+    region: '',
+    addr: customer.address || '',
+  };
 
   const cfg = await settings.getAll();
   const signRequired = settings.isOn(cfg.order_sign_required);
@@ -99,13 +132,16 @@ async function createOrder(opts) {
     const orr = await client.query(
       `INSERT INTO orders
          (order_no, customer_id, customer_name, ship_date, remark, status, pay_voucher, created_by,
-          salesperson_id, settle_mode, total_amount, address_id, is_reserve, shortage, price_snapshot)
-       VALUES ($1,$2,$3,$4,$5,'待审核',$6,$7,$8,$9,$10,$11,$12,$13,$14)
+          salesperson_id, settle_mode, total_amount, address_id, is_reserve, shortage, price_snapshot,
+          addr_name, addr_contact, addr_phone, addr_region, addr_detail)
+       VALUES ($1,$2,$3,$4,$5,'待审核',$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
        RETURNING id, order_no`,
       [
         genOrderNo(), cid, customer.name, shipDate || null, remark || '', payVoucher || '', user.id,
         customer.salesperson_id || null, settleMode, total, addressId || null,
         !!isReserve, shortage, JSON.stringify(priced),
+        addrSnapshot.name || '', addrSnapshot.contact || '', addrSnapshot.phone || '',
+        addrSnapshot.region || '', addrSnapshot.addr || '',
       ]
     );
     const oid = orr.rows[0].id;

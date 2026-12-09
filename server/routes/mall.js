@@ -180,6 +180,9 @@ router.get('/home', wrap(async (req, res) => {
     customer: {
       id: c.id,
       name: c.name,
+      contact: c.contact || '',
+      phone: c.phone || '',
+      address: c.address || '',
       level: c.level || 'C',
       settle_mode: c.settle_mode || '现款',
       credit_limit: money(cs ? cs.credit_limit : 0),
@@ -234,7 +237,7 @@ function inGiftSeason(d = new Date()) {
 router.get('/products', wrap(async (req, res) => {
   const { cid } = await mallCtx(req, req.query.customer_id);
   const params = [];
-  let where = `p.status = '在售'`;
+  let where = `p.status = '在售' AND p.archived_at IS NULL`;
 
   const kw = String(req.query.q || '').trim();
   if (kw) {
@@ -301,7 +304,7 @@ router.get('/categories', wrap(async (req, res) => {
   const r = await query(
     `SELECT c.code, c.name, c.sort, c.active,
             (SELECT COUNT(*)::int FROM products p
-              WHERE p.cat_code = c.code AND p.status = '在售') AS product_count
+              WHERE p.cat_code = c.code AND p.status = '在售' AND p.archived_at IS NULL) AS product_count
      FROM product_categories c
      ORDER BY c.sort, c.code`
   );
@@ -327,7 +330,7 @@ router.get('/products/:id', wrap(async (req, res) => {
             p.dist_price, p.stock_alert,
             COALESCE(s.quantity, 0) - COALESCE(s.safety_stock, 0) AS available
      FROM products p LEFT JOIN stock s ON s.product_id = p.id
-     WHERE p.id = $1`,
+     WHERE p.id = $1 AND p.archived_at IS NULL`,
     [pid]
   );
   if (!r.rows.length) throw http(404, '商品不存在');
@@ -489,6 +492,16 @@ router.post('/orders', wrap(async (req, res) => {
     isReserve: !!body.is_reserve,
   });
 
+  // 行为埋点：客户下单（失败不影响下单结果）
+  require('../lib/events').logEvent({
+    userId: req.user && req.user.id,
+    event: 'order_create',
+    targetType: 'order',
+    targetId: created.id,
+    amount: created.total_amount,
+    payload: { items: items.length, customer_id: cid, settle_mode: created.settle_mode },
+  });
+
   res.json({
     id: created.id,
     order_no: created.order_no,
@@ -560,7 +573,8 @@ router.get('/orders/:id', wrap(async (req, res) => {
             o.status, o.total_amount, o.settle_mode, o.credit_amount, o.created_at,
             to_char(o.ship_date, 'YYYY-MM-DD') AS ship_date,
             o.delivery_no, o.carrier, o.shipped_at, o.signed_at, o.remark, o.pay_voucher,
-            o.cancel_reason, o.reject_reason, o.is_reserve, o.shortage, o.address_id
+            o.cancel_reason, o.reject_reason, o.is_reserve, o.shortage, o.address_id,
+            o.addr_name, o.addr_contact, o.addr_phone, o.addr_region, o.addr_detail
      FROM orders o LEFT JOIN customers c ON c.id = o.customer_id
      WHERE o.id = $1`,
     [oid]
@@ -592,9 +606,19 @@ router.get('/orders/:id', wrap(async (req, res) => {
     ),
   ]);
 
-  // 收货地址：下单时选的地址 → 客户默认地址 → 客户档案地址
+  // 收货地址：优先使用订单里的地址快照；老订单没有快照时才回退到实时地址。
   let address = null;
-  if (order.address_id) {
+  if (order.addr_name || order.addr_contact || order.addr_detail) {
+    address = {
+      id: order.address_id || null,
+      name: order.addr_name || '',
+      contact: order.addr_contact || '',
+      phone: order.addr_phone || '',
+      region: order.addr_region || '',
+      addr: order.addr_detail || '',
+    };
+  }
+  if (!address && order.address_id) {
     const ar = await query(
       `SELECT id, name, contact, phone, region, addr, is_default
        FROM customer_addresses WHERE id = $1 AND customer_id = $2`,

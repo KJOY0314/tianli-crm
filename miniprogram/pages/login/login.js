@@ -1,6 +1,9 @@
 const { post } = require('../../utils/request');
+const share = require('../../utils/share');
 
 Page({
+  onShareAppMessage: share.onShareAppMessage,
+  onShareTimeline: share.onShareTimeline,
   data: {
     username: '',
     password: '',

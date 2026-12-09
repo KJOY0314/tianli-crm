@@ -1,7 +1,10 @@
 const { get } = require('../../utils/request');
 const fmt = require('../../utils/fmt');
+const share = require('../../utils/share');
 
 Page({
+  onShareAppMessage: share.onShareAppMessage,
+  onShareTimeline: share.onShareTimeline,
   data: {
     loading: true,
     err: '',

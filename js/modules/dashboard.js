@@ -9,7 +9,7 @@ function brandBannerHTML(kind) {
   const title = isMall ? '三百年老醋 · 一瓶一味' : '天立独流老醋 · 经销商订货平台';
   const sub = isMall ? '下单 · 对账 · 返利 · 售后，手机上一次办完'
     : '在线下单 · 价格专享 · 对账返利 · 售后报损，一处办完';
-  const seal = '<span class="bb-seal">天<br>立</span>';
+  const seal = '<img class="bb-logo" src="assets/logo-badge.png" alt="天立独流老醋">';
   return '<div class="' + cls + '">'
     + '<img class="bb-img" src="' + img + '" alt="" onload="this.parentNode.classList.add(\'has-img\')" onerror="this.remove()">'
     + '<div class="bb-inner">'

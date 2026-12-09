@@ -71,6 +71,15 @@ router.post('/payments', wrap(async (req, res) => {
     'INSERT INTO payments (customer_id, order_id, amount, method, pay_date) VALUES ($1,$2,$3,$4,$5) RETURNING *',
     [customer_id, order_id || null, amount, method || '银行转账', pay_date || new Date().toISOString().slice(0, 10)]
   );
+  // 行为埋点：回款/付款登记
+  require('../lib/events').logEvent({
+    userId: req.user && req.user.id,
+    event: 'pay_success',
+    targetType: 'payment',
+    targetId: r.rows[0].id,
+    amount,
+    payload: { customer_id, order_id: order_id || null, method: method || '银行转账' },
+  });
   res.json(r.rows[0]);
 }));
 

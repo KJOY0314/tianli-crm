@@ -3,12 +3,12 @@
 
   <view class="card">
     <view class="card-b">
-      <view class="cell col"><text class="k">收货人</text>
-        <input class="ipt" placeholder="必填，如 王经理" value="{{form.name}}" data-k="name" bindinput="onInput" /></view>
+      <view class="cell col"><text class="k">收货人 / 单位</text>
+        <input class="ipt" placeholder="必填，如 王经理 / 某某商行" value="{{form.name}}" data-k="name" bindinput="onInput" /></view>
+      <view class="cell col"><text class="k">联系人</text>
+        <input class="ipt" placeholder="必填，如 王经理" value="{{form.contact}}" data-k="contact" bindinput="onInput" /></view>
       <view class="cell col"><text class="k">联系电话</text>
-        <input class="ipt" type="number" placeholder="必填，11 位手机号" value="{{form.contact}}" data-k="contact" bindinput="onInput" /></view>
-      <view class="cell col"><text class="k">手机号</text>
-        <input class="ipt" type="number" placeholder="联系手机号" value="{{form.phone}}" data-k="phone" bindinput="onInput" /></view>
+        <input class="ipt" type="number" placeholder="必填，11 位手机号" value="{{form.phone}}" data-k="phone" bindinput="onInput" /></view>
       <view class="cell col"><text class="k">所在地区</text>
         <input class="ipt" placeholder="选填，如 天津市武清区" value="{{form.region}}" data-k="region" bindinput="onInput" /></view>
       <view class="cell col"><text class="k">详细地址</text>

@@ -5,7 +5,7 @@
     <view class="small muted mt8">订单详情页里可以对破损/少货提交售后</view>
   </view>
 
-  <view class="card" wx:for="{{rows}}" wx:key="id" bindtap="openOrder" data-id="{{item.order_id}}">
+  <view class="card" wx:for="{{rows}}" wx:key="id" bindtap="openDetail" data-id="{{item.id}}">
     <view class="card-b">
       <view class="between">
         <text class="bold">{{item.as_no}}</text>
@@ -17,7 +17,7 @@
         <text class="amt">{{item.amount}}</text>
       </view>
       <view wx:if="{{item.review_note}}" class="small mt8">处理说明：{{item.review_note}}</view>
-      <view class="ops"><text class="link">查看订单 ›</text></view>
+      <view class="ops"><text class="link">查看详情 ›</text></view>
     </view>
   </view>
 </view>

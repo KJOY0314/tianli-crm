@@ -7,7 +7,7 @@
   display: flex; align-items: baseline; justify-content: space-between;
   margin-top: 18rpx; padding-top: 16rpx; border-top: 1rpx dashed var(--hairline);
 }
-.bal { font-size: 38rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bal { font-size: 38rpx; font-weight: 700; color: var(--brand-deep); font-variant-numeric: tabular-nums; }
 .it { padding: 16rpx 0; border-bottom: 1rpx solid var(--hairline); }
 .it:last-child { border-bottom: none; }
 .it-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16rpx; }

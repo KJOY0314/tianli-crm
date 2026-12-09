@@ -6,6 +6,29 @@ const CUST_FILTER = { q: '', chip: 'all' };
 
 function isPhone() { return window.matchMedia('(max-width: 768px)').matches; }
 
+function custLevelText(c) {
+  const lv = String((c && c.level) || '').trim();
+  return lv && lv !== '未分级' ? lv + '级' : '未分级';
+}
+
+// 参考等级：按系统内非取消订单累计订货额估算，只读，不写 customers.level
+// 口径：≥5万 A、≥1万 B、>0 C、无单 未分级（阈值在 server/routes/customers.js 的 suggested_level）
+function custRefInfo(c) {
+  const sug = String((c && c.suggested_level) || '').trim();
+  return {
+    sug: sug && sug !== '未分级' ? sug : '',
+    n: Number((c && c.order_count) || 0),
+    amt: Number((c && c.order_amount) || 0),
+    last: String((c && c.last_order_date) || '').slice(0, 10),
+  };
+}
+
+function custRefSub(c) {
+  const r = custRefInfo(c);
+  if (!r.sug || r.sug === String((c && c.level) || '未分级')) return '';
+  return `<span class="muted refsub" title="按系统内非取消订单累计订货额估算，仅供参考">参考 ${r.sug} · ¥${money(r.amt)} / ${r.n} 单</span>`;
+}
+
 function custStats() {
   let credit = 0, locked = 0, used = 0, open = 0;
   CUSTOMER_ROWS.forEach(c => {
@@ -32,7 +55,7 @@ function custMatch(c) {
     if (chip === '赊销') { if (st.settle !== '赊销') return false; }
     else if (chip === 'lock') { if (!custLocked(st.locked)) return false; }
     else if (chip === 'open') { if (!c.login_username) return false; }
-    else if (String(c.level || 'C') !== chip) return false;
+    else if (String(c.level || '未分级') !== chip) return false;
   }
   const q = String(f.q || '').trim().toLowerCase();
   if (!q) return true;
@@ -48,7 +71,7 @@ function custCardHTML(c, canMg) {
     <div class="c-top">
       <div class="c-name">${esc(c.name)}</div>
       <div class="c-tags">
-        <span class="tag blue">${esc(c.level || 'C')}级</span>
+        <span class="tag blue">${custLevelText(c)}</span>
         ${st.settle === '赊销' ? '<span class="tag warn">赊销</span>' : '<span class="tag">现款</span>'}
         ${locked ? '<span class="tag crit">锁单</span>' : ''}
       </div>
@@ -58,6 +81,7 @@ function custCardHTML(c, canMg) {
       ${c.phone ? `<a class="c-tel" href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ''}
       ${c.salesperson_name ? `<span class="muted">${esc(c.salesperson_name)}</span>` : ''}
       ${c.tag ? `<span class="muted">${esc(c.tag)}</span>` : ''}
+      ${custRefSub(c)}
     </div>
     ${st.limit > 0 ? `<div class="c-credit">
       <span>可用 <b>¥${money(st.left)}</b></span>
@@ -86,8 +110,8 @@ function custTableHTML(rows, canMg) {
         const st = custCreditState(c);
         return `<tr>
           <td><span class="link" onclick="go('custDetail', ${c.id})">${esc(c.name)}</span>
-            <div class="sub">${esc(c.ctype || '')}${c.tag ? ' · ' + esc(c.tag) : ''}${c.address ? ' · ' + esc(c.address) : ''}</div></td>
-          <td><span class="tag blue">${esc(c.level || 'C')}级</span></td>
+            <div class="sub">${esc(c.ctype || '')}${c.tag ? ' · ' + esc(c.tag) : ''}${c.address ? ' · ' + esc(c.address) : ''}</div>${custRefSub(c)}</td>
+          <td><span class="tag blue">${custLevelText(c)}</span></td>
           <td>${st.settle === '赊销' ? '<span class="tag warn">赊销</span>' : '<span class="tag">现款</span>'}</td>
           <td class="num">${st.limit > 0 ? `¥${money(st.left)}<div class="sub">额度 ¥${money(st.limit)} · 已用 ¥${money(st.used)}</div>` : '<span class="muted">未设授信</span>'}</td>
           <td>${esc(c.contact || '—')}<div class="sub">${esc(c.phone || '')}</div></td>
@@ -145,7 +169,7 @@ PAGES_MAP['cust'] = async () => {
   CUSTOMER_ROWS = await api('/customers');
   const canMg = isCustManager();
   const st = custStats();
-  const chips = [['all', '全部'], ['A', 'A 级'], ['B', 'B 级'], ['C', 'C 级'], ['赊销', '赊销'], ['lock', '已锁单'], ['open', '已开号']];
+  const chips = [['all', '全部'], ['A', 'A 级'], ['B', 'B 级'], ['C', 'C 级'], ['未分级', '未分级'], ['赊销', '赊销'], ['lock', '已锁单'], ['open', '已开号']];
   CUST_FILTER.q = '';
   return `
   <div class="pg-hd">
@@ -185,6 +209,7 @@ PAGES_MAP['custDetail'] = async (id) => {
   const st = custCreditState(c);
   const canMg = isCustManager();
   const locked = custLocked(st.locked);
+  const ref = custRefInfo(c);
   const paneTable = (heads, rows, emptyText) => rows && rows.length
     ? `<div class="tbl-wrap"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
     : `<div class="empty">${emptyText}</div>`;
@@ -193,7 +218,7 @@ PAGES_MAP['custDetail'] = async (id) => {
     <button class="btn btn-sm" onclick="go('cust')">←</button>
     <div class="dh-main">
       <div class="dh-name">${esc(c.name)}
-        <span class="tag blue">${esc(c.level || 'C')}级</span>
+        <span class="tag blue">${custLevelText(c)}</span>
         ${statusTag(c.status)}
         ${locked ? '<span class="tag crit">已锁单</span>' : ''}
         ${st.settle === '赊销' ? '<span class="tag warn">赊销</span>' : '<span class="tag">现款</span>'}
@@ -208,9 +233,14 @@ PAGES_MAP['custDetail'] = async (id) => {
   </div>
 
   <div class="grid cols-3">
-    <div class="card tile"><div class="label">累计成交（万元）</div><div class="value">${money(c.accumulated)}</div></div>
-    <div class="card tile"><div class="label">应收账款（万元）</div><div class="value">${money(c.receivable)}</div></div>
-    <div class="card tile"><div class="label">近 90 天订单</div><div class="value">${c.orders.length}</div></div>
+    <div class="card tile"><div class="label">累计订货</div><div class="value">¥${money(ref.amt)}</div></div>
+    <div class="card tile"><div class="label">订单笔数</div><div class="value">${ref.n}</div></div>
+    <div class="card tile"><div class="label">最近下单</div><div class="value">${ref.last || '—'}</div></div>
+  </div>
+
+  <div class="ref-line">
+    <span>分级参考 <b>${ref.sug ? ref.sug + ' 级' : '未分级'}</b></span>
+    <span class="muted">按系统内非取消订单累计订货额估算：≥5 万 A、≥1 万 B、其余 C；不自动改客户等级</span>
   </div>
 
   <div class="qact">
@@ -285,7 +315,7 @@ async function custForm(c) {
       <div><label>联系人</label><input id="f_contact" value="${esc(v.contact || '')}" /></div>
       <div><label>电话</label><input id="f_phone" value="${esc(v.phone || '')}" /></div>
       <div><label>合作状态</label><select id="f_status">${sel(['合作中', '潜在', '暂停'], v.status || '合作中')}</select></div>
-      <div><label>客户等级</label><select id="f_level">${sel(['A', 'B', 'C'], v.level || 'C')}</select></div>
+      <div><label>客户等级</label><select id="f_level">${sel(['未分级', 'A', 'B', 'C'], v.level || '未分级')}</select></div>
       <div><label>结算方式</label><select id="f_settle">${sel(['现款', '赊销'], v.settle_mode || '现款')}</select></div>
       <div><label>授信额度（元）</label><input id="f_credit_limit" type="number" min="0" step="0.01" value="${v.credit_limit != null ? v.credit_limit : 0}" /></div>
       <div><label>账期（天）</label><input id="f_credit_days" type="number" min="0" value="${v.credit_days != null ? v.credit_days : 0}" /></div>
@@ -339,7 +369,7 @@ async function custAccount(id) {
     <div class="kpi-note mb8">客户「${esc(c.name)}」登录后仅可自助下单、查看自己的订单。</div>
     <div class="form-grid">
       <div><label>登录账号 *</label><input id="a_username" value="${esc(c.login_username || '')}" ${isReset ? 'disabled' : ''} /></div>
-      <div><label>密码 *</label><input id="a_password" type="password" placeholder="至少 6 位" /></div>
+      <div><label>密码 *</label><input id="a_password" type="password" placeholder="至少 10 位" /></div>
     </div>
     <div class="foot">
       <button class="btn" onclick="closeModal()">取消</button>
@@ -351,7 +381,7 @@ async function custAccountSave(id) {
   const username = document.getElementById('a_username').value.trim();
   const password = document.getElementById('a_password').value;
   if (!username || !password) { toast('请填写账号和密码'); return; }
-  if (password.length < 6) { toast('密码至少 6 位'); return; }
+  if (password.length < 10) { toast('密码至少 10 位'); return; }
   try {
     const r = await api('/customers/' + id + '/account', { method: 'POST', body: { username, password } });
     closeModal();

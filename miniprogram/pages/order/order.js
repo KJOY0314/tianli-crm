@@ -1,5 +1,6 @@
 const { get } = require('../../utils/request');
 const fmt = require('../../utils/fmt');
+const share = require('../../utils/share');
 
 const TABS = [
   { key: '', label: '全部' },
@@ -11,6 +12,8 @@ const TABS = [
 ];
 
 Page({
+  onShareAppMessage: share.onShareAppMessage,
+  onShareTimeline: share.onShareTimeline,
   data: {
     tabs: TABS,
     status: '',
@@ -33,9 +36,10 @@ Page({
     const preset = wx.getStorageSync('order_status_filter');
     if (preset) {
       wx.removeStorageSync('order_status_filter');
-      this.setData({ status: preset, page: 1, rows: [], noMore: false });
+      this.setData({ status: preset, q: '', page: 1, rows: [], noMore: false }, () => this.load(true));
+    } else {
+      this.load(true);
     }
-    this.load(true);
   },
 
   onPullDownRefresh() {
@@ -66,23 +70,35 @@ Page({
   },
 
   async load(reset) {
-    if (this.data.loading) return;
+    if (this.data.loading && !reset) return;
+    const seq = this._loadSeq = (this._loadSeq || 0) + 1;
+    const status = this.data.status;
+    const keyword = (this.data.q || '').trim();
     const page = reset ? 1 : this.data.page + 1;
     this.setData({ loading: true, err: '' });
     try {
       const q = [];
-      if (this.data.status) q.push('status=' + encodeURIComponent(this.data.status));
-      if ((this.data.q || '').trim()) q.push('q=' + encodeURIComponent(this.data.q.trim()));
+      if (status) q.push('status=' + encodeURIComponent(status));
+      if (keyword) q.push('q=' + encodeURIComponent(keyword));
       q.push('page=' + page, 'pageSize=' + this.data.pageSize);
       const res = await get('/api/mall/orders?' + q.join('&'));
-      const rows = (res.rows || []).map(o => ({
-        ...o,
-        statusStyle: fmt.statusStyle(o.status),
-        timeText: fmt.dateTime(o.created_at),
-        summary: (o.first_product_name || '') +
-          (o.item_count > 1 ? ' 等 ' + o.item_count + ' 种' : '') +
-          ' · 共 ' + o.total_qty + ' 件',
-      }));
+      if (seq !== this._loadSeq) return;
+      const rows = (res.rows || []).map(o => {
+        const itemCount = Number(o.item_count || 0);
+        const totalQty = Number(o.total_qty || 0);
+        const productName = o.first_product_name || '订单商品';
+        return {
+          ...o,
+          statusStyle: fmt.statusStyle(o.status),
+          amountText: fmt.money(o.total_amount),
+          timeText: fmt.dateTime(o.created_at),
+          productText: productName + (itemCount > 1 ? ' 等 ' + itemCount + ' 种' : ''),
+          qtyText: totalQty > 0 ? '共 ' + totalQty + ' 件' : '',
+          summary: productName +
+            (itemCount > 1 ? ' 等 ' + itemCount + ' 种' : '') +
+            ' · 共 ' + totalQty + ' 件',
+        };
+      });
       const merged = reset ? rows : this.data.rows.concat(rows);
       this.setData({
         rows: merged,
@@ -92,6 +108,7 @@ Page({
         noMore: merged.length >= (res.total || 0) || rows.length < this.data.pageSize,
       });
     } catch (e) {
+      if (seq !== this._loadSeq) return;
       this.setData({ loading: false, err: e.message || '加载失败' });
     }
   },

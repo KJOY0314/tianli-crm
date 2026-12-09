@@ -20,9 +20,10 @@ PAGES_MAP['sys'] = async () => {
     // 后端暂未提供 /api/warehouses 时返回 null，仓库区块自动跳过
     api('/warehouses').catch(() => null),
   ]);
-  _SYS_USERS = users;
+  _SYS_USERS = users.filter(u => u.role !== '客户');
   _SYS_SETTINGS = settings || {};
   _SYS_WAREHOUSES = Array.isArray(warehouses) ? warehouses : (warehouses && warehouses.items) || null;
+  const canManageUsers = !!(CURRENT_USER && CURRENT_USER.role === '老板');
   const on = v => v === '1' || v === 'true' || v === true;
   const stockMode = _SYS_SETTINGS.stock_check_mode || 'warn';
   return `
@@ -30,9 +31,9 @@ PAGES_MAP['sys'] = async () => {
       <div class="card">
         <div class="card-h">用户与角色</div>
         <div class="card-b">
-          <div class="flex mb8"><button class="btn primary btn-sm hide-m" onclick="userForm(null)">＋ 新增用户</button></div><button class="fab" title="新增用户" onclick="userForm(null)">＋</button>
+          ${canManageUsers ? `<div class="flex mb8"><button class="btn primary btn-sm hide-m" onclick="userForm(null)">＋ 新增用户</button></div><button class="fab" title="新增用户" onclick="userForm(null)">＋</button>` : '<div class="kpi-note mb8">账号管理仅老板可操作；你可以查看账号与角色。</div>'}
           <table><thead><tr><th>姓名</th><th>账号</th><th>角色</th><th>数据范围</th><th>状态</th><th>操作</th></tr></thead><tbody>
-            ${users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td>${roleLabel(u.role)}</td><td>${esc(u.data_scope)}</td><td>${u.active ? '<span class="tag good">启用</span>' : '<span class="tag serious">停用</span>'}</td><td class="row-actions"><span class="link" onclick="userForm(${u.id})">编辑</span><span class="link danger" onclick="userDel(${u.id})">删除</span></td></tr>`).join('')}
+            ${_SYS_USERS.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td>${roleLabel(u.role)}</td><td>${esc(u.data_scope)}</td><td>${u.active ? '<span class="tag good">启用</span>' : '<span class="tag serious">停用</span>'}</td><td class="row-actions">${canManageUsers ? `<span class="link" onclick="userForm(${u.id})">编辑</span><span class="link danger" onclick="userDel(${u.id})">删除</span>` : '<span class="muted">只读</span>'}</td></tr>`).join('')}
           </tbody></table>
         </div>
       </div>
@@ -103,16 +104,17 @@ PAGES_MAP['sys'] = async () => {
 };
 
 function userForm(id) {
+  if (!CURRENT_USER || CURRENT_USER.role !== '老板') { toast('只有老板可以管理账号'); return; }
   const u = id ? _SYS_USERS.find(x => x.id === id) : null;
   const v = u || {};
-  const roles = ['老板', '管理层', '财务', '内勤', '业务员', '客户'];
+  const roles = ['老板', '管理层', '销售总监', '财务', '内勤', '业务员', '仓库'];
   const sel = (list, cur) => list.map(x => `<option ${x === cur ? 'selected' : ''}>${x}</option>`).join('');
   openModal(`
     <h3>${u ? '编辑用户' : '新增用户'}</h3>
     <div class="form-grid">
       <div><label>姓名 *</label><input id="u_name" value="${esc(v.name || '')}" /></div>
       <div><label>账号 *</label><input id="u_username" value="${esc(v.username || '')}" ${u ? 'disabled' : ''} /></div>
-      <div><label>密码 ${u ? '(留空不改)' : '*'}</label><input id="u_password" type="password" /></div>
+      <div><label>密码 ${u ? '(留空不改)' : '*'}</label><input id="u_password" type="password" placeholder="至少 10 位" /></div>
       <div><label>角色</label><select id="u_role">${sel(roles, v.role || '业务员')}</select></div>
       <div class="full"><label>数据范围</label><input id="u_scope" value="${esc(v.data_scope || '')}" /></div>
     </div>
@@ -123,6 +125,7 @@ function userForm(id) {
 }
 
 async function userSave(id) {
+  if (!CURRENT_USER || CURRENT_USER.role !== '老板') { toast('只有老板可以管理账号'); return; }
   const body = {
     name: document.getElementById('u_name').value.trim(),
     username: document.getElementById('u_username').value.trim(),
@@ -140,6 +143,7 @@ async function userSave(id) {
 }
 
 async function userDel(id) {
+  if (!CURRENT_USER || CURRENT_USER.role !== '老板') { toast('只有老板可以管理账号'); return; }
   if (!confirm('确定删除该用户？')) return;
   try { await api('/users/' + id, { method: 'DELETE' }); toast('已删除'); go('sys'); }
   catch (e) { toast(e.message); }

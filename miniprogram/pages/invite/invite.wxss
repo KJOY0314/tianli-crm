@@ -1,0 +1,24 @@
+.invite-page { padding: 24rpx 28rpx 60rpx; }
+.invite-hero {
+  padding: 38rpx 34rpx 34rpx;
+  border-radius: 22rpx;
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(255,255,255,.15), transparent 48%),
+    linear-gradient(135deg, #7A1A10 0%, #A62B1C 58%, #8A2311 100%);
+  color: #fff;
+  box-shadow: 0 12rpx 30rpx rgba(122,26,16,.18);
+  margin-bottom: 22rpx;
+}
+.ih-kicker { font-size: 19rpx; letter-spacing: 3rpx; color: rgba(255,231,203,.72); }
+.ih-name { margin-top: 16rpx; font-family: var(--font-serif); font-size: 38rpx; line-height: 1.35; font-weight: 600; }
+.ih-sub { margin-top: 14rpx; font-size: 23rpx; color: rgba(255,255,255,.78); }
+
+.code-input { letter-spacing: 4rpx; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.invite-summary { margin: 10rpx 0 16rpx; border-top: 1rpx solid var(--hairline); }
+.is-row { display: flex; justify-content: space-between; gap: 20rpx; padding: 18rpx 0; border-bottom: 1rpx solid var(--hairline); font-size: 24rpx; }
+.is-row .k { color: var(--muted); }
+.is-row .v { color: var(--ink); text-align: right; }
+.login-as { margin: 18rpx 0 6rpx; font-size: 23rpx; color: var(--muted); }
+.invite-tip { margin: 8rpx 0 12rpx; font-size: 23rpx; line-height: 1.7; color: var(--muted); }
+.invite-alt { margin-top: 20rpx; text-align: center; font-size: 23rpx; color: var(--brand); }
+.invite-foot { margin: 22rpx 6rpx 0; font-size: 21rpx; line-height: 1.7; color: var(--muted); }

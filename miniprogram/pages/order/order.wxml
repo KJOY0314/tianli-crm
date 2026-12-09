@@ -1,8 +1,8 @@
 <view class="page">
-  <scroll-view class="tabs" scroll-x enable-flex>
+  <view class="tabs">
     <view class="tab {{status === item.key ? 'on' : ''}}" wx:for="{{tabs}}" wx:key="key"
           bindtap="pickTab" data-key="{{item.key}}">{{item.label}}</view>
-  </scroll-view>
+  </view>
 
   <view class="osearch">
     <input class="osearch-in" placeholder="搜索单号 / 商品 / 物流单号" value="{{q}}" bindinput="onSearch" confirm-type="search" />
@@ -12,21 +12,31 @@
   <view wx:if="{{err}}" class="empty">{{err}}</view>
 
   <view wx:if="{{!loading && !rows.length}}" class="empty">
-    暂时没有订单
-    <view class="mt8"><text class="link" bindtap="goOrdering">去订货 ›</text></view>
+    <block wx:if="{{q}}">没有匹配的订单</block>
+    <block wx:elif="{{status === '' || status === '待审核'}}">
+      暂时没有订单
+      <view class="mt8"><text class="link" bindtap="goOrdering">去订货 ›</text></view>
+    </block>
+    <block wx:else>
+      <view>该状态下暂无订单</view>
+      <view class="small muted mt8">订单审核进入「{{status}}」后会显示在这里</view>
+    </block>
   </view>
 
-  <view class="ocard" wx:for="{{rows}}" wx:key="id" bindtap="openDetail" data-id="{{item.id}}">
+  <view class="ocard glass" wx:for="{{rows}}" wx:key="id" bindtap="openDetail" data-id="{{item.id}}">
     <view class="o-top">
-      <text class="o-no">{{item.order_no}}</text>
+      <view class="o-main">
+        <view class="o-prod">{{item.productText}}</view>
+        <view class="o-qty">{{item.qtyText}}</view>
+      </view>
       <text class="tag {{item.statusStyle}}">{{item.status}}</text>
     </view>
     <view class="o-line">
-      <text class="o-amt">{{item.total_amount}}</text>
+      <text class="o-amt">{{item.amountText}}</text>
       <text class="tag">{{item.settle_mode}}</text>
       <text class="o-time muted small">{{item.timeText}}</text>
     </view>
-    <view class="o-sub small muted ellipsis">{{item.summary}}</view>
+    <view class="o-sub o-order">订单号 {{item.order_no}}</view>
     <view wx:if="{{item.delivery_no}}" class="o-sub small muted ellipsis">
       物流：{{item.carrier}} {{item.delivery_no}}
     </view>
@@ -37,6 +47,6 @@
     </view>
   </view>
 
-  <view wx:if="{{loading}}" class="empty small">加载中…</view>
+  <view wx:if="{{loading && !rows.length}}" class="empty small">加载中…</view>
   <view wx:if="{{noMore && rows.length}}" class="empty small muted">没有更多了</view>
 </view>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据分析 · 天立 CRM</title>
+<style>
+  :root { --blue:#0071e3; --gray:#f5f5f7; --line:#e5e5ea; --muted:#6e6e73; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--gray); color:#1d1d1f;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:980px; margin:0 auto; padding:40px 20px 80px; }
+  h1 { font-size:32px; font-weight:600; letter-spacing:-0.02em; margin:0 0 8px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 28px; }
+  .bar { display:flex; gap:8px; align-items:center; margin-bottom:28px; }
+  .bar button { border:1px solid var(--line); background:#fff; color:#1d1d1f; border-radius:999px;
+    padding:8px 16px; font-size:14px; cursor:pointer; transition:all .4s cubic-bezier(.25,.1,.25,1); }
+  .bar button[aria-pressed="true"] { background:#1d1d1f; color:#fff; border-color:#1d1d1f; }
+  .bar button:active { transform:scale(.98); }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px; }
+  .card { background:#fff; border-radius:16px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,.06); }
+  .card .k { font-size:13px; color:var(--muted); margin-bottom:8px; }
+  .card .v { font-size:26px; font-weight:600; letter-spacing:-0.02em; }
+  .card .v small { font-size:13px; font-weight:400; color:var(--muted); margin-left:4px; }
+  section { background:#fff; border-radius:16px; padding:24px; margin-bottom:20px;
+    box-shadow:0 4px 12px rgba(0,0,0,.06); }
+  section h2 { font-size:17px; font-weight:600; margin:0 0 16px; letter-spacing:-0.01em; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; font-size:13px; }
+  tr:last-child td { border-bottom:none; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .spark { display:flex; align-items:flex-end; gap:3px; height:64px; margin-top:12px; }
+  .spark i { flex:1; background:#c7d8f5; border-radius:3px 3px 0 0; min-height:2px; }
+  .spark i.hot { background:var(--blue); }
+  .empty { color:var(--muted); font-size:14px; padding:16px 0; }
+  .err { background:#fff; border-radius:16px; padding:24px; color:#c0392b; font-size:14px; }
+  @media (max-width:768px) {
+    .cards { grid-template-columns:repeat(2,1fr); }
+    h1 { font-size:26px; }
+    .wrap { padding:24px 16px 60px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>数据分析</h1>
+  <p class="sub">经营结果来自订单与回款记录；行为数据来自小程序/网页上报名，缺的地方会显示 0。</p>
+
+  <div class="bar" id="range">
+    <button data-d="7" aria-pressed="false">近 7 天</button>
+    <button data-d="30" aria-pressed="true">近 30 天</button>
+    <button data-d="90" aria-pressed="false">近 90 天</button>
+  </div>
+
+  <div id="out"><div class="empty">加载中…</div></div>
+</div>
+
+<script>
+const TOKEN = localStorage.getItem('crm_token');
+const out = document.getElementById('out');
+const fmt = n => Number(n || 0).toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+async function load(days) {
+  if (!TOKEN) {
+    out.innerHTML = '<div class="err">请先在主系统登录，再回到这个页面。</div>';
+    return;
+  }
+  out.innerHTML = '<div class="empty">加载中…</div>';
+  try {
+    const r = await fetch('/api/analytics/summary?days=' + days, {
+      headers: { Authorization: 'Bearer ' + TOKEN }
+    });
+    if (r.status === 403) { out.innerHTML = '<div class="err">当前账号没有查看权限（客户账号不能看）。</div>'; return; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    render(await r.json());
+  } catch (e) {
+    out.innerHTML = '<div class="err">加载失败：' + esc(e.message) + '。刷新重试，仍失败就把这句话发给管理员。</div>';
+  }
+}
+
+function render(d) {
+  const t = d.totals || {};
+  const max = Math.max(1, ...d.daily.map(x => Number(x.order_amount) || 0));
+  const spark = d.daily.map(x => {
+    const v = Number(x.order_amount) || 0;
+    return `<i class="${v === max && v > 0 ? 'hot' : ''}" style="height:${Math.round(v / max * 100)}%" title="${esc(x.day.slice(0, 10))}：¥${fmt(v)}"></i>`;
+  }).join('');
+
+  const dailyRows = d.daily.slice().reverse().slice(0, 30).map(x => `
+    <tr><td>${esc(x.day.slice(0, 10))}</td>
+      <td class="num">${fmt(x.order_count)}</td>
+      <td class="num">¥${fmt(x.order_amount)}</td>
+      <td class="num">¥${fmt(x.pay_amount)}</td>
+      <td class="num">${fmt(x.active_users)}</td></tr>`).join('') ||
+    '<tr><td colspan="5" class="empty">这段时间没有记录</td></tr>';
+
+  const prodRows = (d.topProducts || []).map(p => `
+    <tr><td>${esc(p.name || ('商品#' + p.product_id))}</td>
+      <td class="num">${fmt(p.qty)}</td><td class="num">¥${fmt(p.amount)}</td></tr>`).join('') ||
+    '<tr><td colspan="3" class="empty">这段时间没有订单明细</td></tr>';
+
+  const evRows = (d.funnel || []).map(e => `
+    <tr><td>${esc(e.event)}</td><td class="num">${fmt(e.cnt)}</td><td class="num">${fmt(e.users)}</td></tr>`).join('') ||
+    '<tr><td colspan="3" class="empty">还没有行为上报（小程序接入后才会累计）</td></tr>';
+
+  out.innerHTML = `
+    <div class="cards">
+      <div class="card"><div class="k">下单数</div><div class="v">${fmt(t.order_count)}<small>单</small></div></div>
+      <div class="card"><div class="k">下单金额</div><div class="v">¥${fmt(t.order_amount)}</div></div>
+      <div class="card"><div class="k">回款金额</div><div class="v">¥${fmt(t.pay_amount)}</div></div>
+      <div class="card"><div class="k">有下单的客户</div><div class="v">${fmt(t.ordering_customers)}<small>/ ${fmt(t.customer_total)}</small></div></div>
+    </div>
+    <section>
+      <h2>下单金额趋势（近 ${d.days} 天）</h2>
+      <div class="spark">${spark}</div>
+    </section>
+    <section>
+      <h2>按天明细</h2>
+      <table><thead><tr><th>日期</th><th class="num">下单数</th><th class="num">下单金额</th>
+        <th class="num">回款</th><th class="num">活跃用户</th></tr></thead><tbody>${dailyRows}</tbody></table>
+    </section>
+    <section>
+      <h2>卖得最多的商品</h2>
+      <table><thead><tr><th>商品</th><th class="num">数量</th><th class="num">金额</th></tr></thead>
+        <tbody>${prodRows}</tbody></table>
+    </section>
+    <section>
+      <h2>用户行为</h2>
+      <table><thead><tr><th>事件</th><th class="num">次数</th><th class="num">人数</th></tr></thead>
+        <tbody>${evRows}</tbody></table>
+    </section>`;
+}
+
+document.getElementById('range').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  document.querySelectorAll('#range button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  load(Number(b.dataset.d));
+});
+
+load(30);
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<view class="page org-page">
+  <view wx:if="{{org}}" class="org-hero">
+    <view class="oh-kicker">ENTERPRISE / 企业与成员</view>
+    <view class="oh-name">{{org.name}}</view>
+    <view class="oh-sub">{{roleText}}<text wx:if="{{members.length}}"> · {{members.length}} 位成员</text></view>
+  </view>
+
+  <view wx:if="{{err}}" class="empty">{{err}}</view>
+  <view wx:if="{{loading}}" class="empty">正在加载…</view>
+
+  <picker wx:if="{{orgs.length > 1}}" mode="selector" range="{{orgs}}" range-key="name" value="{{orgIndex}}" bindchange="onOrgChange">
+    <view class="org-switch">
+      <text class="os-k">当前企业</text>
+      <text class="os-v">{{org.name}} · 切换 ›</text>
+    </view>
+  </picker>
+
+  <block wx:if="{{!loading && org}}">
+    <view wx:if="{{isManager}}" class="card">
+      <view class="card-h">邀请同事</view>
+      <view class="card-b">
+        <view class="org-note">生成一个邀请码，发给同事。对方在「加入企业」里输入即可；邀请码 7 天内有效。</view>
+        <picker mode="selector" range="{{roleOptions}}" range-key="label" value="{{roleIndex}}" bindchange="onRoleChange">
+          <view class="cell"><text class="k">成员角色</text><text class="v">{{roleLabel}} ›</text></view>
+        </picker>
+        <view class="cell">
+          <text class="k">手机号</text>
+          <input class="minput" type="number" maxlength="11" value="{{invitePhone}}" bindinput="onPhone" placeholder="选填，填了就限这个手机号" />
+        </view>
+        <button class="btn primary block mt16" loading="{{creating}}" disabled="{{creating}}" bindtap="createInvite">
+          {{creating ? '生成中…' : '生成邀请码'}}
+        </button>
+
+        <view wx:if="{{newCode}}" class="invite-code">
+          <view class="ic-k">本次邀请码</view>
+          <view class="ic-code">{{newCode}}</view>
+          <view class="ic-ops">
+            <text class="link" bindtap="copyCode">复制邀请码</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{isManager && invites.length}}" class="card">
+      <view class="card-h">待用邀请 <text class="small muted">{{invites.length}}</text></view>
+      <view class="card-b">
+        <view wx:for="{{invites}}" wx:key="id" class="invite-row">
+          <view class="min0">
+            <view class="invite-role">{{item.roleLabel}}</view>
+            <view class="small muted mt4">{{item.phoneText}} · {{item.expiresText}} 前有效</view>
+          </view>
+          <text class="link crit" bindtap="revoke" data-id="{{item.id}}">撤销</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-h">成员 <text class="small muted">{{members.length}}</text></view>
+      <view class="card-b">
+        <view wx:if="{{!members.length}}" class="empty">还没有成员</view>
+        <view wx:for="{{members}}" wx:key="user_id" class="member-row">
+          <view class="member-avatar">{{item.avatar}}</view>
+          <view class="min0 member-main">
+            <view class="member-name">{{item.name || item.username}}<text wx:if="{{item.is_self}}" class="self">我</text></view>
+            <view class="small muted mt4">{{item.phone || '未填手机号'}} · {{item.roleLabel}}</view>
+          </view>
+          <view class="member-side">
+            <text class="status {{item.status === 'active' ? '' : 'off'}}">{{item.statusText}}</text>
+            <text wx:if="{{isManager && !item.is_self}}" class="link member-op" bindtap="toggleMember"
+                  data-id="{{item.user_id}}" data-status="{{item.status}}">{{item.status === 'active' ? '停用' : '启用'}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="org-foot">企业成员只共享本企业的订单、对账和价格，不会看到其他经销商的数据。</view>
+  </block>
+
+  <view wx:if="{{!loading && !org && !err}}" class="empty">
+    当前账号还没有加入任何企业，请联系天立内勤开通。
+  </view>
+</view>

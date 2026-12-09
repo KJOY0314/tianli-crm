@@ -10,5 +10,10 @@
 .n-title { font-size: 28rpx; line-height: 1.4; }
 .bold { font-weight: 600; }
 .n-body { font-size: 26rpx; color: var(--ink-2); line-height: 1.6; margin-top: 12rpx; }
-.dot { width: 14rpx; height: 14rpx; border-radius: 50%; background: #d33a3a; margin-top: 10rpx; flex: none; }
+.dot { width: 14rpx; height: 14rpx; border-radius: 50%; background: var(--brand); margin-top: 10rpx; flex: none; }
+.n-arrow { color: var(--muted); font-size: 34rpx; line-height: 1; margin-left: 6rpx; flex: none; }
+.n-jump { margin-top: 14rpx; font-size: 23rpx; color: var(--brand); letter-spacing: 1rpx; }
+.msg { border-left: 6rpx solid transparent; transition: background .15s; }
+.msg.unread { border-left-color: var(--brand); background: #FFF6F3; }
+.msg-hover { background: var(--surface-2); }
 .min0 { min-width: 0; flex: 1; }

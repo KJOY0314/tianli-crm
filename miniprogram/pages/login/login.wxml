@@ -1,12 +1,14 @@
 <view class="login">
   <view class="brand">
-    <view class="logo">醋</view>
-    <view class="name">天立醋业 · 经销商订货</view>
-    <view class="sub">账号由厂家开通，忘记密码请联系业务员</view>
+    <image class="brand-logo" src="/images/brand-logo-badge.png" mode="widthFix" />
+    <view class="brand-title">天立老醋CRM平台</view>
+    <view class="brand-note">请使用公司账号登录</view>
   </view>
 
   <view class="form card">
     <view class="card-b">
+      <view class="form-title">登录</view>
+
       <view class="field">
         <text class="label">账号</text>
         <input class="input" placeholder="请输入登录账号" placeholder-class="ph"
@@ -26,7 +28,8 @@
     </view>
   </view>
 
-  <view class="foot small muted">
-    服务器：{{baseUrl}}
+  <view class="foot">
+    <view>天津市天立独流老醋股份有限公司</view>
+    <view>天津市静海区独流镇老火车站 · 022-68815101</view>
   </view>
 </view>

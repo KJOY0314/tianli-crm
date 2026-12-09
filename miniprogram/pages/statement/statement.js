@@ -20,8 +20,10 @@ Page({
   },
 
   async load() {
+    const seq = this._loadSeq = (this._loadSeq || 0) + 1;
     try {
       const st = await get('/api/mall/statements/' + this.data.id);
+      if (seq !== this._loadSeq) return;
       this.setData({
         st: { ...st, statusStyle: fmt.statusStyle(st.status) },
         items: (st.items || []).map(it => ({
@@ -30,6 +32,7 @@ Page({
         })),
       });
     } catch (e) {
+      if (seq !== this._loadSeq) return;
       this.setData({ err: e.message || '加载失败' });
     }
   },

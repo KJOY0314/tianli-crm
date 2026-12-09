@@ -1,4 +1,4 @@
-/* 真实网站新增样式（在 style.css 之上） */
+﻿/* 真实网站新增样式（在 style.css 之上） */
 .loading { padding: 48px; text-align: center; color: #898781; }
 .empty { padding: 32px; text-align: center; color: #898781; }
 .link.danger { color: #d03b3b; }
@@ -911,3 +911,219 @@ body:not(.is-mall) .card.tbl-wrap { padding: 0; overflow: hidden; }
   body:not(.is-mall) .pg-hd .t { font-size: 19px; }
   body:not(.is-mall) .pg-acts { width: 100%; }
 }
+
+/* 弹窗右上角关闭：桌面端也常显，不再只靠 ESC */
+body:not(.is-mall) .modal-close {
+  display: flex; align-items: center; justify-content: center;
+  position: absolute; top: 12px; right: 12px;
+  width: 34px; height: 34px; padding: 0;
+  border: 1px solid var(--hairline); border-radius: 50%;
+  background: var(--surface-2); color: var(--ink-2);
+  font-size: 15px; line-height: 1; cursor: pointer; z-index: 2;
+}
+body:not(.is-mall) .modal-close:hover { background: var(--brand-soft); color: var(--brand); }
+body:not(.is-mall) .voucher-view { text-align: center; padding: 6px 0 2px; }
+body:not(.is-mall) .voucher-full { display: block; max-width: 100%; max-height: 68vh; margin: 0 auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+
+/* =========================================================
+   ERP 导入弹窗：数据接入 / 预检 / 写入
+   ========================================================= */
+.xl-modal {
+  padding: 0;
+  max-width: calc(100vw - 32px);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--surface);
+  box-shadow: 0 32px 90px rgba(36, 22, 17, 0.28);
+  overflow: hidden;
+}
+.xl-modal .modal-close {
+  top: 16px; right: 16px;
+  width: 32px; height: 32px;
+  border: 0; border-radius: 0;
+  background: transparent; color: var(--muted);
+  font-size: 19px; font-weight: 300;
+}
+.xl-modal .modal-close:hover { background: var(--surface-2); color: var(--brand); }
+
+.xl-top {
+  padding: 30px 34px 22px;
+  border-bottom: 1px solid var(--hairline);
+  background:
+    radial-gradient(520px 180px at 100% 0%, rgba(196, 154, 79, 0.14), transparent 68%),
+    linear-gradient(180deg, #FFFDF8 0%, var(--surface) 100%);
+}
+.xl-kicker {
+  font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--brand-gold); margin-bottom: 9px;
+}
+.xl-top h3 {
+  margin: 0; font-family: var(--font-serif); font-size: 29px; line-height: 1.2;
+  font-weight: 700; letter-spacing: 0.02em; color: var(--ink);
+}
+.xl-sub { margin: 8px 0 0; max-width: 560px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+.xl-steps { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
+.xl-step { display: flex; align-items: baseline; gap: 6px; color: var(--muted); white-space: nowrap; }
+.xl-step b { font-family: var(--font-serif); font-size: 12px; font-weight: 700; color: var(--muted); }
+.xl-step span { font-size: 11.5px; letter-spacing: 0.04em; }
+.xl-step.on b, .xl-step.on span { color: var(--brand); }
+.xl-step.done b { color: var(--brand-gold); }
+.xl-step.done span { color: var(--ink-2); }
+.xl-steps > i { flex: 1; height: 1px; background: var(--hairline); }
+
+.xl-body { padding: 22px 34px 26px; }
+.xl-block { margin-bottom: 18px; }
+.xl-label {
+  font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px;
+}
+.xl-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--border); background: var(--surface); }
+.xl-seg.xl-seg-3 { grid-template-columns: repeat(3, 1fr); }
+.xl-seg button {
+  min-height: 42px; padding: 8px 12px; border: 0; border-right: 1px solid var(--border);
+  background: transparent; color: var(--ink-2); font-size: 12.5px; line-height: 1.35;
+}
+.xl-seg button:last-child { border-right: 0; }
+.xl-seg button:hover { background: var(--surface-2); }
+.xl-seg button.on { background: var(--ink); color: #fff; }
+.xl-hint { margin: 7px 0 0; font-size: 11.5px; line-height: 1.65; color: var(--muted); }
+
+.xl-pick {
+  display: flex; align-items: center; gap: 14px;
+  min-height: 84px; padding: 16px 18px;
+  border: 1px dashed var(--border); background: var(--surface-2);
+  cursor: pointer; transition: border-color .15s, background .15s;
+}
+.xl-pick:hover, .xl-pick.drag { border-color: var(--brand); background: #FFF8F4; }
+.xl-pick.ready { border-style: solid; border-color: var(--brand-gold); background: #FFFDF6; }
+.xl-pick-ic {
+  flex: none; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--brand); color: var(--brand); font-family: var(--font-serif); font-size: 18px;
+}
+.xl-pick-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.xl-pick-tx b { font-family: var(--font-serif); font-size: 15px; color: var(--ink); }
+.xl-pick-tx span { font-size: 11.5px; color: var(--muted); }
+.xl-pick-btn { flex: none; font-size: 12px; color: var(--brand); border-bottom: 1px solid var(--brand); padding-bottom: 2px; }
+
+.xl-file { display: flex; align-items: center; gap: 10px; min-height: 34px; margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.xl-file.has { padding: 8px 12px; border: 1px solid var(--hairline); background: #FFFDF8; color: var(--ink-2); }
+.xl-file b { max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.xl-file span { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.xl-cols { margin: 8px 0 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.xl-template { margin-top: 12px; }
+.xl-text { padding: 0; border: 0; background: transparent; color: var(--brand); font-size: 12px; line-height: 1.6; }
+.xl-text:hover { text-decoration: underline; }
+.xl-text.danger { color: var(--crit); }
+
+.xl-actions { display: flex; align-items: center; justify-content: flex-end; gap: 18px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--hairline); }
+.xl-actions .btn { min-height: 40px; padding: 9px 18px; border-radius: 0; }
+.xl-actions .xl-text { margin-right: auto; }
+
+.xl-preview { margin-top: 22px; padding-top: 16px; border-top: 2px solid var(--ink); }
+.xl-preview-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.xl-badge {
+  display: inline-flex; padding: 3px 8px; border: 1px solid var(--brand);
+  color: var(--brand); font-size: 10px; letter-spacing: 0.08em;
+}
+.xl-badge.ok { border-color: var(--good); color: var(--good); }
+.xl-preview-file { min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted); }
+
+.xl-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin-top: 12px; }
+.xl-metric { padding: 11px 0 10px; border-top: 1px solid var(--hairline); }
+.xl-metric span { display: block; font-size: 10.5px; color: var(--muted); letter-spacing: 0.02em; }
+.xl-metric b {
+  display: block; margin-top: 4px; font-family: var(--font-serif);
+  font-size: 21px; line-height: 1.2; font-weight: 700; color: var(--ink);
+  font-variant-numeric: tabular-nums; word-break: break-all;
+}
+
+.xl-callout { margin-top: 14px; padding: 11px 14px; border-left: 3px solid var(--brand-gold); background: #FFF9EC; }
+.xl-callout b { display: block; font-size: 11.5px; color: var(--ink); margin-bottom: 4px; }
+.xl-callout ul { margin: 0; padding-left: 16px; }
+.xl-callout li { font-size: 11.5px; line-height: 1.65; color: var(--ink-2); }
+.xl-callout.error { border-left-color: var(--crit); background: #FDF2F1; }
+.xl-callout.ok { border-left-color: var(--good); background: #F2F8F4; }
+.xl-callout.ok span { font-size: 11.5px; color: var(--ink-2); }
+.xl-callout.warn { border-left-color: var(--warn); }
+.xl-more { margin: 7px 0 0; font-size: 11px; color: var(--muted); }
+.xl-note { margin: 12px 0 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
+
+.xl-loading { display: flex; align-items: center; gap: 10px; padding: 24px 0 8px; }
+.xl-loading i {
+  width: 16px; height: 16px; border: 2px solid var(--hairline); border-top-color: var(--brand);
+  border-radius: 50%; animation: xlspin .7s linear infinite;
+}
+.xl-loading p { font-size: 12px; color: var(--muted); }
+@keyframes xlspin { to { transform: rotate(360deg); } }
+
+@media (max-width: 760px) {
+  .xl-modal { width: 100% !important; max-width: 100%; max-height: 96vh; border-radius: 0; }
+  .xl-top { padding: 24px 20px 18px; }
+  .xl-top h3 { font-size: 24px; }
+  .xl-body { padding: 18px 20px 22px; }
+  .xl-step span { display: none; }
+  .xl-metrics { grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .xl-metric b { font-size: 18px; }
+  .xl-actions { gap: 12px; }
+}
+
+/* 覆盖桌面端通用 .modal 的圆角/关闭按钮（特异性高于 body:not(.is-mall)） */
+body:not(.is-mall) .modal.xl-modal {
+  padding: 0;
+  border-radius: 2px;
+  max-height: 90vh;
+}
+body:not(.is-mall) .modal.xl-modal .modal-close {
+  top: 16px; right: 16px;
+  width: 30px; height: 30px;
+  border: 0; border-radius: 0;
+  background: transparent; color: var(--muted);
+  font-size: 18px; font-weight: 300;
+}
+body:not(.is-mall) .modal.xl-modal .modal-close:hover {
+  background: var(--surface-2); color: var(--brand);
+}
+.xl-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 18px; }
+@media (max-width: 760px) {
+  .xl-metrics { grid-template-columns: 1fr 1fr; gap: 0 14px; }
+}
+
+/* 可读性：局部提高正文/标签对比度，功能性字号不低于 11px */
+.xl-modal {
+  --muted: #6B574A;
+  --ink-2: #4A3428;
+}
+.xl-kicker { font-size: 11px; color: #8A5A1F; }
+.xl-step span { font-size: 12px; }
+.xl-label { font-size: 11px; }
+.xl-badge { font-size: 11px; }
+.xl-metric span { font-size: 11px; }
+.xl-cols { font-size: 11.5px; }
+.xl-note { font-size: 11.5px; }
+.xl-more { font-size: 11.5px; }
+.xl-preview-file { font-size: 11.5px; }
+
+/* 预检内容较长时允许弹窗内部滚动，操作条保持可见 */
+body:not(.is-mall) .modal.xl-modal {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.xl-preview { margin-top: 16px; }
+.xl-metric { padding: 8px 0 8px; }
+.xl-callout { padding: 9px 13px; }
+.xl-preview .xl-actions {
+  position: sticky; bottom: -1px; z-index: 3;
+  margin-top: 12px; padding: 12px 0 4px;
+  background: linear-gradient(180deg, rgba(255,255,255,0), var(--surface) 35%);
+}
+
+/* 让预检内容在 1000px 高度内完整露出，减少“操作条压住说明” */
+body:not(.is-mall) .modal.xl-modal { max-height: 92vh; }
+.xl-top { padding: 26px 34px 18px; }
+.xl-body { padding: 18px 34px 22px; }
+.xl-metric { padding: 6px 0 7px; }
+.xl-preview { margin-top: 12px; }
+.xl-preview .xl-actions { padding-top: 10px; }
+
+/* 客户分级参考：只读估算值，用虚线圈出以示非人工确认等级 */
+

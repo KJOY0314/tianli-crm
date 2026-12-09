@@ -2,7 +2,7 @@
   "description": "天津天立醋业 · 经销商订货小程序（与网页版共用 /api 接口）",
   "miniprogramRoot": "./",
   "compileType": "miniprogram",
-  "appid": "touristappid",
+  "appid": "wxd61dea1f66473960",
   "projectname": "tianli-crm-mp",
   "setting": {
     "urlCheck": false,

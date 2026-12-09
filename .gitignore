@@ -2,3 +2,11 @@ node_modules/
 .env
 *.log
 .dsh-plan/
+
+# 交付整理：一次性产物与含个人信息的表
+docs/维保/_*.png
+docs/维保/_*.html
+docs/维保/_*report.json
+docs/维保/用户信息表-*.csv
+docs/使用手册/_docx_check.txt
+.shoot-tmp*/

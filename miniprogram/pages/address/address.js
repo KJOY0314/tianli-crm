@@ -32,9 +32,10 @@ Page({
   async save() {
     if (this.data.saving) return;
     const f = this.data.form;
-    if (!f.name.trim()) return wx.showToast({ title: '请填收货人', icon: 'none' });
-    if (!f.contact.trim()) return wx.showToast({ title: '请填联系电话', icon: 'none' });
-    if (!/^1\d{10}$/.test(f.phone.trim()) && !/^0\d{9,11}$/.test(f.phone.trim())) {
+    if (!f.name.trim()) return wx.showToast({ title: '请填收货人 / 单位', icon: 'none' });
+    if (!f.contact.trim()) return wx.showToast({ title: '请填联系人', icon: 'none' });
+    const phone = f.phone.split('-').join('').split(' ').join('');
+    if (!/^1\d{10}$/.test(phone) && !/^0\d{9,11}$/.test(phone)) {
       return wx.showToast({ title: '联系电话格式不对', icon: 'none' });
     }
     if (!f.addr.trim()) return wx.showToast({ title: '请填详细地址', icon: 'none' });
@@ -44,13 +45,14 @@ Page({
       const body = {
         name: f.name.trim(),
         contact: f.contact.trim(),
-        phone: f.phone.trim(),
+        phone,
         region: (f.region || '').trim(),
         addr: f.addr.trim(),
         is_default: !!f.is_default,
       };
       if (this.data.id) await put('/api/mall/addresses/' + this.data.id, body);
       else await post('/api/mall/addresses', body);
+      wx.setStorageSync('address_need_refresh', 1);
       wx.showToast({ title: '已保存', icon: 'success' });
       setTimeout(() => wx.navigateBack(), 500);
     } catch (e) {

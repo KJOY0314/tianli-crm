@@ -1,10 +1,12 @@
-// 客户档案
+﻿// 客户档案
 const express = require('express');
 const router = express.Router();
 const { pool, query, wrap } = require('../db');
 const bcrypt = require('bcryptjs');
 const credit = require('../lib/credit');
 const roles = require('../lib/roles');
+const { writeAudit } = require('../lib/audit');
+const { ensureCustomerOrg, bindCustomer } = require('../lib/orgSync');
 
 // ---------- 权限 ----------
 // 客户增减管理权限：仅内勤（及老板）可新增/编辑/删除客户、开通账号
@@ -22,7 +24,7 @@ function requireCredit(req, res, next) {
 }
 
 // ---------- 字段取值助手（统一在这里做类型收敛，避免 SQL 拼接注入） ----------
-const LEVELS = ['A', 'B', 'C'];
+const LEVELS = ['A', 'B', 'C', '未分级'];
 const SETTLE_MODES = ['现款', '赊销'];
 
 // 布尔：兼容 true/false、1/0、'1'/'0'、'true'/'false'；无法识别返回 null（由调用方决定是否报错）
@@ -52,22 +54,40 @@ router.get('/', wrap(async (req, res) => {
     lockRaw === '1' || lockRaw === 'true' ? true
       : lockRaw === '0' || lockRaw === 'false' ? false
         : null;
+  const includeArchived = req.query.include_archived === '1';
   const r = await query(
     `SELECT c.id, c.name, c.code, c.ctype, c.tag, c.address, c.contact, c.phone, c.status,
             c.brand_scale, c.accumulated, c.receivable,
             c.level, c.settle_mode, c.credit_limit, c.credit_days, c.credit_used,
             c.order_locked, c.rebate_group,
             (COALESCE(c.credit_limit,0) - COALESCE(c.credit_used,0)) AS credit_available,
-            u.name AS salesperson_name, lu.username AS login_username, lu.name AS account_name
+            u.name AS salesperson_name, lu.username AS login_username, lu.name AS account_name,
+            oa.order_count, oa.order_amount, oa.last_order_date,
+            CASE WHEN oa.order_count = 0 THEN '未分级'
+                 WHEN oa.order_amount >= 50000 THEN 'A'
+                 WHEN oa.order_amount >= 10000 THEN 'B'
+                 ELSE 'C' END AS suggested_level
      FROM customers c LEFT JOIN users u ON u.id = c.salesperson_id
-     LEFT JOIN customer_companies cc ON cc.customer_id = c.id
-     LEFT JOIN users lu ON lu.id = cc.user_id
+     LEFT JOIN LATERAL (
+       SELECT u2.username, u2.name
+       FROM customer_companies cc JOIN users u2 ON u2.id = cc.user_id
+       WHERE cc.customer_id = c.id
+       ORDER BY u2.id LIMIT 1
+     ) lu ON true
+     LEFT JOIN LATERAL (
+       SELECT COUNT(*)::int AS order_count,
+              COALESCE(SUM(o.total_amount),0)::numeric(14,2) AS order_amount,
+              to_char(MAX(o.created_at)::date,'YYYY-MM-DD') AS last_order_date
+       FROM orders o
+       WHERE o.customer_id = c.id AND o.status NOT IN ('已取消','已拒绝')
+     ) oa ON true
      WHERE ($1 = '' OR c.name ILIKE '%'||$1||'%' OR c.contact ILIKE '%'||$1||'%' OR c.phone ILIKE '%'||$1||'%')
        AND ($2 = '' OR c.level = $2)
        AND ($3 = '' OR c.settle_mode = $3)
        AND ($4::boolean IS NULL OR c.order_locked = $4::boolean)
+       AND ($5::boolean OR c.archived_at IS NULL)
      ORDER BY c.id`,
-    [q, level, settleMode, orderLocked]
+    [q, level, settleMode, orderLocked, includeArchived]
   );
   res.json(r.rows);
 }));
@@ -77,6 +97,7 @@ router.get('/options', wrap(async (req, res) => {
   const r = await query(
     `SELECT c.id, c.name, c.level, c.settle_mode, c.order_locked, u.name AS salesperson_name
      FROM customers c LEFT JOIN users u ON u.id = c.salesperson_id
+     WHERE c.archived_at IS NULL
      ORDER BY c.id`
   );
   res.json(r.rows);
@@ -85,10 +106,26 @@ router.get('/options', wrap(async (req, res) => {
 // 详情（含资质附件、订单、回款、拜访；v2 追加授信、地址、锁价、专属价）
 router.get('/:id', wrap(async (req, res) => {
   const c = await query(
-    `SELECT c.*, u.name AS salesperson_name, lu.username AS login_username, lu.name AS account_name
+    `SELECT c.*, u.name AS salesperson_name, lu.username AS login_username, lu.name AS account_name,
+            oa.order_count, oa.order_amount, oa.last_order_date,
+            CASE WHEN oa.order_count = 0 THEN '未分级'
+                 WHEN oa.order_amount >= 50000 THEN 'A'
+                 WHEN oa.order_amount >= 10000 THEN 'B'
+                 ELSE 'C' END AS suggested_level
      FROM customers c LEFT JOIN users u ON u.id=c.salesperson_id
-     LEFT JOIN customer_companies cc ON cc.customer_id = c.id
-     LEFT JOIN users lu ON lu.id = cc.user_id
+     LEFT JOIN LATERAL (
+       SELECT u2.username, u2.name
+       FROM customer_companies cc JOIN users u2 ON u2.id = cc.user_id
+       WHERE cc.customer_id = c.id
+       ORDER BY u2.id LIMIT 1
+     ) lu ON true
+     LEFT JOIN LATERAL (
+       SELECT COUNT(*)::int AS order_count,
+              COALESCE(SUM(o.total_amount),0)::numeric(14,2) AS order_amount,
+              to_char(MAX(o.created_at)::date,'YYYY-MM-DD') AS last_order_date
+       FROM orders o
+       WHERE o.customer_id = c.id AND o.status NOT IN ('已取消','已拒绝')
+     ) oa ON true
      WHERE c.id=$1`,
     [req.params.id]
   );
@@ -155,9 +192,9 @@ router.post('/', requireManage, wrap(async (req, res) => {
   if (!name) return res.status(400).json({ error: '客户名称不能为空' });
 
   // 新字段：校验 + 默认值（level='C' / settle_mode='现款' / credit_limit=0 / credit_days=0 / rebate_group='' / order_locked=false）
-  let level = 'C';
+  let level = '未分级';
   if (!isBlank(b.level)) {
-    if (!LEVELS.includes(String(b.level))) return res.status(400).json({ error: '客户等级只能是 A/B/C' });
+    if (!LEVELS.includes(String(b.level))) return res.status(400).json({ error: '客户等级只能是 A/B/C/未分级' });
     level = String(b.level);
   }
   let settleMode = '现款';
@@ -183,6 +220,7 @@ router.post('/', requireManage, wrap(async (req, res) => {
       salesperson_id || null, status || '合作中', brand_scale || '',
       level, settleMode, creditLimit, creditDays, rebateGroup, orderLocked]
   );
+  await ensureCustomerOrg(r.rows[0].id);
   res.json(r.rows[0]);
 }));
 
@@ -215,7 +253,7 @@ router.put('/:id', requireManage, wrap(async (req, res) => {
   }
   // 新字段
   if (!isBlank(b.level)) {
-    if (!LEVELS.includes(String(b.level))) return res.status(400).json({ error: '客户等级只能是 A/B/C' });
+    if (!LEVELS.includes(String(b.level))) return res.status(400).json({ error: '客户等级只能是 A/B/C/未分级' });
     set('level', String(b.level));
   }
   if (!isBlank(b.settle_mode)) {
@@ -247,6 +285,11 @@ router.put('/:id', requireManage, wrap(async (req, res) => {
     `UPDATE customers SET ${sets.join(', ')} WHERE id=$${params.length} RETURNING *`,
     params
   );
+  // 企业名变化时同步 orgs.name，成员页/邀请页显示同一名称
+  if (b.name !== undefined && String(b.name).trim() !== cur.rows[0].name) {
+    await ensureCustomerOrg(req.params.id);
+    await query('UPDATE orgs SET name=$1 WHERE legacy_customer_id=$2', [String(b.name).trim(), req.params.id]);
+  }
   res.json(r.rows[0]);
 }));
 
@@ -343,9 +386,15 @@ router.post('/:id/credit-recalc', requireCredit, wrap(async (req, res) => {
 // 删除（解除与登录账号的关联；若该账号已无其它公司则一并删除账号，避免孤儿账号）
 router.delete('/:id', requireManage, wrap(async (req, res) => {
   const cc = await query('SELECT user_id FROM customer_companies WHERE customer_id=$1', [req.params.id]);
+  const org = await query('SELECT id FROM orgs WHERE legacy_customer_id=$1', [req.params.id]);
+  // 企业被删后 org 保留用于历史审计，但状态和成员都要停用；不能留下还能访问的成员关系
+  await query("UPDATE orgs SET status='disabled' WHERE legacy_customer_id=$1", [req.params.id]);
+  if (org.rows.length) {
+    await query("UPDATE org_members SET status='disabled' WHERE org_id=$1", [org.rows[0].id]);
+  }
   await query('DELETE FROM customers WHERE id=$1', [req.params.id]);
-  if (cc.rows.length) {
-    const uid = cc.rows[0].user_id;
+  for (const row of cc.rows) {
+    const uid = row.user_id;
     const rest = await query('SELECT count(*)::int AS n FROM customer_companies WHERE user_id=$1', [uid]);
     if (rest.rows[0].n === 0) await query('DELETE FROM users WHERE id=$1', [uid]);
   }
@@ -356,14 +405,17 @@ router.delete('/:id', requireManage, wrap(async (req, res) => {
 router.post('/:id/account', requireManage, wrap(async (req, res) => {
   const { username, password } = req.body || {};
   if (!username || !password) return res.status(400).json({ error: '请填写登录账号和密码' });
+  if (String(password).length < 10) return res.status(400).json({ error: '密码至少 10 位' });
   const c = await query('SELECT * FROM customers WHERE id=$1', [req.params.id]);
   if (c.rows.length === 0) return res.status(404).json({ error: '客户不存在' });
   const cust = c.rows[0];
   const hash = bcrypt.hashSync(password, 10);
   const link = await query('SELECT user_id FROM customer_companies WHERE customer_id=$1', [cust.id]);
   if (link.rows.length) {
-    // 已有账号：重置密码（账号名锁定，仅改密码）
-    await query('UPDATE users SET password_hash=$1, name=$2 WHERE id=$3', [hash, cust.name, link.rows[0].user_id]);
+    // 已有账号：重置密码（账号名锁定，仅改密码；旧 token 全部失效）
+    await query('UPDATE users SET password_hash=$1, name=$2, token_version=token_version+1 WHERE id=$3', [hash, cust.name, link.rows[0].user_id]);
+    await bindCustomer(cust.id, link.rows[0].user_id, 'customer_owner');
+    await writeAudit(req, { action: 'customer.account.reset', entity: 'user', entityId: link.rows[0].user_id, after: { customer_id: cust.id, username } });
     return res.json({ user_id: link.rows[0].user_id, username, created: false });
   }
   const dupe = await query('SELECT id FROM users WHERE username=$1', [username]);
@@ -372,7 +424,8 @@ router.post('/:id/account', requireManage, wrap(async (req, res) => {
     "INSERT INTO users (username, password_hash, name, role, data_scope) VALUES ($1,$2,$3,'客户','') RETURNING id",
     [username, hash, cust.name]
   );
-  await query('INSERT INTO customer_companies (user_id, customer_id) VALUES ($1,$2)', [r.rows[0].id, cust.id]);
+  await bindCustomer(cust.id, r.rows[0].id, 'customer_owner');
+  await writeAudit(req, { action: 'customer.account.create', entity: 'user', entityId: r.rows[0].id, after: { customer_id: cust.id, username } });
   res.json({ user_id: r.rows[0].id, username, created: true });
 }));
 

@@ -204,29 +204,81 @@ function applyDataLabels() {
   });
 }
 
+function applyLogin(data) {
+  TOKEN = data.token; CURRENT_USER = data.user;
+  localStorage.setItem(TOKEN_KEY, TOKEN); localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').classList.add('on');
+  document.getElementById('userAvatar').textContent = data.user.name[0];
+  document.getElementById('userName').textContent = data.user.name;
+  document.getElementById('userRole').textContent = roleLabel(data.user.role);
+  paintShell();
+  renderNav();
+  go(homePage());
+}
+
 async function doLogin() {
   const username = document.getElementById('loginUser').value.trim();
   const password = document.getElementById('loginPass').value;
   if (!username || !password) { toast('请输入账号和密码'); return; }
   try {
     const data = await api('/login', { method: 'POST', body: { username, password } });
-    TOKEN = data.token; CURRENT_USER = data.user;
-    localStorage.setItem(TOKEN_KEY, TOKEN); localStorage.setItem(USER_KEY, JSON.stringify(data.user));
-    document.getElementById('login').style.display = 'none';
-    document.getElementById('app').classList.add('on');
-    document.getElementById('userAvatar').textContent = data.user.name[0];
-    document.getElementById('userName').textContent = data.user.name;
-    document.getElementById('userRole').textContent = roleLabel(data.user.role);
-    paintShell();
-    renderNav();
-    go(homePage());
+    applyLogin(data);
+  } catch (e) { toast(e.message); }
+}
+
+function loginTab(which) {
+  const sms = which === 'sms';
+  document.getElementById('panePwd').style.display = sms ? 'none' : '';
+  document.getElementById('paneSms').style.display = sms ? '' : 'none';
+  document.getElementById('tabPwd').classList.toggle('on', !sms);
+  document.getElementById('tabSms').classList.toggle('on', sms);
+  (sms ? document.getElementById('loginPhone') : document.getElementById('loginUser')).focus();
+}
+
+let smsCountdown = null;
+
+async function sendSmsCode() {
+  const btn = document.getElementById('smsSendBtn');
+  const phone = document.getElementById('loginPhone').value.replace(/\D/g, '');
+  const tip = document.getElementById('smsTip');
+  if (!/^1[3-9]\d{9}$/.test(phone)) { toast('请输入 11 位手机号'); return; }
+  btn.disabled = true; btn.textContent = '发送中…';
+  try {
+    const r = await api('/auth/sms/send', { method: 'POST', body: { phone } });
+    if (r.dev) { tip.textContent = '短信通道未开通，验证码已写入服务器日志'; if (r.code) tip.textContent += '：' + r.code; }
+    else tip.textContent = '验证码已发送，5 分钟内有效';
+    let left = 60;
+    btn.textContent = left + ' 秒后重发';
+    clearInterval(smsCountdown);
+    smsCountdown = setInterval(() => {
+      left -= 1;
+      if (left <= 0) { clearInterval(smsCountdown); btn.disabled = false; btn.textContent = '获取验证码'; }
+      else btn.textContent = left + ' 秒后重发';
+    }, 1000);
+  } catch (e) {
+    btn.disabled = false; btn.textContent = '获取验证码';
+    toast(e.message);
+  }
+}
+
+async function doSmsLogin() {
+  const phone = document.getElementById('loginPhone').value.replace(/\D/g, '');
+  const code = document.getElementById('loginCode').value.replace(/\D/g, '');
+  const tip = document.getElementById('smsTip');
+  if (!/^1[3-9]\d{9}$/.test(phone)) { toast('请输入 11 位手机号'); return; }
+  if (code.length !== 6) { toast('请输入 6 位验证码'); return; }
+  try {
+    const r = await api('/auth/sms/verify', { method: 'POST', body: { phone, code } });
+    if (r.pending) { tip.textContent = r.message; toast(r.message); return; }
+    applyLogin(r);
   } catch (e) { toast(e.message); }
 }
 
 // ===== 通用弹窗 =====
-function openModal(html, width) {
+function openModal(html, width, cls) {
   const w = document.getElementById('modalWrap');
-  w.innerHTML = '<div class="modal" style="width:' + (width || 560) + 'px">' +
+  w.innerHTML = '<div class="modal ' + (cls || '') + '" style="width:' + (width || 560) + 'px">' +
     '<button class="modal-close" onclick="closeModal()" aria-label="关闭">✕</button>' + html + '</div>';
   w.classList.add('on');
   applyDataLabels();
@@ -316,6 +368,10 @@ boot();
 const XL_PRESETS = {
   product: {
     url: '/import/products-basic',
+    erpUrl: '/import/erp/products',
+    erpName: '公司 ERP 存货基本档案 / 现存量',
+    erpHint: '读取公司 ERP 的《存货基本档案》或《现存量明细》，第 1 行或第 8 行表头都能识别；先预检，确认后再写入。',
+    erpCols: ['存货编码', '存货名称', '主计量单位', '规格 / 型号（可选）', '参考售价（可选）'],
     title: '导入商品资料',
     hint: '有「存货编码」按编码更新，没有编码先按名称找，找不到会自动生成编码。带库存列会同时更新库存。',
     cols: ['商品名称', '存货编码（可选）', '分类', '规格', '单位', '起订量', '经销价', '零售价', '库存', '安全库存', '状态', '赠品', '节庆'],
@@ -328,6 +384,10 @@ const XL_PRESETS = {
   },
   order: {
     url: '/import/orders',
+    erpUrl: '/import/erp/orders',
+    erpName: '公司 ERP 销售明细',
+    erpHint: '读取公司 ERP《销售明细》，按单据号合并成订单；先预检，确认后再写入。',
+    erpCols: ['客户', '单据号', '单据日期', '存货编码', '数量', '原币含税单价', '是否赠品'],
     title: '导入订单',
     hint: '一行一个商品；同一「单号」（或同一客户同一天）的多行会合并成一张订单。客户按名称或编码匹配，商品按名称或存货编码匹配。',
     cols: ['单号（可选）', '客户', '商品', '数量', '单价（可选）', '下单时间', '期望发货日', '状态', '赠品', '备注'],
@@ -343,6 +403,10 @@ const XL_PRESETS = {
   },
   customer: {
     url: '/import/customers-basic',
+    erpUrl: '/import/erp/customers',
+    erpName: '公司 ERP 客商基本档案',
+    erpHint: '读取公司 ERP《客商基本档案2026》，自动识别第 5 行表头；已停用客商跳过，质保金客户照常导入，编码带多余字符的行跳过，先预检再写入。',
+    erpCols: ['客商编码', '客商名称', '所属省/市/街道', '联系人', '电话 / 手机'],
     title: '导入客户档案',
     hint: '按「客户编码」更新，没有编码按「客户名称」匹配。等级、结算方式、授信额度、账期、返利分组都会一并写入。',
     cols: ['客户名称', '客户编码（可选）', '类型', '标签', '联系人', '电话', '地址', '业务员', '等级', '结算方式', '授信额度', '账期', '返利分组', '状态'],
@@ -354,6 +418,10 @@ const XL_PRESETS = {
   },
   price: {
     url: '/import/prices',
+    erpUrl: '/import/erp/prices',
+    erpName: '公司 ERP 销售明细',
+    erpHint: '读取公司 ERP《销售明细》，按客户 × 存货取最近成交价；先预检，确认后再写入。',
+    erpCols: ['客户', '客户编码', '单据日期', '存货编码', '原币含税单价', '是否赠品'],
     title: '导入客户专属价',
     hint: '一行一个「客户 + 商品 + 专属价」，已存在的会覆盖。价格优先级高于阶梯价。',
     cols: ['客户', '商品名称', '专属价'],
@@ -370,38 +438,137 @@ let XL = null;
 function xlOpen(kind) {
   const cfg = XL_PRESETS[kind];
   if (!cfg) return toast('未知的导入类型');
-  XL = { kind, cfg, mode: (cfg.modes && cfg.modes[0] ? cfg.modes[0].key : ''), data: '', name: '' };
+  XL = { kind, cfg, mode: (cfg.modes && cfg.modes[0] ? cfg.modes[0].key : ''), data: '', name: '', erp: !!cfg.erpUrl };
   const modes = cfg.modes || [];
   openModal(`
-    <h3>${esc(cfg.title)}</h3>
-    ${cfg.hint ? `<p class="hint">${esc(cfg.hint)}</p>` : ''}
-    ${modes.length ? `<div class="field"><label>导入方式</label>
-      <div class="chips" id="xlModes">${modes.map((m, i) => `<button type="button" class="chip-f${i === 0 ? ' on' : ''}" data-k="${m.key}" onclick="xlMode(this,'${m.key}')">${esc(m.label)}</button>`).join('')}</div>
-      <p class="hint" id="xlModeDesc">${esc(modes[0].desc || '')}</p>
-    </div>` : ''}
-    <p class="hint">表头需要包含：${cfg.cols.map(esc).join('、')}</p>
-    <div class="field">
-      <button class="btn" type="button" onclick="xlChoose()">📄 选择 Excel 文件（.xlsx / .xls）</button>
-      <p class="hint" id="xlFileName">尚未选择文件</p>
+    <div class="xl-top">
+      <div class="xl-kicker">DATA IMPORT · 数据接入</div>
+      <h3>${esc(cfg.title)}</h3>
+      <p class="xl-sub" id="xlSub">${esc(cfg.hint || '把公司 ERP 导出的 Excel 直接接入系统。')}</p>
+      <div class="xl-steps">
+        <div class="xl-step on" id="xlStepFile"><b>01</b><span>选择文件</span></div>
+        <i></i>
+        <div class="xl-step" id="xlStepPreview"><b>02</b><span>预检</span></div>
+        <i></i>
+        <div class="xl-step" id="xlStepWrite"><b>03</b><span>写入</span></div>
+      </div>
     </div>
-    <div class="field">
-      <button class="btn ghost" type="button" onclick="xlTemplate()">下载 CSV 模板（可用 Excel 打开填写）</button>
+    <div class="xl-body">
+      ${cfg.erpUrl ? `<div class="xl-block">
+        <div class="xl-label">文件格式</div>
+        <div class="xl-seg" id="xlFmt">
+          <button type="button" class="on" onclick="xlFmt(true)">${esc(cfg.erpName)}</button>
+          <button type="button" onclick="xlFmt(false)">通用模板</button>
+        </div>
+        <p class="xl-hint" id="xlFmtHint">先预检，确认后才写入；写入后可整批撤销。</p>
+      </div>` : ''}
+      ${modes.length ? `<div class="xl-block" id="xlModesBlock">
+        <div class="xl-label">导入方式</div>
+        <div class="xl-seg xl-seg-3" id="xlModes">${modes.map((m, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-k="${m.key}" onclick="xlMode(this,'${m.key}')">${esc(m.label)}</button>`).join('')}</div>
+        <p class="xl-hint" id="xlModeDesc">${esc(modes[0].desc || '')}</p>
+      </div>` : ''}
+      <div class="xl-pick" id="xlPick" onclick="xlChoose()" ondragover="xlDrag(event,true)" ondragleave="xlDrag(event,false)" ondrop="xlDrop(event)">
+        <div class="xl-pick-ic">↓</div>
+        <div class="xl-pick-tx"><b>选择 Excel 文件</b><span>支持 .xlsx / .xls / .csv · 最大 12MB</span></div>
+        <span class="xl-pick-btn">浏览文件</span>
+      </div>
+      <p class="xl-file" id="xlFileName">尚未选择文件</p>
+      <p class="xl-cols" id="xlCols">表头需要包含：${cfg.cols.map(esc).join('、')}</p>
+      <div class="xl-template" id="xlTemplateRow">
+        <button type="button" class="xl-text" onclick="xlTemplate()">下载通用 CSV 模板 →</button>
+      </div>
+      <div id="xlResult"></div>
+      <div class="xl-actions" id="xlBottomActions">
+        <button class="xl-text" type="button" onclick="closeModal()">取消</button>
+        <button class="btn primary" type="button" id="xlRunBtn" onclick="xlRun()">${XL.erp ? '开始预检' : '开始导入'}</button>
+      </div>
     </div>
-    <div id="xlResult"></div>
-    <div class="foot">
-      <button class="btn" type="button" onclick="closeModal()">关闭</button>
-      <button class="btn primary" type="button" id="xlRunBtn" onclick="xlRun()">开始导入</button>
-    </div>
-  `, 620);
+  `, 720, 'xl-modal');
+  xlFmt(XL.erp);
 }
 
 function xlMode(el, key) {
   if (!XL) return;
   XL.mode = key;
-  document.querySelectorAll('#xlModes .chip-f').forEach(b => b.classList.toggle('on', b === el));
+  document.querySelectorAll('#xlModes button').forEach(b => b.classList.toggle('on', b === el));
   const m = (XL.cfg.modes || []).filter(x => x.key === key)[0];
   const d = document.getElementById('xlModeDesc');
   if (d && m) d.textContent = m.desc || '';
+}
+
+function xlFmt(isErp) {
+  if (!XL || !XL.cfg.erpUrl) return;
+  XL.erp = !!isErp;
+  XL.data = '';
+  XL.name = '';
+  const fn = document.getElementById('xlFileName');
+  if (fn) { fn.textContent = '尚未选择文件'; fn.classList.remove('has'); }
+  const pick = document.getElementById('xlPick');
+  if (pick) pick.classList.remove('ready');
+  const box = document.getElementById('xlFmt');
+  if (box) Array.from(box.querySelectorAll('button')).forEach((b, i) => b.classList.toggle('on', isErp ? i === 0 : i === 1));
+  const h = document.getElementById('xlFmtHint');
+  if (h) h.textContent = isErp
+    ? '先预检，确认后才写入；写入后可整批撤销。销售明细按历史订单导入，状态为已签收。'
+    : '通用模板会直接写入；公司 ERP 文件建议用左侧入口先预检。';
+  const sub = document.getElementById('xlSub');
+  if (sub) sub.textContent = (isErp && XL.cfg.erpHint) ? XL.cfg.erpHint : (XL.cfg.hint || '把公司 ERP 导出的 Excel 直接接入系统。');
+  const colLine = document.getElementById('xlCols');
+  if (colLine) {
+    const cols = (isErp && XL.cfg.erpCols) ? XL.cfg.erpCols : XL.cfg.cols;
+    colLine.textContent = '表头需要包含：' + cols.join('、');
+  }
+  const m = document.getElementById('xlModesBlock');
+  if (m) m.style.display = isErp ? 'none' : '';
+  const tr = document.getElementById('xlTemplateRow');
+  if (tr) tr.style.display = isErp ? 'none' : '';
+  const btn = document.getElementById('xlRunBtn');
+  if (btn) btn.textContent = isErp ? '开始预检' : '开始导入';
+  const res = document.getElementById('xlResult');
+  if (res) res.innerHTML = '';
+  xlBottom(true);
+  xlStep(1);
+}
+
+function xlStep(n) {
+  ['xlStepFile', 'xlStepPreview', 'xlStepWrite'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('done', i + 1 < n);
+    el.classList.toggle('on', i + 1 === n);
+  });
+}
+
+function xlBottom(show) {
+  const el = document.getElementById('xlBottomActions');
+  if (el) el.style.display = show ? '' : 'none';
+}
+
+function xlSize(n) {
+  if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + ' KB';
+  return (n / 1024 / 1024).toFixed(1) + ' MB';
+}
+
+function xlReadFile(f) {
+  if (!f) return;
+  if (f.size > 12 * 1024 * 1024) return toast('文件超过 12MB，请拆分成小文件');
+  const fr = new FileReader();
+  fr.onload = function () {
+    XL.data = fr.result;
+    XL.name = f.name;
+    const box = document.getElementById('xlFileName');
+    if (box) box.innerHTML = '<b>' + esc(f.name) + '</b><span>' + xlSize(f.size) + '</span>';
+    if (box) box.classList.add('has');
+    const z = document.getElementById('xlPick');
+    if (z) z.classList.add('ready');
+    xlStep(1);
+    const res = document.getElementById('xlResult');
+    if (res) res.innerHTML = '';
+    xlBottom(true);
+    const btn = document.getElementById('xlRunBtn');
+    if (btn) btn.textContent = XL.erp ? '开始预检' : '开始导入';
+  };
+  fr.readAsDataURL(f);
 }
 
 function xlChoose() {
@@ -416,19 +583,21 @@ function xlChoose() {
   }
   el.value = '';
   el.onchange = function () {
-    const f = el.files && el.files[0];
-    if (!f) return;
-    if (f.size > 12 * 1024 * 1024) return toast('文件超过 12MB，请拆分成小文件');
-    const fr = new FileReader();
-    fr.onload = function () {
-      XL.data = fr.result;
-      XL.name = f.name;
-      const box = document.getElementById('xlFileName');
-      if (box) box.textContent = '已选择：' + f.name;
-    };
-    fr.readAsDataURL(f);
+    xlReadFile(el.files && el.files[0]);
   };
   el.click();
+}
+
+function xlDrag(e, on) {
+  e.preventDefault();
+  const z = document.getElementById('xlPick');
+  if (z) z.classList.toggle('drag', on);
+}
+
+function xlDrop(e) {
+  e.preventDefault();
+  xlDrag(e, false);
+  xlReadFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
 }
 
 function xlTemplate() {
@@ -453,18 +622,125 @@ async function xlRun() {
   if (!XL.data) return toast('请先选择 Excel 文件');
   const btn = document.getElementById('xlRunBtn');
   const box = document.getElementById('xlResult');
-  if (btn) { btn.disabled = true; btn.textContent = '导入中…'; }
-  if (box) box.innerHTML = '<p class="hint">正在解析并写入，请不要关闭…</p>';
+  if (btn) { btn.disabled = true; btn.textContent = XL.erp ? '预检中…' : '导入中…'; }
+  if (box) box.innerHTML = '<p class="hint">' + (XL.erp ? '正在解析并预检，不会写入数据库…' : '正在解析并写入，请不要关闭…') + '</p>';
   try {
     const body = Object.assign({ data: XL.data }, XL.mode ? { mode: XL.mode } : {});
+    if (XL.erp && XL.cfg.erpUrl) {
+      body.preview = true;
+      const r = await api(XL.cfg.erpUrl, { method: 'POST', body });
+      if (box) box.innerHTML = xlErpPreviewHTML(r);
+      if (btn) btn.textContent = '重新预检';
+      xlBottom(false);
+      xlStep(2);
+      return;
+    }
     const r = await api(XL.cfg.url, { method: 'POST', body });
     if (box) box.innerHTML = xlResultHTML(r);
+    xlBottom(false);
     const n = r.count != null ? r.count : (r.orders || 0);
     toast('✅ 导入完成：' + n + ' 条');
   } catch (e) {
     if (box) box.innerHTML = '<p class="err">导入失败：' + esc(e.message) + '</p>';
+    xlBottom(true);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '再导入一次'; }
+    if (btn) { btn.disabled = false; if (btn.textContent === '导入中…') btn.textContent = '再导入一次'; }
+  }
+}
+
+function xlErpRows(r) {
+  const rows = [];
+  if (r.kind === 'product') {
+    rows.push(['存货行数', r.total], ['新增商品', r.create], ['更新商品', r.update], ['新增在售', r.active], ['新增下架', r.inactive], ['新增无价', r.noPrice], ['系统独有（不删）', r.dbOnly]);
+  } else if (r.kind === 'stock') {
+    rows.push(['库存 SKU', r.total], ['可匹配', r.matched], ['缺产品', r.missing], ['结存合计', r.qty]);
+  } else if (r.kind === 'price') {
+    rows.push(['价格对', r.total], ['客户数', r.customers], ['商品数', r.products], ['缺客户（会补建）', r.createCustomers], ['缺商品', r.missingProducts]);
+  } else if (r.kind === 'order') {
+    rows.push(['订单数', r.orders], ['明细行', r.lines], ['赠品行', r.gifts], ['订单总额（非赠品）', r.total], ['含赠品毛额', r.gross], ['赠品金额（不计入）', r.giftAmount], ['已存在跳过', r.existing], ['将新增', r.create], ['缺客户（会补建）', r.createCustomers], ['缺商品', r.missingProducts]);
+  } else {
+    Object.keys(r).forEach(k => {
+      if (['kind', 'warnings', 'errors', 'errorCount', 'sample', 'preview'].includes(k)) return;
+      if (typeof r[k] !== 'object') rows.push([k, r[k]]);
+    });
+  }
+  return rows;
+}
+
+function xlErpValue(k, v) {
+  const n = Number(v);
+  if (/金额|总额|毛额/.test(k) && isFinite(n)) {
+    return '¥' + n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  if (typeof v === 'number' || (/^\d+(\.\d+)?$/.test(String(v)) && isFinite(n))) {
+    return n.toLocaleString('zh-CN');
+  }
+  return String(v == null ? '' : v);
+}
+
+function xlErpPreviewHTML(r) {
+  const rows = xlErpRows(r);
+  const warns = (r.warnings || []).map(w => '<li>' + esc(w) + '</li>').join('');
+  const errs = (r.errors || []).map(e => '<li>' + esc(e) + '</li>').join('');
+  const more = r.errorCount > (r.errors || []).length ? `<p class="xl-more">共 ${r.errorCount} 条问题，只显示前 ${(r.errors || []).length} 条。</p>` : '';
+  return `<div class="xl-preview">
+      <div class="xl-preview-hd">
+        <span class="xl-badge">预检 · 未写入</span>
+        <span class="xl-preview-file">${esc(XL && XL.name ? XL.name : '')}</span>
+      </div>
+      <div class="xl-metrics">${rows.map(([k, v]) => `<div class="xl-metric"><span>${esc(k)}</span><b>${esc(xlErpValue(k, v))}</b></div>`).join('')}</div>
+      ${errs ? `<div class="xl-callout error"><b>需要处理的问题</b><ul>${errs}</ul>${more}</div>` : (warns ? `<div class="xl-callout warn"><b>提醒</b><ul>${warns}</ul></div>` : `<div class="xl-callout ok"><b>检查通过</b><span>没有发现需要处理的问题。</span></div>`)}
+      <p class="xl-note">预检只读，不写入数据库。确认数字和问题清单无误后，再点「确认写入」。</p>
+      <div class="xl-actions">
+        <button class="xl-text" type="button" onclick="closeModal()">取消</button>
+        <button class="btn primary" type="button" id="xlCommitBtn" onclick="xlCommit()">确认写入</button>
+      </div>
+    </div>`;
+}
+
+async function xlCommit() {
+  if (!XL || !XL.cfg.erpUrl) return;
+  const box = document.getElementById('xlResult');
+  const btn = document.getElementById('xlCommitBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '写入中…'; }
+  if (box) box.innerHTML = '<div class="xl-loading"><i></i><p>正在写入，请不要关闭窗口…</p></div>';
+  try {
+    const r = await api(XL.cfg.erpUrl, { method: 'POST', body: { data: XL.data, preview: false, mode: XL.mode } });
+    if (box) box.innerHTML = xlResultHTML(r);
+    xlBottom(false);
+    xlStep(3);
+    toast('✅ 已导入，可撤销');
+  } catch (e) {
+    if (box) box.innerHTML = '<p class="err">导入失败：' + esc(e.message) + '</p>';
+    xlBottom(true);
+    if (btn) { btn.disabled = false; btn.textContent = '确认写入'; }
+  }
+}
+
+async function xlRollback(id) {
+  if (!id) return;
+  if (!confirm('撤销这一批导入？会删除本批新增的订单/价格/商品，并还原被更新的记录。')) return;
+  const box = document.getElementById('xlResult');
+  if (box) box.innerHTML = '<p class="hint">正在撤销…</p>';
+  try {
+    const r = await api('/import/erp/rollback', { method: 'POST', body: { batch_id: id } });
+    if (box) box.innerHTML = `<div class="xl-preview">
+      <div class="xl-preview-hd"><span class="xl-badge">已撤销</span><span class="xl-preview-file">批次 #${id}</span></div>
+      <div class="xl-metrics">
+        <div class="xl-metric"><span>删除订单</span><b>${r.orders || 0}</b></div>
+        <div class="xl-metric"><span>还原/删除价格</span><b>${r.prices || 0}</b></div>
+        <div class="xl-metric"><span>还原/删除商品</span><b>${r.products || 0}</b></div>
+        <div class="xl-metric"><span>还原/删除客户</span><b>${r.customers || 0}</b></div>
+        <div class="xl-metric"><span>还原库存</span><b>${r.stock || 0}</b></div>
+      </div>
+      ${(r.warnings || []).length ? '<div class="xl-callout warn"><b>保留项</b><ul>' + r.warnings.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul></div>' : '<div class="xl-callout ok"><b>已撤销</b><span>本批写入已撤回。</span></div>'}
+      <div class="xl-actions"><button class="btn primary" type="button" onclick="closeModal()">关闭</button></div>
+    </div>`;
+    xlBottom(false);
+    toast('已撤销');
+  } catch (e) {
+    if (box) box.innerHTML = '<p class="err">撤销失败：' + esc(e.message) + '</p>';
+    xlBottom(true);
   }
 }
 
@@ -477,13 +753,20 @@ function xlResultHTML(r) {
   if (r.orders != null) rows.push(['生成订单', r.orders + ' 单']);
   if (r.rows != null) rows.push(['数据行数', r.rows]);
   if (r.skipped != null && r.skipped) rows.push(['跳过', r.skipped + ' 条']);
+  if (r.batchId) rows.push(['批次号', '#' + r.batchId]);
   const errs = (r.errors || []).map(e => '<li>' + esc(e) + '</li>').join('');
-  const more = r.errorCount > (r.errors || []).length ? `<p class="hint">共 ${r.errorCount} 条问题，只显示前 ${(r.errors || []).length} 条。</p>` : '';
-  return `<div class="xl-res">
-      ${rows.length ? `<div class="kv">${rows.map(([k, v]) => `<div class="kv-i"><span>${esc(k)}</span><b>${esc(String(v))}</b></div>`).join('')}</div>` : ''}
-      ${r.orderNos && r.orderNos.length ? `<p class="hint">单号：${r.orderNos.map(esc).join('、')}${r.orders > r.orderNos.length ? '…' : ''}</p>` : ''}
-      ${errs ? `<div class="xl-err"><b>需要处理的问题</b><ul>${errs}</ul>${more}</div>` : '<p class="hint">没有发现问题行。</p>'}
-      <div class="foot" style="margin-top:10px">
+  const more = r.errorCount > (r.errors || []).length ? `<p class="xl-more">共 ${r.errorCount} 条问题，只显示前 ${(r.errors || []).length} 条。</p>` : '';
+  return `<div class="xl-preview">
+      <div class="xl-preview-hd">
+        <span class="xl-badge ok">写入完成</span>
+        <span class="xl-preview-file">${r.batchId ? '批次 #' + r.batchId : (XL && XL.name ? esc(XL.name) : '')}</span>
+      </div>
+      ${rows.length ? `<div class="xl-metrics">${rows.map(([k, v]) => `<div class="xl-metric"><span>${esc(k)}</span><b>${esc(xlErpValue(k, v))}</b></div>`).join('')}</div>` : ''}
+      ${errs ? `<div class="xl-callout error"><b>需要处理的问题</b><ul>${errs}</ul>${more}</div>` : `<div class="xl-callout ok"><b>已完成</b><span>数据已写入，可以继续下一步。</span></div>`}
+      ${r.orderNos && r.orderNos.length ? `<p class="xl-more">单号：${r.orderNos.map(esc).join('、')}${r.orders > r.orderNos.length ? '…' : ''}</p>` : ''}
+      <p class="xl-note">${r.batchId ? '如需撤回，可整批撤销；撤销会删除本批新增记录并还原被更新的记录。' : '可关闭窗口，或前往对应页面查看结果。'}</p>
+      <div class="xl-actions">
+        ${r.batchId ? `<button class="xl-text danger" type="button" onclick="xlRollback(${r.batchId})">撤销本批</button>` : ''}
         <button class="btn primary" type="button" onclick="xlDone()">去查看</button>
       </div>
     </div>`;
@@ -493,4 +776,38 @@ function xlDone() {
   const after = XL && XL.cfg ? XL.cfg.after : null;
   closeModal();
   if (after) go(after);
+}
+
+
+// ===== 账户菜单 / 修改密码 =====
+function userMenu() {
+  if (!CURRENT_USER) return;
+  openModal(`
+    <div class="modal-hd"><h3>${esc(CURRENT_USER.name)}</h3></div>
+    <div class="modal-bd">
+      <div class="kpi-note" style="margin-bottom:12px">登录账号：${esc(CURRENT_USER.username || '')}</div>
+      <div class="field"><label>原密码</label><input id="cpOld" type="password" autocomplete="current-password" /></div>
+      <div class="field"><label>新密码（至少 10 位）</label><input id="cpNew" type="password" autocomplete="new-password" /></div>
+      <div class="field"><label>再输一次新密码</label><input id="cpNew2" type="password" autocomplete="new-password" /></div>
+      <div class="kpi-note">改完会自动退出，用新密码重新登录一次。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" onclick="logout()">退出登录</button>
+      <button class="btn primary" onclick="changePwd()">保存新密码</button>
+    </div>`, 460);
+}
+
+async function changePwd() {
+  const oldPassword = document.getElementById('cpOld').value;
+  const a = document.getElementById('cpNew').value;
+  const b = document.getElementById('cpNew2').value;
+  if (!oldPassword || !a) { toast('请填写原密码和新密码'); return; }
+  if (a.length < 10) { toast('新密码至少 10 位'); return; }
+  if (a !== b) { toast('两次输入的新密码不一致'); return; }
+  try {
+    await api('/auth/change-password', { method: 'POST', body: { old_password: oldPassword, new_password: a } });
+    closeModal();
+    toast('密码已修改，请重新登录');
+    setTimeout(() => logout(), 800);
+  } catch (e) { toast(e.message); }
 }

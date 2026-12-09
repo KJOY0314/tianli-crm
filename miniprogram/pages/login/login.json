@@ -1,4 +1,5 @@
 {
   "navigationBarTitleText": "登录",
-  "navigationStyle": "default"
+  "navigationStyle": "custom",
+  "backgroundColor": "#3B120A"
 }

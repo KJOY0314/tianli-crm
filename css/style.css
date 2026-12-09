@@ -159,6 +159,10 @@
   .tag.serious { background: #fdeae1; color: #9c4a1e; } .dot.serious { background: var(--serious); }
   .tag.crit { background: #fbe5e5; color: #a32626; } .dot.crit { background: var(--crit); }
   .tag.blue { background: #e6effb; color: #1c5cab; }
+  .ref-line { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin-top: 12px; padding: 10px 14px; border: 1px dashed var(--border); border-radius: var(--r-sm); font-size: 13px; color: var(--ink-2); }
+  .ref-line b { font-weight: 600; }
+  .refsub { display: block; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .c-sub .refsub { flex: 1 0 100%; margin-top: 2px; }
 
   .btn { padding: 8px 14px; border-radius: var(--r-sm); border: 1px solid var(--border); background: #fff; font-size: 13px; }
   .btn:hover { background: var(--surface-2); }
@@ -332,21 +336,19 @@
       linear-gradient(120deg, #7F2412 0%, #A32F1B 58%, #6E1D0D 100%);
     color: #FBEFD8; min-height: 132px; display: flex; align-items: center;
   }
-  .brand-banner .bb-inner { padding: 26px 150px 26px 30px; position: relative; z-index: 1; }
+  .brand-banner .bb-inner { padding: 26px 230px 26px 30px; position: relative; z-index: 1; }
   .brand-banner .bb-kicker { font-size: 12px; letter-spacing: 2px; color: #E4CBA6; }
   .brand-banner .bb-title {
     font-family: var(--font-serif); font-size: 25px; font-weight: 700; letter-spacing: 3px; margin: 8px 0 6px;
   }
   .brand-banner .bb-sub { font-size: 13px; color: #E9D3AE; letter-spacing: .5px; }
-  .brand-banner .bb-seal {
-    position: absolute; right: 26px; top: 50%; transform: translateY(-50%);
-    width: 74px; height: 74px; border-radius: 12px; background: rgba(231,199,126,0.16);
-    border: 1px solid rgba(231,199,126,0.45); display: flex; align-items: center; justify-content: center;
-    font-family: var(--font-serif); font-size: 30px; color: #F7E6C2;
+  .brand-banner .bb-logo {
+    position: absolute; right: 28px; top: 50%; transform: translateY(-50%);
+    width: 190px; max-height: 64px; object-fit: contain; z-index: 2;
   }
   .brand-banner.has-img { background: #7F2412; }
   .brand-banner .bb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  .brand-banner.has-img .bb-inner, .brand-banner.has-img .bb-seal { display: none; }
+  .brand-banner.has-img .bb-inner, .brand-banner.has-img .bb-logo { display: none; }
 
   /* 页头品牌小字 */
   .page-kicker { font-size: 12px; color: var(--muted); letter-spacing: 1px; margin-bottom: 2px; }
@@ -367,5 +369,5 @@
     .brand-banner .bb-inner { padding: 18px 18px; }
     .brand-banner .bb-title { font-size: 20px; letter-spacing: 2px; }
     .brand-banner .bb-sub { font-size: 12px; }
-    .brand-banner .bb-seal { display: none; }
+    .brand-banner .bb-logo { display: none; }
   }

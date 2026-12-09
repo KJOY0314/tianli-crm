@@ -1,4 +1,6 @@
 .page.pb { padding-bottom: 200rpx; }
+.link { color: var(--brand); font-size: 26rpx; }
+.ml-auto { margin-left: auto; }
 
 /* 地址 */
 .addr {
@@ -9,7 +11,7 @@
   border-top: 1rpx solid var(--hairline);
 }
 .addr:first-of-type { border-top: none; }
-.addr.on { background: rgba(42, 120, 214, 0.05); }
+.addr.on { background: var(--brand-cream); }
 .a-main { flex: 1; min-width: 0; }
 .a-t { display: flex; align-items: center; gap: 12rpx; font-size: 29rpx; }
 .a-addr { margin-top: 4rpx; color: var(--ink-2); }
@@ -27,7 +29,12 @@
   display: flex; align-items: baseline; justify-content: flex-end; gap: 16rpx;
   margin-top: 16rpx; padding-top: 16rpx; border-top: 1rpx solid var(--hairline);
 }
-.total { font-size: 40rpx; font-weight: 700; }
+.total {
+  font-size: 42rpx;
+  font-weight: 700;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
 
 /* 备注 */
 .remark { margin-top: 8rpx; }
@@ -36,19 +43,20 @@
   min-height: 140rpx;
   padding: 18rpx;
   box-sizing: border-box;
-  border: 1rpx solid var(--border);
-  border-radius: 16rpx;
+  border: 1rpx solid var(--hairline);
+  border-bottom: 2rpx solid var(--brand);
+  border-radius: 4rpx;
   font-size: 27rpx;
-  background: var(--surface-2);
+  background: var(--surface);
 }
-.ph { color: #b9b8b2; }
+.ph { color: #9A867D; }
 
 /* 凭证 */
 .upload {
   height: 200rpx;
-  border: 1rpx dashed var(--hairline);
-  border-radius: 16rpx;
-  background: var(--surface-2);
+  border: 1rpx dashed var(--border-strong);
+  border-radius: 6rpx;
+  background: #FFFCFB;
   display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 10rpx;
 }
@@ -62,9 +70,17 @@
   position: fixed; left: 0; right: 0; bottom: 0;
   display: flex; align-items: center; gap: 20rpx;
   padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.94);
   border-top: 1rpx solid var(--hairline);
+  box-shadow: 0 -10rpx 30rpx rgba(92, 29, 20, 0.08), inset 0 1rpx 0 #FFFFFF;
+  -webkit-backdrop-filter: blur(22rpx) saturate(150%);
+  backdrop-filter: blur(22rpx) saturate(150%);
 }
 .sb-left { flex: 1; display: flex; flex-direction: column; }
-.sb-amt { font-size: 40rpx; font-weight: 700; }
+.sb-amt {
+  font-size: 42rpx;
+  font-weight: 700;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
 .sb-btn { width: 300rpx; height: 88rpx; line-height: 88rpx; font-size: 30rpx; }

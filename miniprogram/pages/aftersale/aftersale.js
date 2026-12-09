@@ -41,7 +41,7 @@ Page({
           unit: it.unit,
           price: it.price,
           max: Number(it.qty || 0) + Number(it.gift || 0),
-          claim_qty: 1,
+          claim_qty: 0,
           reason: '',
         })),
       });
@@ -54,8 +54,8 @@ Page({
     const i = Number(e.currentTarget.dataset.i);
     const max = this.data.items[i].max;
     const items = this.data.items.slice();
-    let v = Number(e.detail.value || 1);
-    if (!(v > 0)) v = 1;
+    let v = Number(e.detail.value || 0);
+    if (!(v > 0)) v = 0;
     if (v > max) v = max;
     items[i].claim_qty = v;
     this.setData({ items });
@@ -93,6 +93,10 @@ Page({
       sourceType: ['camera', 'album'],
       success: (res) => {
         res.tempFiles.forEach((f) => {
+          if (f.size > 3 * 1024 * 1024) {
+            wx.showToast({ title: '单张图片不能超过 3MB', icon: 'none' });
+            return;
+          }
           wx.getFileSystemManager().readFile({
             filePath: f.tempFilePath,
             encoding: 'base64',
@@ -137,6 +141,7 @@ Page({
         photos,
         remark,
       });
+      this.setData({ submitting: false });
       wx.showModal({
         title: '已提交售后',
         content: '售后单 ' + res.as_no + '\n金额 ' + res.amount + '\n内勤审核后会通知您处理结果',

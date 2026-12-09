@@ -1,4 +1,59 @@
 .min0 { min-width: 0; }
+
+/* 客户档案：朱红账户卡 + 品牌图章 */
+.profile-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.18);
+  border-radius: 24rpx;
+  background:
+    radial-gradient(240rpx 180rpx at 10% -8%, rgba(255, 255, 255, 0.40), transparent 62%),
+    radial-gradient(520rpx 360rpx at 104% 104%, rgba(255, 185, 142, 0.24), transparent 66%),
+    linear-gradient(132deg, #4D0C07 0%, #821B10 30%, #B23A25 54%, #8A1E12 72%, #5C1009 100%);
+  box-shadow:
+    0 22rpx 52rpx rgba(80, 16, 10, 0.26),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1rpx 0 rgba(40, 5, 2, 0.28);
+}
+.profile-hero::before {
+  content: "";
+  position: absolute;
+  top: -30%; left: -18%;
+  width: 145%; height: 150%;
+  background: linear-gradient(112deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.10) 34%,
+    rgba(255, 255, 255, 0.30) 43%,
+    rgba(255, 238, 218, 0.12) 50%,
+    transparent 60%);
+  transform: rotate(-5deg);
+  pointer-events: none;
+}
+.ph-icon {
+  position: absolute;
+  right: 24rpx;
+  bottom: 22rpx;
+  width: 96rpx;
+  height: 96rpx;
+  opacity: 0.96;
+  z-index: 2;
+}
+.profile-hero .card-b { position: relative; z-index: 1; padding: 30rpx 132rpx 32rpx 28rpx; color: #FFFFFF; }
+.ph-kicker { margin-bottom: 8rpx; font-size: 19rpx; letter-spacing: 3rpx; color: rgba(255, 255, 255, 0.68); }
+.profile-hero .hd-name {
+  font-family: var(--font-serif);
+  font-size: 38rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 1rpx;
+  color: #FFFFFF;
+}
+.profile-hero .hd-sub { color: rgba(255, 255, 255, 0.72); }
+.profile-hero .tag { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.24); color: #FFFFFF; }
+.profile-hero .tag.blue { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+.profile-hero .tag.warn { background: rgba(255, 232, 214, 0.18); color: #FFE8D6; }
+.profile-hero .tag.crit { background: rgba(255, 255, 255, 0.20); color: #FFD9CE; }
+
 .hd-name { font-size: 34rpx; font-weight: 700; line-height: 1.35; }
 .hd-tags { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 12rpx; }
 .hd-sub { font-size: 24rpx; color: var(--muted); margin-top: 10rpx; }
@@ -7,10 +62,10 @@
 .cr { flex: 1; display: flex; flex-direction: column; gap: 8rpx; }
 .cr .k { font-size: 23rpx; color: var(--muted); }
 .cr .v { font-size: 32rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
-.cr-bar { height: 10rpx; border-radius: 6rpx; background: var(--surface-2); margin-top: 18rpx; overflow: hidden; }
-.cr-in { height: 10rpx; background: var(--brand); border-radius: 6rpx; }
-.cr-in.warn { background: #e08e00; }
-.cr-in.crit { background: #d33a3a; }
+.cr-bar { height: 8rpx; border-radius: 4rpx; background: var(--surface-2); margin-top: 18rpx; overflow: hidden; }
+.cr-in { height: 8rpx; background: var(--brand); border-radius: 4rpx; }
+.cr-in.warn { background: var(--warn); }
+.cr-in.crit { background: var(--crit); }
 
 .minput {
   flex: 1; height: 64rpx; text-align: right; font-size: 27rpx;
@@ -19,7 +74,7 @@
 .ops { display: flex; justify-content: flex-end; gap: 36rpx; margin-top: 16rpx; }
 .link { color: var(--brand); font-size: 27rpx; }
 .link.strong { font-weight: 600; }
-.link.crit { color: #d33a3a; }
+.link.crit { color: var(--crit); }
 .link.muted { color: var(--muted); }
 
 .ad { padding: 16rpx 0; border-bottom: 1rpx solid var(--hairline); display: flex; gap: 16rpx; align-items: flex-start; }
@@ -28,8 +83,82 @@
 .ad-ops { display: flex; flex-direction: column; align-items: flex-end; gap: 10rpx; flex: none; }
 .between { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
 .bold { font-weight: 600; }
+
+/* 分节：白卡 + 柔边 + 细边，边界清楚但不笨重 */
+.me-page .card {
+  background: linear-gradient(180deg, #FFFFFF, #FFFCFA);
+  border: 1rpx solid rgba(166, 43, 28, 0.10);
+  border-radius: 18rpx;
+  box-shadow:
+    0 16rpx 40rpx rgba(92, 29, 20, 0.065),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.92);
+  margin: 24rpx 0 0;
+  padding: 0 26rpx;
+}
+.me-page .card-h {
+  padding: 26rpx 0 12rpx;
+  border-bottom: 1rpx solid rgba(166, 43, 28, 0.12);
+  font-size: 21rpx;
+  letter-spacing: 3rpx;
+  color: var(--brand);
+}
+.me-page .card-b { padding: 10rpx 0 16rpx; }
+.me-page .cell {
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid rgba(120, 60, 45, 0.16);
+}
+.me-page .cell:last-child { border-bottom: none; }
+
+/* 消息通知：红边白卡，未读用朱红数字 */
+.me-page .notice-card {
+  border: 1rpx solid rgba(166, 43, 28, 0.18);
+  border-radius: 18rpx;
+  background: #FFF9F7;
+}
+.me-page .notice-card.has-unread { background: #FFF3EF; }
+.notice-row { display: flex; align-items: center; gap: 18rpx; padding: 24rpx 0; }
+.notice-ic {
+  width: 56rpx; height: 56rpx; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  border: 1rpx solid var(--brand); color: #FFFFFF;
+  font-size: 28rpx; background: var(--brand);
+  border-radius: 4rpx;
+}
+.notice-title { font-size: 30rpx; font-weight: 700; letter-spacing: 1rpx; }
+.notice-badge {
+  min-width: 34rpx; height: 34rpx; padding: 0 8rpx; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 999rpx; background: var(--brand); color: #FFFFFF;
+  font-size: 21rpx; font-weight: 700;
+}
+.notice-arrow { color: var(--brand); font-size: 40rpx; line-height: 1; flex: none; }
+.notice-hover { background: #FFE9E2; }
+.me-page .profile-hero {
+  border: 1rpx solid rgba(255, 255, 255, 0.18);
+  border-radius: 24rpx;
+  margin-top: 0;
+  padding: 0;
+  background:
+    radial-gradient(240rpx 180rpx at 10% -8%, rgba(255, 255, 255, 0.40), transparent 62%),
+    radial-gradient(520rpx 360rpx at 104% 104%, rgba(255, 185, 142, 0.24), transparent 66%),
+    linear-gradient(132deg, #4D0C07 0%, #821B10 30%, #B23A25 54%, #8A1E12 72%, #5C1009 100%);
+  box-shadow:
+    0 22rpx 52rpx rgba(80, 16, 10, 0.26),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1rpx 0 rgba(40, 5, 2, 0.28);
+}
+.me-page .profile-hero .card-b { padding: 30rpx 132rpx 32rpx 28rpx; }
+
+.me-page .company-card {
+  padding: 22rpx 26rpx 24rpx;
+  border-top: none;
+}
+.company-logo { display: block; width: 360rpx; max-width: 100%; margin-bottom: 6rpx; }
+
 .logout {
-  margin: 28rpx 0 12rpx; padding: 26rpx 0; text-align: center;
-  font-size: 29rpx; color: #d33a3a; background: var(--surface);
-  border-radius: 16rpx; border: 1rpx solid var(--hairline);
+  margin: 46rpx 0 12rpx; padding: 26rpx 0; text-align: center;
+  font-size: 21rpx; letter-spacing: 3rpx; color: var(--muted);
+  background: transparent;
+  border: none; border-top: 1rpx solid var(--hairline);
+  border-radius: 0;
 }

@@ -12,7 +12,7 @@
     <view class="small muted mt8">订单审核、发货、对账提醒都会出现在这里</view>
   </view>
 
-  <view class="card" wx:for="{{rows}}" wx:key="id" bindtap="readOne" data-id="{{item.id}}">
+  <view class="card msg {{item.unread ? 'unread' : ''}}" wx:for="{{rows}}" wx:key="id" bindtap="openNotice" data-id="{{item.id}}" hover-class="msg-hover">
     <view class="card-b">
       <view class="n-top">
         <text class="n-ic">{{item.icon}}</text>
@@ -21,8 +21,10 @@
           <view class="small muted mt4">{{item.time}}{{item.unread ? ' · 未读' : ''}}</view>
         </view>
         <view wx:if="{{item.unread}}" class="dot"></view>
+        <text class="n-arrow">›</text>
       </view>
       <view wx:if="{{item.content}}" class="n-body">{{item.content}}</view>
+      <view wx:if="{{item.ref_type === 'order'}}" class="n-jump">查看订单详情 →</view>
     </view>
   </view>
 </view>

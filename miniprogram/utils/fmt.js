@@ -1,6 +1,14 @@
 // 格式化与状态文案：与网页版 js/app.js 的 money/statusTag 对齐
 function money(v) {
-  const n = Number(v || 0);
+  // 兼容接口已经返回的 "¥1,234.50" / "15.00" / 15 三种形态
+  let n;
+  if (typeof v === 'number') {
+    n = v;
+  } else {
+    const s = String(v === null || v === undefined ? 0 : v).replace(/[^\d.-]/g, '');
+    n = Number(s);
+  }
+  if (!Number.isFinite(n)) n = 0;
   return '¥' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 

@@ -1,0 +1,68 @@
+<view class="page invite-page">
+  <view class="invite-hero">
+    <view class="ih-kicker">JOIN / 加入企业</view>
+    <view class="ih-name">{{preview ? preview.org.name : '加入经销商企业'}}</view>
+    <view class="ih-sub">{{preview ? roleText + ' · 邀请有效期至 ' + expiresText : '输入同事发给你的邀请码'}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-b">
+      <view class="field">
+        <text class="label">邀请码</text>
+        <input class="input code-input" value="{{code}}" maxlength="10" bindinput="onCode" placeholder="例如 8F3A2C1D9E" />
+      </view>
+      <button wx:if="{{!preview}}" class="btn primary block mt16" loading="{{loading}}" disabled="{{loading}}" bindtap="preview">
+        {{loading ? '查询中…' : '查询邀请'}}
+      </button>
+
+      <block wx:if="{{preview}}">
+        <view class="invite-summary">
+          <view class="is-row"><text class="k">企业</text><text class="v">{{preview.org.name}}</text></view>
+          <view class="is-row"><text class="k">角色</text><text class="v">{{roleText}}</text></view>
+          <view wx:if="{{preview.phone_masked}}" class="is-row"><text class="k">指定手机号</text><text class="v">{{preview.phone_masked}}</text></view>
+          <view class="is-row"><text class="k">有效期</text><text class="v">{{expiresText}}</text></view>
+        </view>
+
+        <block wx:if="{{isLoggedIn}}">
+          <view class="login-as">当前登录：{{currentUser.name || currentUser.username}}</view>
+          <view wx:if="{{needsPhone}}" class="field">
+            <text class="label">受邀手机号</text>
+            <input class="input" type="number" maxlength="11" value="{{phone}}" bindinput="onPhone" placeholder="请输入邀请指定的手机号" />
+          </view>
+          <button class="btn primary block mt16" loading="{{accepting}}" disabled="{{accepting}}" bindtap="accept">
+            {{accepting ? '加入中…' : '加入企业'}}
+          </button>
+          <view class="invite-alt" bindtap="goLogin">切换账号登录</view>
+        </block>
+
+        <block wx:else>
+          <view class="invite-tip">还没有账号？填写下面信息，创建账号并加入企业。</view>
+          <view class="field">
+            <text class="label">登录账号</text>
+            <input class="input" value="{{username}}" bindinput="onUsername" placeholder="字母 / 数字，登录用" />
+          </view>
+          <view class="field">
+            <text class="label">密码</text>
+            <input class="input" password value="{{password}}" bindinput="onPassword" placeholder="至少 10 位" />
+          </view>
+          <view class="field">
+            <text class="label">姓名</text>
+            <input class="input" value="{{name}}" bindinput="onName" placeholder="联系人或经办人姓名" />
+          </view>
+          <view wx:if="{{needsPhone}}" class="field">
+            <text class="label">手机号</text>
+            <input class="input" type="number" maxlength="11" value="{{phone}}" bindinput="onPhone" placeholder="请输入邀请指定的手机号" />
+          </view>
+          <button class="btn primary block mt16" loading="{{accepting}}" disabled="{{accepting}}" bindtap="accept">
+            {{accepting ? '加入中…' : '创建账号并加入'}}
+          </button>
+          <view class="invite-alt" bindtap="goLogin">已有账号？先登录</view>
+        </block>
+      </block>
+
+      <view wx:if="{{err}}" class="err">{{err}}</view>
+    </view>
+  </view>
+
+  <view class="invite-foot">邀请码只能使用一次，7 天内有效。加入后可在「我的 → 企业与成员」查看成员。</view>
+</view>

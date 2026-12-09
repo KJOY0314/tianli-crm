@@ -82,8 +82,11 @@ router.get('/:id', wrap(async (req, res) => {
     `SELECT o.*, COALESCE(o.customer_name, c.name) AS customer_name,
             to_char(o.ship_date, 'YYYY-MM-DD') AS ship_date,
             u.name AS salesperson_name,
-            a.name AS addr_name, a.contact AS addr_contact, a.phone AS addr_phone,
-            a.region AS addr_region, a.addr AS addr_detail,
+            COALESCE(NULLIF(o.addr_name, ''), a.name) AS addr_name,
+            COALESCE(NULLIF(o.addr_contact, ''), a.contact) AS addr_contact,
+            COALESCE(NULLIF(o.addr_phone, ''), a.phone) AS addr_phone,
+            COALESCE(NULLIF(o.addr_region, ''), a.region) AS addr_region,
+            COALESCE(NULLIF(o.addr_detail, ''), a.addr) AS addr_detail,
             COALESCE(o.total_amount, 0) AS total_amount
      FROM orders o
      LEFT JOIN customers c ON c.id=o.customer_id

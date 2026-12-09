@@ -34,6 +34,9 @@ do_migrate() {
   say "2/5 执行数据库迁移（幂等，可重复跑）"
   $SCP server/migrate_v2_arch.sql $HOST:$PKG.sql
   $SSH "PGPASSWORD=$DBPASS psql -h 127.0.0.1 -U $DBUSER -d $DB -v ON_ERROR_STOP=1 -f $PKG.sql" | tail -30
+  # v3：订单收货地址快照（幂等）
+  $SCP server/migrate_v3_order_address_snapshot.sql $HOST:$PKG.v3.sql
+  $SSH "PGPASSWORD=$DBPASS psql -h 127.0.0.1 -U $DBUSER -d $DB -v ON_ERROR_STOP=1 -f $PKG.v3.sql" | tail -10
   $SSH "PGPASSWORD=$DBPASS psql -h 127.0.0.1 -U $DBUSER -d $DB -tAc \"select count(*) from information_schema.tables where table_schema='public'\""
 }
 

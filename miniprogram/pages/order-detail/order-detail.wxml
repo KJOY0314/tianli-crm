@@ -10,9 +10,9 @@
           <text class="tag {{o.statusStyle}}">{{o.status}}</text>
         </view>
         <view class="amt-row">
-          <text class="amt">{{o.total_amount}}</text>
+          <text class="amt">{{o.totalText}}</text>
           <text class="tag">{{o.settle_mode}}</text>
-          <text wx:if="{{o.credit_amount && o.credit_amount !== '¥0.00'}}" class="tag warn">授信 {{o.credit_amount}}</text>
+          <text wx:if="{{o.creditText}}" class="tag warn">授信 {{o.creditText}}</text>
         </view>
         <view class="small muted mt8">下单时间 {{o.createdText}}</view>
         <view wx:if="{{o.ship_date}}" class="small muted">期望发货 {{o.ship_date}}</view>
@@ -45,10 +45,10 @@
         <view class="item" wx:for="{{items}}" wx:key="id">
           <view class="min0">
             <view class="i-name">{{item.product_name}}</view>
-            <view class="small muted">{{item.sku}} · {{item.price}} / {{item.unit}}<text wx:if="{{item.price_source && item.price_source !== '默认'}}"> · {{item.price_source}}</text></view>
+            <view class="small muted">{{item.sku}} · {{item.priceText}} / {{item.unit}}<text wx:if="{{item.price_source && item.price_source !== '默认'}}"> · {{item.price_source}}</text></view>
           </view>
           <view class="i-qty small">×{{item.qtyAll}}<text wx:if="{{item.gift}}" class="muted">（含赠 {{item.gift}}）</text></view>
-          <view class="i-amt">{{item.amount}}</view>
+          <view class="i-amt">{{item.amountText}}</view>
         </view>
       </view>
     </view>
@@ -58,27 +58,32 @@
       <view class="card-h">收货信息</view>
       <view class="card-b">
         <view wx:if="{{address}}" class="addr">
-          <view class="small bold">{{address.name}} {{address.contact}} {{address.phone}}</view>
-          <view class="small a-addr">{{address.region}}{{address.addr}}</view>
+          <view class="small bold addr-line">{{address.name}}</view>
+          <view class="small addr-line">{{address.contact}} {{address.phone}}</view>
+          <view class="small a-addr addr-line">{{address.region}}{{address.addr}}</view>
         </view>
         <view wx:else class="small muted">未选择收货地址</view>
         <view wx:if="{{o.remark}}" class="mt8 small">备注：{{o.remark}}</view>
         <view wx:if="{{o.pay_voucher}}" class="mt8">
-          <view class="small muted">付款凭证</view>
-          <image class="vimg" src="{{o.pay_voucher}}" mode="aspectFill" bindtap="previewVoucher" />
+          <view class="small muted">付款凭证（点击看大图）</view>
+          <image class="vimg" src="{{o.voucherUrl}}" mode="aspectFit"
+                 bindtap="previewVoucher" binderror="onVoucherError" />
         </view>
       </view>
     </view>
 
-    <!-- 流转日志 -->
-    <view class="card" wx:if="{{logs.length}}">
+    <!-- 订单时间轴 -->
+    <view class="card" wx:if="{{steps.length}}">
       <view class="card-h">订单进度</view>
       <view class="card-b">
-        <view class="log" wx:for="{{logs}}" wx:key="id">
-          <view class="dot"></view>
-          <view class="min0">
-            <view class="small">{{item.to_status || item.status}}<text wx:if="{{item.note}}" class="muted"> · {{item.note}}</text></view>
-            <view class="small muted">{{item.timeText}}</view>
+        <view class="tl" wx:for="{{steps}}" wx:key="label">
+          <view class="tl-rail">
+            <view class="tl-dot {{item.done ? 'on' : ''}} {{item.current ? 'cur' : ''}}"></view>
+            <view wx:if="{{!item.last}}" class="tl-line {{item.done ? 'on' : ''}}"></view>
+          </view>
+          <view class="tl-body {{item.current ? 'cur' : ''}}">
+            <view class="tl-label">{{item.label}}</view>
+            <view class="tl-time">{{item.time || '待处理'}}</view>
           </view>
         </view>
       </view>
@@ -87,7 +92,8 @@
     <view class="actions">
       <button wx:if="{{o.can_cancel}}" class="btn" bindtap="cancelOrder" disabled="{{acting}}">取消订单</button>
       <button wx:if="{{o.can_sign}}" class="btn primary" bindtap="signOrder" disabled="{{acting}}">确认收货</button>
-      <button wx:if="{{o.status !== '已取消'}}" class="btn" bindtap="goAftersale">申请售后</button>
+      <button wx:if="{{as}}" class="btn" bindtap="goAftersales">售后{{as.status_text || '处理中'}} · 查看</button>
+      <button wx:elif="{{o.status !== '已取消'}}" class="btn" bindtap="goAftersale">申请售后</button>
     </view>
   </block>
 </view>

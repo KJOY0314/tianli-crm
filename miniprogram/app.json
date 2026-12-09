@@ -14,7 +14,9 @@
     "pages/notices/notices",
     "pages/aftersales/aftersales",
     "pages/company-card/company-card",
-    "pages/aftersale-detail/aftersale-detail"
+    "pages/aftersale-detail/aftersale-detail",
+    "pages/org/org",
+    "pages/invite/invite"
   ],
   "window": {
     "backgroundTextStyle": "dark",

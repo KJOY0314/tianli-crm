@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品图片收集 · 天立老醋CRM平台</title>
+<style>
+:root{--brand:#962E1B;--deep:#6E1D10;--gold:#B08A4F;--page:#F7F1E6;--ink:#21130E;--muted:#8B7767;--line:#E4D5C0;--white:#FFFDF7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 "Microsoft YaHei","PingFang SC",sans-serif}
+a{color:var(--brand)}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 20px 60px}
+.head{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:44px;height:44px;object-fit:contain;border-radius:9px;background:#fff;padding:4px}
+h1{margin:0;font:700 26px/1.2 Georgia,"Songti SC",serif;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.stats{display:flex;gap:20px;align-items:center}
+.num{font:700 26px/1 Georgia,"Songti SC",serif;color:var(--brand)}
+.lab{font-size:11px;color:var(--muted)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 18px}
+input[type=search]{flex:1;min-width:220px;border:1px solid var(--line);background:#fff;border-radius:2px;padding:10px 12px;font:inherit;outline:none}
+input[type=search]:focus{border-color:var(--brand)}
+.chip{border:1px solid var(--line);background:#fff;color:var(--muted);padding:8px 12px;border-radius:999px;cursor:pointer;font:12px inherit}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.hint{font-size:12px;color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:12px;position:relative;transition:border-color .2s, box-shadow .2s}
+.card:hover{border-color:#C9A88A;box-shadow:0 6px 18px rgba(70,35,18,.06)}
+.card.drag{border-color:var(--brand);box-shadow:0 0 0 2px rgba(150,46,27,.15)}
+.pname{font-weight:700;font-size:15px;min-height:44px;padding-right:44px}
+.sku{font-size:11px;color:var(--muted);font-family:Consolas,monospace;margin-top:2px}
+.meta{font-size:11px;color:var(--muted);margin-top:3px}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:10px}
+.thumb{position:relative;width:76px;height:76px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#F5EDE1}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;right:2px;top:2px;border:0;background:rgba(0,0,0,.58);color:#fff;border-radius:4px;font-size:11px;padding:2px 5px;cursor:pointer}
+.drop{height:42px;display:flex;align-items:center;justify-content:center;border:1px dashed #D8C4A8;border-radius:6px;color:var(--muted);font-size:12px;margin-top:10px;cursor:pointer;user-select:none}
+.drop:hover{border-color:var(--brand);color:var(--brand)}
+.uploading{position:absolute;inset:0;background:rgba(255,253,247,.86);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--brand);border-radius:10px}
+.pill{position:absolute;right:10px;top:10px;font-size:10px;border:1px solid var(--line);border-radius:999px;padding:2px 7px;color:var(--muted);background:#fff}
+.pill.ok{border-color:#BFD8C5;color:#2C7A45;background:#F1F8F2}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#21130E;color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:600px){.wrap{padding:16px 12px 44px}h1{font-size:22px}.stats{gap:12px}.grid{grid-template-columns:1fr 1fr}.thumb{width:64px;height:64px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="brand">
+      <img src="assets/logo-badge.png" alt="">
+      <div>
+        <h1>产品图片收集</h1>
+        <div class="sub">天立老醋CRM平台 · 员工内部使用</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div><div class="num" id="pCount">0</div><div class="lab">产品</div></div>
+      <div><div class="num" id="doneCount">0</div><div class="lab">已上传</div></div>
+      <div><div class="num" id="imgCount">0</div><div class="lab">图片</div></div>
+    </div>
+  </div>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="搜索产品名称 / 存货编码">
+    <button class="chip" id="onlyMissing">只看未上传</button>
+    <span class="hint" style="margin:0">把图片文件拖到对应产品卡片里，或点卡片底部选择文件。支持 JPG / PNG / WebP / GIF，单张 ≤ 10MB。</span>
+  </div>
+  <p class="hint">图片先保存在服务器的 <code>photo-inbox</code> 暂存目录，不改产品资料；等图片全部确认后再决定正式位置。</p>
+
+  <div class="grid" id="grid"><div class="empty">加载中…</div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKEN = localStorage.getItem('crm_token') || '';
+const $ = s => document.querySelector(s);
+let ALL = [], onlyMissing = false, q = '';
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2200); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fileUrl(sku,name){ return `/photo-inbox/${encodeURIComponent(sku)}/${encodeURIComponent(name)}`; }
+
+async function api(path, opts={}){
+  const r = await fetch('/api/photo-tool' + path, { ...opts, headers: { Authorization: 'Bearer ' + TOKEN, ...(opts.headers||{}) } });
+  if (r.status === 401) { location.href = '/app/'; throw new Error('请先登录'); }
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+
+function render(){
+  const kw = q.trim().toLowerCase();
+  const rows = ALL.filter(p => (!kw || (p.name+' '+p.sku).toLowerCase().includes(kw)) && (!onlyMissing || !p.files.length));
+  const done = ALL.filter(p => p.files.length).length;
+  const imgs = ALL.reduce((n,p)=>n+p.files.length,0);
+  $('#pCount').textContent = ALL.length; $('#doneCount').textContent = done; $('#imgCount').textContent = imgs;
+  if (!rows.length) { $('#grid').innerHTML = '<div class="empty">没有匹配的产品</div>'; return; }
+  $('#grid').innerHTML = rows.map(p => {
+    const files = p.files || [];
+    const thumbs = files.map(f => `<div class="thumb"><img loading="lazy" src="${fileUrl(p.sku,f.name)}" alt=""><button data-del="${esc(p.sku)}|${esc(f.name)}" title="删除">×</button></div>`).join('');
+    return `<div class="card" data-sku="${esc(p.sku)}">
+      <span class="pill ${files.length?'ok':''}">${files.length?'已上传 '+files.length:'待上传'}</span>
+      <div class="pname">${esc(p.name)}</div>
+      <div class="sku">${esc(p.sku)}</div>
+      <div class="meta">${esc(p.spec||'')}${p.spec?' · ':''}${esc(p.unit||'')}</div>
+      <div class="thumbs">${thumbs}</div>
+      <div class="drop" data-pick="${esc(p.sku)}">＋ 拖入图片 / 选择文件</div>
+      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden data-input="${esc(p.sku)}">
+    </div>`;
+  }).join('');
+}
+
+async function load(){
+  try {
+    const j = await api('/products');
+    ALL = j.products || [];
+    render();
+  } catch(e) {
+    $('#grid').innerHTML = `<div class="empty">${esc(e.message)}<br><a href="/app/">返回登录</a></div>`;
+  }
+}
+
+async function upload(sku, files){
+  const card = document.querySelector(`.card[data-sku="${CSS.escape(sku)}"]`);
+  if (!files || !files.length) return;
+  if (card) { const o=document.createElement('div'); o.className='uploading'; o.textContent='上传中…'; card.appendChild(o); }
+  let ok = 0;
+  for (const f of files) {
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) { toast('跳过非图片：'+f.name); continue; }
+    if (f.size > 10*1024*1024) { toast('超过 10MB：'+f.name); continue; }
+    try {
+      await api('/upload/' + encodeURIComponent(sku), { method:'POST', headers:{'Content-Type':f.type}, body:f });
+      ok++;
+    } catch(e) { toast(f.name + '：' + e.message); }
+  }
+  if (ok) await load(); else if (card) card.querySelector('.uploading')?.remove();
+  if (ok) toast('已上传 ' + ok + ' 张');
+}
+
+document.addEventListener('click', e => {
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { document.querySelector(`[data-input="${CSS.escape(pick.dataset.pick)}"]`)?.click(); return; }
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    const [sku,name] = del.dataset.del.split('|');
+    if (!confirm('删除这张图片？')) return;
+    api('/file/' + encodeURIComponent(sku) + '/' + encodeURIComponent(name), {method:'DELETE'}).then(load).catch(err=>toast(err.message));
+  }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-input]')) upload(e.target.dataset.input, e.target.files);
+});
+
+document.addEventListener('dragover', e => {
+  const card = e.target.closest('.card');
+  if (card) { e.preventDefault(); card.classList.add('drag'); }
+});
+document.addEventListener('dragleave', e => e.target.closest('.card')?.classList.remove('drag'));
+document.addEventListener('drop', e => {
+  const card = e.target.closest('.card');
+  if (!card) return;
+  e.preventDefault(); card.classList.remove('drag');
+  upload(card.dataset.sku, e.dataTransfer.files);
+});
+
+$('#q').addEventListener('input', e => { q = e.target.value; render(); });
+$('#onlyMissing').addEventListener('click', e => { onlyMissing = !onlyMissing; e.target.classList.toggle('on', onlyMissing); render(); });
+
+if (!TOKEN) { $('#grid').innerHTML = '<div class="empty">请先从 <a href="/app/">/app/</a> 登录员工账号，再打开本页。</div>'; }
+else load();
+</script>
+</body>
+</html>

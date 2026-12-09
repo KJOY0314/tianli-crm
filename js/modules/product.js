@@ -35,6 +35,7 @@ PAGES_MAP['prod'] = async () => {
       <select id="prodCatFilter" onchange="prodApplyFilter()" style="width:170px">${catOpts}</select>
       <span class="spacer"></span>
       <button class="btn" onclick="xlOpen('product')">导入</button>
+      <a class="btn" href="/app/photo.html" target="_blank" rel="noopener">图片收集</a>
       <button class="btn" onclick="prodBatchPrice()">批量调价</button>
       <button class="btn primary" onclick="prodForm(null)">＋ 新增产品</button>
     </div>
@@ -44,6 +45,10 @@ PAGES_MAP['prod'] = async () => {
         <tbody>
           ${PROD_ROWS.map(p => {
             const marks = [];
+            const spec = String(p.spec || '').trim();
+            const unit = String(p.unit || '箱').trim();
+            const unitWords = ['瓶', '箱', '桶', '盒', '袋', '个', '件', '组', '罐', '包', '支'];
+            const specTxt = spec && spec !== unit && !unitWords.includes(spec) ? spec + ' / ' : '';
             if (p.is_gift) marks.push('赠品');
             if (p.seasonal) marks.push('季节性');
             return `
@@ -51,7 +56,7 @@ PAGES_MAP['prod'] = async () => {
               <td>${esc(p.name)}${p.image ? ' <span class="muted">[图]</span>' : ''}</td>
               <td class="num">${esc(p.sku)}</td>
               <td>${esc(prodCatName(p.cat_code) || p.category || '')}</td>
-              <td>${esc(p.spec || '-')} / ${esc(p.unit || '箱')}</td>
+              <td>${esc(specTxt)}${esc(unit)}</td>
               <td class="num">${p.min_order_qty || 1}</td>
               <td class="num">${money(p.dist_price)}<div class="sub">零售 ${money(p.retail_price)}</div></td>
               <td class="num">${p.available == null ? '<span class="muted">未建档</span>' : p.available}</td>

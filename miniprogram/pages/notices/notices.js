@@ -30,16 +30,18 @@ Page({
   },
 
   toggleUnread() {
-    this.setData({ onlyUnread: !this.data.onlyUnread });
-    this.load();
+    this.setData({ onlyUnread: !this.data.onlyUnread }, () => this.load());
   },
 
   async load() {
+    const seq = this._loadSeq = (this._loadSeq || 0) + 1;
+    const onlyUnread = this.data.onlyUnread;
     this.setData({ loading: true, err: '' });
     try {
       const res = await get('/api/mall/notifications', {
-        unread: this.data.onlyUnread ? 1 : '',
+        unread: onlyUnread ? 1 : '',
       });
+      if (seq !== this._loadSeq) return;
       this.setData({
         rows: (res.rows || []).map(n => ({
           ...n,
@@ -51,19 +53,43 @@ Page({
         loading: false,
       });
     } catch (e) {
+      if (seq !== this._loadSeq) return;
       this.setData({ loading: false, err: e.message || '加载失败' });
     }
   },
 
-  readOne(e) {
+  async openNotice(e) {
     const id = e.currentTarget.dataset.id;
-    const row = this.data.rows.find(x => x.id === id);
-    if (!row || !row.unread) return;
-    post('/api/mall/notifications/' + id + '/read', {}).then(() => this.load());
+    const row = this.data.rows.find(x => String(x.id) === String(id));
+    if (!row) {
+      wx.showToast({ title: '消息不存在', icon: 'none' });
+      return;
+    }
+    if (row.unread) {
+      try { await post('/api/mall/notifications/' + id + '/read', {}); } catch (err) { /* 已读失败不阻断跳转 */ }
+    }
+    const app = getApp();
+    if (app.refreshBadge) app.refreshBadge();
+
+    const refType = String(row.ref_type || '');
+    const refId = Number(row.ref_id || 0);
+    if (refType === 'order' && refId) {
+      wx.navigateTo({ url: '/pages/order-detail/order-detail?id=' + refId });
+      return;
+    }
+    if (refType === 'statement' && refId) {
+      wx.navigateTo({ url: '/pages/statement/statement?id=' + refId });
+      return;
+    }
+    wx.showToast({ title: '该消息暂无详情', icon: 'none' });
   },
 
   readAll() {
     if (!this.data.unread) return;
-    post('/api/mall/notifications/read_all', {}).then(() => this.load());
+    post('/api/mall/notifications/read_all', {}).then(() => {
+      const app = getApp();
+      if (app.refreshBadge) app.refreshBadge();
+      this.load();
+    });
   },
 });

@@ -5,8 +5,8 @@ App({
   globalData: {
     // ⚠️ 上线前改成已备案的 HTTPS 域名（微信要求 https 且域名已在小程序后台配置）
     // 例：baseUrl: 'https://crm.example.com'
-    // 开发者工具调试阶段可保留 http://47.94.5.75，并在「详情 → 本地设置」勾选「不校验合法域名」
-    baseUrl: 'http://47.94.5.75',
+    // 正式版必须使用已备案的 HTTPS 域名
+    baseUrl: 'https://tianlidl.cn',
     token: '',
     user: null,
     home: null,
@@ -18,6 +18,10 @@ App({
     if (token) {
       this.globalData.token = token;
       this.globalData.user = user;
+      if (user && user.role && user.role !== '客户') {
+        this.clearLogin();
+        return;
+      }
       this.refreshBadge();
     }
   },
@@ -30,8 +34,12 @@ App({
   clearLogin() {
     this.globalData.token = '';
     this.globalData.user = null;
+    this.globalData.home = null;
     wx.removeStorageSync('token');
     wx.removeStorageSync('user');
+    wx.removeStorageSync('address_need_refresh');
+    wx.removeStorageSync('order_status_filter');
+    wx.removeStorageSync('mp_cart_anon');
     this.clearBadge();
   },
 

@@ -327,9 +327,19 @@ function orderVoucherHTML(v) {
   } catch (e) { }
   if (!url) return '';
   if (/^data:image\//.test(url) || /\.(png|jpe?g|webp|gif)$/i.test(url) || /^\/uploads\//.test(url)) {
-    return `<div class="mt8"><img class="voucher-img" src="${esc(url)}" alt="付款凭证" onclick="window.open(this.src,'_blank')">${name ? `<div class="muted">${esc(name)}</div>` : ''}</div>`;
+    return `<div class="mt8"><img class="voucher-img" src="${esc(url)}" alt="付款凭证" onclick="previewVoucher(this.src)">${name ? `<div class="muted">${esc(name)}</div>` : ''}</div>`;
   }
   return `<div class="mt8"><a class="link" href="${esc(url)}" target="_blank" rel="noopener">查看付款凭证</a></div>`;
+}
+
+// 站内查看凭证：不跳新标签页，右上角固定关闭按钮
+function previewVoucher(src) {
+  if (!src) return;
+  openModal(`<div class="section-title">付款凭证</div>
+    <div class="voucher-view"><img class="voucher-full" src="${esc(src)}" alt="付款凭证"></div>
+    <div class="flex mt16"><span class="spacer"></span>
+      <button class="btn" onclick="closeModal()">关闭</button>
+    </div>`, 880);
 }
 
 function orderShippedMap(shipments) {

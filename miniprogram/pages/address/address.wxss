@@ -1,15 +1,20 @@
 .page { padding-bottom: 200rpx; }
 .cell.col { flex-direction: column; align-items: stretch; gap: 10rpx; }
 .ipt {
-  height: 72rpx; padding: 0 20rpx; font-size: 28rpx;
-  border: 1rpx solid var(--border); border-radius: 14rpx; background: var(--surface-2);
+  height: 76rpx; padding: 0 20rpx; font-size: 28rpx;
+  border: 1rpx solid var(--hairline); border-bottom: 2rpx solid var(--brand);
+  border-radius: 4rpx; background: var(--surface);
 }
-.sw { width: 88rpx; height: 50rpx; border-radius: 25rpx; background: #d7d6d0; position: relative; transition: background .18s; }
+.sw { width: 88rpx; height: 50rpx; border-radius: 25rpx; background: #E6D6D0; position: relative; transition: background .18s; }
 .sw.on { background: var(--brand); }
 .sw .dot { position: absolute; top: 5rpx; left: 5rpx; width: 40rpx; height: 40rpx; border-radius: 50%; background: #fff; transition: left .18s; }
 .sw.on .dot { left: 43rpx; }
 .footbar {
   position: fixed; left: 0; right: 0; bottom: 0;
   padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
-  background: var(--surface); border-top: 1rpx solid var(--hairline);
+  background: rgba(255, 255, 255, 0.94);
+  border-top: 1rpx solid var(--hairline);
+  box-shadow: 0 -10rpx 30rpx rgba(92, 29, 20, 0.08), inset 0 1rpx 0 #FFFFFF;
+  -webkit-backdrop-filter: blur(22rpx) saturate(150%);
+  backdrop-filter: blur(22rpx) saturate(150%);
 }

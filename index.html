@@ -3,13 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>天立独流老醋 · 经销商订货平台</title>
-<meta name="description" content="天津市天立独流老醋股份有限公司 经销商订货平台：下单、对账、返利、售后一体。">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<title>天立老醋CRM平台</title>
+<meta name="description" content="天津市天立独流老醋股份有限公司 天立老醋CRM平台：订货、对账、返利、售后、客户管理一体。">
+<link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=20261104d">
-<link rel="stylesheet" href="css/app.css?v=20261104d">
-<link rel="stylesheet" href="css/mall.css?v=20261104d">
+<link rel="stylesheet" href="css/style.css?v=20261204ref3">
+<link rel="stylesheet" href="css/app.css?v=20261204ref3">
+<link rel="stylesheet" href="css/mall.css?v=20261203brand">
+<style>
+.login-tabs{display:flex;gap:4px;background:#ececf0;border-radius:10px;padding:4px;margin-bottom:18px}
+.login-tabs button{flex:1;border:0;background:transparent;padding:8px 0;border-radius:8px;font:inherit;font-size:14px;color:#1d1d1f;cursor:pointer;transition:all .3s cubic-bezier(.25,.1,.25,1)}
+.login-tabs button:hover{background:#f4f4f7}
+.login-tabs button.on{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.login-tabs button:active{transform:scale(.98)}
+.sms-row{display:flex;gap:8px}
+.sms-row input{flex:1}
+.sms-row button{white-space:nowrap;border:1px solid #d2d2d7;background:#fff;border-radius:10px;padding:0 14px;font:inherit;font-size:13px;cursor:pointer;min-height:44px;transition:all .3s cubic-bezier(.25,.1,.25,1)}
+.sms-row button:hover{background:#fafafa}
+.sms-row button:active{transform:scale(.98)}
+.sms-row button:disabled{color:#86868b;cursor:default}
+.login-tip{margin-top:10px;color:#6e6e73;font-size:12px;line-height:1.5}
+</style>
 </head>
 <body>
 
@@ -17,21 +31,32 @@
 <div id="login">
   <div class="login-shell">
     <div class="login-brand">
-      <img class="lb-logo" src="assets/logo-white.svg" alt="天津市天立独流老醋股份有限公司">
-      <div class="lb-title">经销商订货平台</div>
-      <div class="lb-sub">在线下单 · 对账返利 · 售后报损<br>一处办完，不用再翻微信和 Excel</div>
+      <img class="lb-logo" src="assets/logo-badge.png?v=20261203c" alt="天立独流老醋">
+      <div class="lb-title">天立老醋CRM平台</div>
       <div class="lb-rule"></div>
       <div class="lb-foot">天津市天立独流老醋股份有限公司</div>
     </div>
     <div class="login-card">
-      <div class="login-hd">
-        <div class="t">账号登录</div>
-        <div class="s">请使用公司分配的经销商 / 员工账号</div>
+      <div class="login-tabs" style="display:none">
+        <button id="tabPwd" class="on" onclick="loginTab('pwd')">账号密码</button>
+        <button id="tabSms" style="display:none" onclick="loginTab('sms')">手机号登录</button>
       </div>
-      <div class="field"><label>账号</label><input id="loginUser" value="boss" /></div>
-      <div class="field"><label>密码</label><input id="loginPass" type="password" value="123456" /></div>
-      <button class="btn-login" onclick="doLogin()">登 录</button>
-      <div class="login-tip">账号：boss / 业务员1 / 内勤1 / 财务1 / 管理层1 / 经销商1（密码 123456）</div>
+      <div id="panePwd">
+        <div class="field"><label>账号</label><input id="loginUser" placeholder="请输入账号" autocomplete="username" /></div>
+        <div class="field"><label>密码</label><input id="loginPass" type="password" placeholder="请输入密码" autocomplete="current-password" /></div>
+        <button class="btn-login" onclick="doLogin()">登 录</button>
+      </div>
+      <div id="paneSms" style="display:none">
+        <div class="field"><label>手机号</label><input id="loginPhone" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel" /></div>
+        <div class="field"><label>验证码</label>
+          <div class="sms-row">
+            <input id="loginCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码" />
+            <button id="smsSendBtn" onclick="sendSmsCode()">获取验证码</button>
+          </div>
+        </div>
+        <button class="btn-login" onclick="doSmsLogin()">登录 / 注册</button>
+        <div class="login-tip" id="smsTip">第一次用手机号登录会自动注册</div>
+      </div>
     </div>
   </div>
 </div>
@@ -40,13 +65,13 @@
 <div id="app">
   <aside class="sidebar">
     <div class="brand">
-      <img class="brand-logo" src="assets/logo-white.svg" alt="天立独流老醋">
-      <small>经销商订货平台</small>
+      <img class="brand-logo" src="assets/logo.png" alt="天立独流老醋">
+      <small>CRM平台</small>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="user">
-      <div class="avatar" id="userAvatar">板</div>
-      <div><div class="name" id="userName">—</div><div class="role" id="userRole">—</div></div>
+      <div class="avatar" id="userAvatar" onclick="userMenu()" style="cursor:pointer">板</div>
+      <div onclick="userMenu()" style="cursor:pointer"><div class="name" id="userName">—</div><div class="role" id="userRole">—</div></div>
       <a class="logout" onclick="logout()">退出</a>
     </div>
   </aside>
@@ -79,24 +104,24 @@
 <div class="toast" id="toast"></div>
 
 <!-- 加载顺序：先全局逻辑，再各模块（模块往 PAGES_MAP 注册页面），最后启动 -->
-<script src="js/app.js?v=20261104d"></script>
-<script src="js/modules/dashboard.js?v=20261104d"></script>
-<script src="js/modules/customer.js?v=20261104d"></script>
-<script src="js/modules/accounts.js?v=20261104d"></script>
-<script src="js/modules/product.js?v=20261104d"></script>
-<script src="js/modules/price.js?v=20261104d"></script>
-<script src="js/modules/stock.js?v=20261104d"></script>
-<script src="js/modules/contract.js?v=20261104d"></script>
-<script src="js/modules/order.js?v=20261104d"></script>
-<script src="js/modules/statement.js?v=20261104d"></script>
-<script src="js/modules/rebate.js?v=20261104d"></script>
-<script src="js/modules/aftersale.js?v=20261104d"></script>
-<script src="js/modules/announce.js?v=20261104d"></script>
-<script src="js/modules/visit.js?v=20261104d"></script>
-<script src="js/modules/finance.js?v=20261104d"></script>
-<script src="js/modules/report.js?v=20261104d"></script>
-<script src="js/modules/system.js?v=20261104d"></script>
-<script src="js/modules/mall.js?v=20261104d"></script>
+<script src="js/app.js?v=20261207bulk2"></script>
+<script src="js/modules/dashboard.js?v=20261202p0b"></script>
+<script src="js/modules/customer.js?v=20261207pw"></script>
+<script src="js/modules/accounts.js?v=20261207kh2"></script>
+<script src="js/modules/product.js?v=20261202p0b"></script>
+<script src="js/modules/price.js?v=20261202p0b"></script>
+<script src="js/modules/stock.js?v=20261202p0b"></script>
+<script src="js/modules/contract.js?v=20261202p0b"></script>
+<script src="js/modules/order.js?v=20261202p0b"></script>
+<script src="js/modules/statement.js?v=20261202p0b"></script>
+<script src="js/modules/rebate.js?v=20261202p0b"></script>
+<script src="js/modules/aftersale.js?v=20261202p0b"></script>
+<script src="js/modules/announce.js?v=20261202p0b"></script>
+<script src="js/modules/visit.js?v=20261202p0b"></script>
+<script src="js/modules/finance.js?v=20261202p0b"></script>
+<script src="js/modules/report.js?v=20261202p0b"></script>
+<script src="js/modules/system.js?v=20261202p0b"></script>
+<script src="js/modules/mall.js?v=20261202p0b"></script>
 <script>if (TOKEN && CURRENT_USER) go(homePage());</script>
 </body>
 </html>

@@ -1,0 +1,125 @@
+<view class="page home-page">
+  <view wx:if="{{err}}" class="empty">{{err}}</view>
+
+  <!-- 报头：像一本样本册的封面 -->
+  <view class="masthead">
+    <view class="mh-line">
+      <text class="mh-co">天津市天立独流老醋股份有限公司</text>
+      <text class="mh-date">{{dateText}}</text>
+    </view>
+    <view class="mh-rule"></view>
+    <image class="mh-logo" src="/images/brand-logo-dark.png" mode="widthFix" />
+    <view class="mh-sub">经销商订货平台</view>
+    <view class="mh-slogan">三百年老醋 <text class="mh-dot">·</text> 一瓶一味</view>
+    <view class="mh-issue">TIANLI <text>/</text> {{issue}}</view>
+  </view>
+
+  <!-- 经销商登记页 -->
+  <view wx:if="{{home}}" class="dealer">
+    <view class="dealer-k">DEALER <text>/</text> {{home.customer.level}} 级经销商</view>
+    <view class="dealer-name">{{home.customer.name}}</view>
+    <view class="dealer-meta">
+      <text>{{greeting}}</text>
+      <text class="dot">·</text>
+      <text>{{home.customer.contact || '天立授权经销商'}}</text>
+      <text wx:if="{{home.customer.order_locked}}" class="crit"> · 已锁单</text>
+    </view>
+
+    <view wx:if="{{home.customer.order_locked}}" class="locked">
+      账号已被暂停订货，请联系业务员或财务处理欠款后解锁
+    </view>
+
+    <block wx:if="{{home.customer.credit_enabled && home.customer.credit_limit > 0}}">
+      <view class="credit">
+        <view class="credit-k">授信可用 / AVAILABLE CREDIT</view>
+        <view class="credit-amt">¥{{home.customer.credit_available}}</view>
+        <view class="credit-bar"><view class="credit-fill {{creditPercent >= 90 ? 'crit' : creditPercent >= 70 ? 'warn' : ''}}" style="width:{{creditPercent}}%"></view></view>
+        <view class="credit-meta">总额度 ¥{{home.customer.credit_limit}} <text class="dot">·</text> 已用 ¥{{home.customer.credit_used}}</view>
+      </view>
+    </block>
+    <view wx:else class="cashline glass">
+      <text class="cash-k">结算方式</text>
+      <text>现款结算，下单需上传付款凭证</text>
+    </view>
+
+    <view wx:if="{{home.unread > 0}}" class="unread-line" bindtap="viewNotices">
+      <text class="unread-n">{{home.unread}}</text>
+      <text>条未读消息</text>
+      <text class="arrow">→</text>
+    </view>
+  </view>
+
+  <!-- 待办：账本式两栏，不做九宫格卡片 -->
+  <view class="section">
+    <view class="section-h">
+      <text class="section-k">01 / 待办</text>
+      <text class="section-a" bindtap="goTab" data-page="order">全部订单 →</text>
+    </view>
+    <view class="ledger">
+      <view class="ledger-item glass" wx:for="{{todoList}}" wx:key="k" bindtap="goTab"
+            data-page="{{item.page}}" data-status="{{item.status}}">
+        <text class="li-n {{item.n > 0 ? 'on' : ''}}">{{item.n}}</text>
+        <view class="li-body">
+          <text class="li-l">{{item.label}}</text>
+          <text class="li-a">查看 →</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 入口：编号索引，不用 emoji -->
+  <view class="section">
+    <view class="section-h">
+      <text class="section-k">02 / 入口</text>
+      <text class="section-a">INDEX</text>
+    </view>
+    <view class="index">
+      <view class="index-item glass" bindtap="goOrdering">
+        <text class="ii-n">01</text><text class="ii-t">去订货</text><text class="ii-a">→</text>
+      </view>
+      <view class="index-item glass" bindtap="goTab" data-page="fin">
+        <text class="ii-n">02</text><text class="ii-t">对账单</text><text class="ii-a">→</text>
+      </view>
+      <view class="index-item glass" bindtap="goTab" data-page="order">
+        <text class="ii-n">03</text><text class="ii-t">我的订单</text><text class="ii-a">→</text>
+      </view>
+      <view class="index-item glass" bindtap="callSales">
+        <text class="ii-n">04</text><text class="ii-t">联系业务员</text><text class="ii-a">→</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 公告：编辑式列表 -->
+  <view class="section">
+    <view class="section-h">
+      <text class="section-k">03 / 公告</text>
+      <text class="section-a">{{announcements.length}} 条</text>
+    </view>
+    <view wx:if="{{!announcements.length}}" class="empty">暂无公告</view>
+    <view wx:for="{{announcements}}" wx:key="id" class="ann" bindtap="toggleAnn" data-i="{{index}}">
+      <view class="ann-meta">
+        <text>{{item.type}}</text>
+        <text wx:if="{{item.pinned}}" class="ann-pin">置顶</text>
+      </view>
+      <view class="ann-title">{{item.title}}</view>
+      <view class="ann-c {{item.open ? '' : 'clamp'}}">{{item.content}}</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-h">
+      <text class="section-k">04 / 公司</text>
+      <text class="section-a">TIANJIN</text>
+    </view>
+    <view class="company-card-wrap" bindtap="openCompanyCard" hover-class="company-card-hover">
+      <image class="company-banner" src="/images/company-card.png" mode="widthFix" show-menu-by-longpress />
+      <view class="company-card-hint">
+        <text>点击查看名片</text>
+        <text class="company-card-save">长按可保存</text>
+        <text class="company-card-arrow">→</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="foot" bindtap="onLogout">退出登录</view>
+</view>

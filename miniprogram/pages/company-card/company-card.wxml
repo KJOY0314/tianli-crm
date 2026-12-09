@@ -1,0 +1,14 @@
+<view class="page card-page">
+  <view class="card-stage">
+    <image class="card-img" src="/images/company-card.png" mode="widthFix" show-menu-by-longpress />
+  </view>
+
+  <view class="card-hint">长按名片，选择「保存图片」即可存到相册</view>
+
+  <button class="btn primary block save-btn" bindtap="saveCard">保存到相册</button>
+
+  <view class="card-foot">
+    <view>天津市天立独流老醋股份有限公司</view>
+    <view class="card-foot-sub">天津市静海区独流镇老火车站 · 022-68815101</view>
+  </view>
+</view>

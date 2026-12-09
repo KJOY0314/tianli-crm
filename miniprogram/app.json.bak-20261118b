@@ -1,0 +1,67 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/home/home",
+    "pages/product/product",
+    "pages/order/order",
+    "pages/fin/fin",
+    "pages/me/me",
+    "pages/checkout/checkout",
+    "pages/order-detail/order-detail",
+    "pages/aftersale/aftersale",
+    "pages/statement/statement",
+    "pages/address/address",
+    "pages/notices/notices",
+    "pages/aftersales/aftersales",
+    "pages/company-card/company-card"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTitleText": "天立订货",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F8F5F3",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#7C6A63",
+    "selectedColor": "#A62B1C",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "images/tab-home.png",
+        "selectedIconPath": "images/tab-home-on.png"
+      },
+      {
+        "pagePath": "pages/product/product",
+        "text": "订货",
+        "iconPath": "images/tab-product.png",
+        "selectedIconPath": "images/tab-product-on.png"
+      },
+      {
+        "pagePath": "pages/order/order",
+        "text": "订单",
+        "iconPath": "images/tab-order.png",
+        "selectedIconPath": "images/tab-order-on.png"
+      },
+      {
+        "pagePath": "pages/fin/fin",
+        "text": "对账",
+        "iconPath": "images/tab-fin.png",
+        "selectedIconPath": "images/tab-fin-on.png"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的",
+        "iconPath": "images/tab-me.png",
+        "selectedIconPath": "images/tab-me-on.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

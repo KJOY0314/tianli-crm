@@ -1,0 +1,233 @@
+[
+  {
+    "endpoint": "products",
+    "file": "存货管理档案.xlsx",
+    "status": 200,
+    "ms": 267,
+    "body": {
+      "preview": true,
+      "kind": "product",
+      "total": 488,
+      "create": 0,
+      "update": 488,
+      "active": 0,
+      "inactive": 0,
+      "noPrice": 0,
+      "dbOnly": 1,
+      "errors": [],
+      "errorCount": 0,
+      "sample": [
+        {
+          "sku": "0101010001",
+          "name": "原瓶醋150ml*1*24",
+          "unit": "箱",
+          "price": 0,
+          "status": "下架"
+        },
+        {
+          "sku": "0101010002",
+          "name": "9°米醋500ml*1*12",
+          "unit": "箱",
+          "price": 0,
+          "status": "下架"
+        },
+        {
+          "sku": "0101010003",
+          "name": "2#原瓶醋480ml*1*15（老签）",
+          "unit": "箱",
+          "price": 0,
+          "status": "下架"
+        },
+        {
+          "sku": "0101010004",
+          "name": "2#原瓶醋480ml*1*15（新签）",
+          "unit": "箱",
+          "price": 0,
+          "status": "下架"
+        },
+        {
+          "sku": "0101010005",
+          "name": "白醋480ml*1*15",
+          "unit": "箱",
+          "price": 0,
+          "status": "下架"
+        },
+        {
+          "sku": "0101010006",
+          "name": "白醋500ml*1*15",
+          "unit": "箱",
+          "price": 0,
+          "status": "下架"
+        },
+        {
+          "sku": "0101010007",
+          "name": "白醋420ml*1*15",
+          "unit": "箱",
+          "price": 0,
+          "status": "下架"
+        },
+        {
+          "sku": "0101010008",
+          "name": "1#壶醋960ml*1*12",
+          "unit": "箱",
+          "price": 0,
+          "status": "下架"
+        }
+      ],
+      "warnings": [
+        "系统里有 1 个商品不在 ERP 文件中，本功能不会删除它们。"
+      ]
+    }
+  },
+  {
+    "endpoint": "stock",
+    "file": "现存量明细.xlsx",
+    "status": 404,
+    "ms": 89,
+    "body": {
+      "raw": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /api/import/erp/stock</pre>\n</body>\n</html>\n"
+    }
+  },
+  {
+    "endpoint": "prices",
+    "file": "销售明细.xlsx",
+    "status": 200,
+    "ms": 324,
+    "body": {
+      "preview": true,
+      "kind": "price",
+      "total": 190,
+      "customers": 37,
+      "products": 93,
+      "missingCustomers": 0,
+      "missingProducts": 0,
+      "createCustomers": 0,
+      "errors": [],
+      "errorCount": 0,
+      "warnings": [],
+      "sample": [
+        {
+          "customer": "顺众超市有限责任公司",
+          "sku": "0101010129",
+          "product": "决明桑椹橘皮醋480ml",
+          "price": 7.7,
+          "date": "2026-11-04"
+        },
+        {
+          "customer": "顺众超市有限责任公司",
+          "sku": "0101010049",
+          "product": "决明桑椹橘皮醋480ML*1*6",
+          "price": 46.2,
+          "date": "2026-11-04"
+        },
+        {
+          "customer": "天立零售（杨永）",
+          "sku": "0101010163",
+          "product": "六年醋500ml",
+          "price": 18.8,
+          "date": "2026-11-05"
+        },
+        {
+          "customer": "天立零售（杨永）",
+          "sku": "0102010009",
+          "product": "康好甜面酱1.75KG",
+          "price": 12.5,
+          "date": "2026-11-04"
+        },
+        {
+          "customer": "天立零售（杨永）",
+          "sku": "0101010160",
+          "product": "三年醋500ml",
+          "price": 7.7,
+          "date": "2026-11-04"
+        },
+        {
+          "customer": "天立零售（杨永）",
+          "sku": "02050017",
+          "product": "一号醋",
+          "price": 5.2,
+          "date": "2026-11-05"
+        },
+        {
+          "customer": "天立零售（杨永）",
+          "sku": "0102010019",
+          "product": "津一品豆瓣酱2kg",
+          "price": 20,
+          "date": "2026-11-04"
+        },
+        {
+          "customer": "天立零售（杨永）",
+          "sku": "0101010157",
+          "product": "饺子醋350ml",
+          "price": 5.7,
+          "date": "2026-11-04"
+        }
+      ]
+    }
+  },
+  {
+    "endpoint": "orders",
+    "file": "销售明细.xlsx",
+    "status": 200,
+    "ms": 313,
+    "body": {
+      "preview": true,
+      "kind": "order",
+      "orders": 41,
+      "lines": 352,
+      "gifts": 126,
+      "total": 524013.85,
+      "gross": 582178.35,
+      "giftAmount": 58164.5,
+      "existing": 41,
+      "create": 0,
+      "missingCustomers": 0,
+      "createCustomers": 0,
+      "missingProducts": 0,
+      "serviceProducts": 0,
+      "errors": [],
+      "errorCount": 0,
+      "warnings": [
+        "有 41 张订单已存在，会跳过，不会重复。",
+        "赠品行金额合计 58164.5 元不计入订单总额，订单总额按非赠品行计算。"
+      ],
+      "sample": [
+        {
+          "order_no": "SO2611040001",
+          "customer": "顺众超市有限责任公司",
+          "date": "2026-11-04",
+          "lines": 9,
+          "total": 19364.9
+        },
+        {
+          "order_no": "SO2611040002",
+          "customer": "天立零售（杨永）",
+          "date": "2026-11-04",
+          "lines": 20,
+          "total": 1861.3
+        },
+        {
+          "order_no": "SO2611040003",
+          "customer": "天津市静海区英信副食",
+          "date": "2026-11-04",
+          "lines": 2,
+          "total": 2160
+        },
+        {
+          "order_no": "SO2611040004",
+          "customer": "天津市静海区勤劳副食经营部",
+          "date": "2026-11-04",
+          "lines": 5,
+          "total": 2028
+        },
+        {
+          "order_no": "SO2611040005",
+          "customer": "天津老坛子餐饮管理有限公司",
+          "date": "2026-11-04",
+          "lines": 29,
+          "total": 23759.2
+        }
+      ]
+    }
+  }
+]

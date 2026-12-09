@@ -2,18 +2,73 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { login, authRequired } = require('./auth');
+const crypto = require('crypto');
+const path = require('path');
+const { login, authRequired, logout, changePassword } = require('./auth');
 const { query, wrap } = require('./db');
 
 const app = express();
-app.use(cors());
+app.set('trust proxy', 1);
+
+const CORS_ORIGINS = (process.env.CORS_ORIGINS ||
+  'https://tianlidl.cn,http://47.94.5.75,http://localhost:3000,http://127.0.0.1:3000')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin) return cb(null, true);
+    return cb(null, CORS_ORIGINS.includes(origin));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
+  maxAge: 600,
+}));
 app.use(express.json({ limit: '25mb' }));
+
+// 每个请求一个 request_id，便于把审计日志和访问日志对上。
+app.use((req, res, next) => {
+  req.requestId = req.headers['x-request-id'] || crypto.randomUUID();
+  res.setHeader('X-Request-Id', req.requestId);
+  next();
+});
 
 // 登录（公开）
 app.post('/api/login', login);
 
+// 手机号 + 短信验证码登录（公开，短信登录与自助注册）
+app.use('/api/auth/sms', require('./routes/auth_sms'));
+
+// 上传文件签名校验（供 Nginx auth_request 调用，公开但只验签名）
+app.use('/api/files', require('./routes/files'));
+
+// 企业邀请：预览公开；接受时可选登录（已登录绑定 / 未登录创建账号）
+app.use('/api/invitations', require('./routes/invitations'));
+
 // 其余接口需登录
 app.use('/api', authRequired);
+app.use('/photo-inbox', express.static(process.env.PHOTO_DIR || path.join(__dirname, '..', 'photo-inbox'), { maxAge: '1h', fallthrough: true }));
+app.use('/api/photo-tool', require('./routes/photo_tool'));
+
+// 给 API 响应里的敏感上传路径加短时签名；图片/凭证由 Nginx auth_request 校验 token。
+app.use('/api', (req, res, next) => {
+  const { deepSign } = require('./lib/fileToken');
+  const originalJson = res.json.bind(res);
+  res.json = (body) => {
+    try {
+      if (req.user) body = deepSign(body, req.user.id);
+    } catch (e) {
+      console.error('[file-token] sign response failed:', e.message);
+    }
+    return originalJson(body);
+  };
+  next();
+});
+
+// 退出登录 / 修改密码（都需要当前 token；改密后旧 token 全部失效）
+app.post('/api/auth/logout', wrap(logout));
+app.post('/api/auth/change-password', wrap(changePassword));
 
 // 权限模型：员工（老板/总监/经理/业务员/内勤/仓库）不分职级、全部权限；
 // 仅「客户（经销商）」账户受限——只允许经销商端接口（/mall/*）、下单、查自己的订单、读产品目录与试算价格。
@@ -27,7 +82,8 @@ app.use('/api', (req, res, next) => {
       (p === '/pricing/quote' && req.method === 'POST') ||
       (p.startsWith('/orders') && req.method === 'GET') ||
       ((p === '/orders' || p === '/orders/') && req.method === 'POST') ||
-      (/^\/orders\/\d+\/(sign|cancel)$/.test(p) && req.method === 'POST');
+      (/^\/orders\/\d+\/(sign|cancel)$/.test(p) && req.method === 'POST') ||
+      p.startsWith('/orgs');
     if (!ok) return res.status(403).json({ error: '客户账户仅可下单，无此权限' });
   }
   next();
@@ -49,6 +105,7 @@ app.get('/api/me', wrap(async (req, res) => {
 }));
 
 // 各模块路由
+app.use('/api/orgs', require('./routes/orgs'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/customers', require('./routes/customers'));
 app.use('/api/accounts', require('./routes/accounts'));
@@ -64,6 +121,9 @@ app.use('/api/import', require('./routes/import'));
 // —— v2 架构新增（B2B 订货）——
 app.use('/api/settings', require('./routes/settings'));
 app.use('/api/pricing', require('./routes/pricing'));
+app.use('/api/import/erp', require('./routes/import_erp'));
+// —— v9 行为事件与数据分析 ——
+app.use('/api', require('./routes/analytics'));
 
 // 挂载一个路由模块；文件缺失时只告警不崩（便于分阶段上线），正式发布后可改为直接 require
 function mount(path, mod) {
