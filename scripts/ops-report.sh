@@ -246,7 +246,7 @@ for qf in $(ls -1t "$OPS"/report-20??Q?.md 2>/dev/null | head -8); do
   report_rows="$report_rows<tr><td>$qb<span class='tag'>季度巡检</span></td><td>$(date -r "$qf" '+%Y-%m-%d %H:%M')</td><td>$(du -h "$qf" | cut -f1)</td><td class='ops'><a href='dl/$qb' target='_blank'>查看</a><a href='dl/$qb' download>下载</a></td></tr>"
 done
 if [ -f "$OPS/report-$YM.md" ]; then
-  report_rows="<tr><td>report-$YM.md<span class='tag'>本月月报</span></td><td>$(date -r "$OPS/report-$YM.md" '+%Y-%m-%d %H:%M')</td><td>$(du -h "$OPS/report-$YM.md" | cut -f1)</td><td class='ops'><a href='dl/report-$YM.md' target='_blank'>查看</a><a href='dl/report-$YM.md' download>下载</a></td></tr>"
+  report_rows="$report_rows<tr><td>report-$YM.md<span class='tag'>本月月报</span></td><td>$(date -r "$OPS/report-$YM.md" '+%Y-%m-%d %H:%M')</td><td>$(du -h "$OPS/report-$YM.md" | cut -f1)</td><td class='ops'><a href='dl/report-$YM.md' target='_blank'>查看</a><a href='dl/report-$YM.md' download>下载</a></td></tr>"
 fi
 for f in $(ls -1t "$OPS"/report-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9].md 2>/dev/null | head -40); do
   b=$(basename "$f")
