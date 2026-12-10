@@ -118,6 +118,25 @@ if [ "${oss_sec:-0}" -ge 36 ]; then
   verdict="需要注意"; ok=0
 fi
 
+# ---------- 备库状态（走 SSH 读从库，连不上就标未知） ----------
+SB_HOST=39.107.100.193
+sb_info=$(timeout 8 ssh -o BatchMode=yes -o ConnectTimeout=5 -i /root/.ssh/id_ed25519 root@$SB_HOST \
+  "su postgres -c \"psql -tAc \\\"select coalesce(status,'none'), coalesce(pg_wal_lsn_diff(pg_last_wal_receive_lsn(),pg_last_wal_replay_lsn())::bigint,0), pg_is_in_recovery() from pg_stat_wal_receiver\\\"\"" 2>/dev/null | tail -1)
+if [ -n "$sb_info" ]; then
+  sb_state=$(echo "$sb_info" | cut -d'|' -f1)
+  sb_gap=$(echo "$sb_info" | cut -d'|' -f2)
+  sb_rec=$(echo "$sb_info" | cut -d'|' -f3)
+  if [ "$sb_state" = "streaming" ]; then
+    sb_text="同步中（差额 ${sb_gap:-0} 字节）"
+  else
+    sb_text="异常（接收器 ${sb_state:-无}）"
+    issues="$issues<li>备库同步异常：接收器 $sb_state</li>"; verdict="需要注意"; ok=0
+  fi
+else
+  sb_text="连不上"
+  issues="$issues<li>备库连不上（SSH 不通或服务未运行）</li>"; verdict="需要注意"; ok=0
+fi
+
 # ---------- 日程：近 90 天到期项 ----------
 calrows=""
 add_cal(){
@@ -381,6 +400,13 @@ pre{margin:0;background:#fff;border-radius:0 0 12px 12px;padding:16px;font:12px/
 <h2>近 90 天</h2>
 <table><thead><tr><th>事项</th><th>日期</th><th>还剩</th><th>谁来做</th></tr></thead><tbody>$calrows</tbody></table>
 <p class="muted">每日备份、每月 1 日恢复演练、每季巡检报告都由服务器自己跑，不在这张表里。</p>
+
+<h2>双机</h2>
+<table><thead><tr><th>项目</th><th>状态</th></tr></thead><tbody>
+<tr><td>主库 60.205.144.105</td><td>本机，对外服务</td></tr>
+<tr><td>备库 39.107.100.193</td><td>$sb_text</td></tr>
+<tr><td>同步方式</td><td>PostgreSQL 流复制，经加密隧道，数据库端口不对公网开放</td></tr>
+</tbody></table>
 
 <h2>业务数据</h2>
 <div class="cards">
