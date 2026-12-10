@@ -54,7 +54,7 @@ def percent_encode(s):
     return urllib.parse.quote(str(s), safe="~")
 
 
-def send_sms(cfg, text_name, text_time):
+def send_sms(cfg, text_time):
     """调阿里云 SendSms（RPC 签名 v1.0，HMAC-SHA1）。"""
     params = {
         "AccessKeyId": cfg["ALIYUN_AK_ID"],
@@ -67,7 +67,7 @@ def send_sms(cfg, text_name, text_time):
         "SignatureNonce": uuid.uuid4().hex,
         "SignatureVersion": "1.0",
         "TemplateCode": cfg["SMS_TEMPLATE"],
-        "TemplateParam": '{"name":"%s","time":"%s"}' % (text_name, text_time),
+        "TemplateParam": '{"time":"%s"}' % text_time,
         "Timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "Version": "2017-05-25",
     }
@@ -104,7 +104,7 @@ def main():
         if state["status"] == "DOWN" and state.get("alerted") == "1":
             if cfg.get("ALIYUN_AK_ID"):
                 try:
-                    send_sms(cfg, "天立订购平台", time.strftime("%m-%d %H:%M"))
+                    send_sms(cfg, time.strftime("%m-%d %H:%M"))
                 except Exception as e:  # 发不出去也要把状态改回来
                     print("恢复短信发送失败:", e)
         state["status"] = "OK"
@@ -119,7 +119,7 @@ def main():
             print("站点不通，但还没配短信（缺 AK）")
         else:
             try:
-                send_sms(cfg, "天立订购平台", time.strftime("%m-%d %H:%M"))
+                send_sms(cfg, time.strftime("%m-%d %H:%M"))
                 state["alerted"] = "1"
             except Exception as e:
                 print("告警短信发送失败:", e)
