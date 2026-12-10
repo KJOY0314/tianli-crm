@@ -38,6 +38,24 @@ m_cust=$(q "select count(*) from customers where created_at >= date_trunc('month
 m_ord=$(q "select count(*) from orders where created_at >= date_trunc('month',now())")
 m_amt=$(q "select coalesce(to_char(sum(total_amount),'FM999,999,990.00'),'0') from orders where created_at >= date_trunc('month',now()) and status <> '已取消'")
 m_items=$(q "select count(*) from order_items i join orders o on o.id = i.order_id where o.created_at >= date_trunc('month',now())")
+# ---------- 数据库压力（pg_stat_statements） ----------
+CPU_CORES=$(nproc 2>/dev/null || echo 1)
+LOAD1=$(cut -d' ' -f1 /proc/loadavg 2>/dev/null || echo 0)
+CPU_PCT=$(awk -v l="$LOAD1" -v c="$CPU_CORES" 'BEGIN{printf "%.0f", (l/c)*100}')
+db_conn_active=$(q "select count(*) from pg_stat_activity where datname='crm' and state='active'")
+db_conn_total=$(q "select count(*) from pg_stat_activity where datname='crm'")
+db_maxconn=$(q "show max_connections")
+db_cache=$(q "select round(100.0*sum(blks_hit)/nullif(sum(blks_hit)+sum(blks_read),0),1) from pg_stat_database where datname='crm'")
+db_slow=$(q "select count(*) from pg_stat_statements where mean_exec_time > 500 and calls > 0")
+db_calls=$(q "select sum(calls) from pg_stat_statements")
+db_top=$(psql -h 127.0.0.1 -U crm -d crm -tA -c "select left(regexp_replace(query, '[[:space:]]+', ' ', 'g'), 90) || '|' || calls || '|' || round(mean_exec_time::numeric, 1) || '|' || round(total_exec_time::numeric) from pg_stat_statements where calls > 0 and query !~* '(pg_stat_statements|pg_size_pretty|n_live_tup|pg_database_size|pg_stat_activity)' order by total_exec_time desc limit 5" 2>/dev/null \
+  | while IFS='|' read -r sql_text c_calls c_mean c_total; do
+      printf '<tr><td class="sql">%s</td><td class="num">%s</td><td class="num">%s ms</td><td class="num">%s ms</td></tr>' \
+        "$(printf '%s' "$sql_text" | esc)" "$c_calls" "$c_mean" "$c_total"
+    done)
+cpu_cls=$([ "${CPU_PCT:-0}" -gt 60 ] && echo "warn" || echo "")
+conn_cls=$([ "${db_conn_total:-0}" -gt 20 ] && echo "warn" || echo "")
+slow_cls=$([ "${db_slow:-0}" -gt 0 ] && echo "warn" || echo "")
 m_login=$(q "select count(*) from login_logs where created_at >= date_trunc('month',now())")
 
 # ---------- 备份 ----------
@@ -238,6 +256,8 @@ h2{font-size:17px;font-weight:600;margin:30px 0 12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:12px}
 .card{background:#fff;border-radius:14px;padding:16px 18px}
 .card .k{color:var(--gray);font-size:12px;margin-bottom:6px}
+.card .v.warn{color:#c2410c}
+.sql{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#4b4b52;word-break:break-all}
 .card .v{font-size:22px;font-weight:600;letter-spacing:-.01em}
 .card .n{color:var(--gray);font-size:12px;margin-top:4px}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:14px}
@@ -292,6 +312,19 @@ pre{margin:0;background:#fff;border-radius:0 0 12px 12px;padding:16px;font:12px/
   <div class="card"><div class="k">收款登记</div><div class="v">$n_pay</div><div class="n">未启用时为 0</div></div>
   <div class="card"><div class="k">数据库</div><div class="v">$dbsize</div><div class="n">全表 $rows_all 行</div></div>
 </div>
+
+<h2>数据库压力</h2>
+<div class="cards">
+  <div class="card"><div class="k">主库 CPU</div><div class="v ${cpu_cls}">${CPU_PCT}%</div><div class="n">负载 ${LOAD1} / ${CPU_CORES} 核 · 超 60% 需关注</div></div>
+  <div class="card"><div class="k">活跃连接</div><div class="v ${conn_cls}">${db_conn_active}</div><div class="n">当前 ${db_conn_total} / 上限 ${db_maxconn} · 超 20 需关注</div></div>
+  <div class="card"><div class="k">慢查询</div><div class="v ${slow_cls}">${db_slow}</div><div class="n">平均耗时超 500ms 的语句数</div></div>
+  <div class="card"><div class="k">缓存命中</div><div class="v">${db_cache}%</div><div class="n">低于 95% 说明内存不够</div></div>
+  <div class="card"><div class="k">累计调用</div><div class="v">${db_calls}</div><div class="n">统计自上次重启</div></div>
+</div>
+<table>
+<tr><th>最耗时的 5 条 SQL</th><th class="num">调用</th><th class="num">平均</th><th class="num">总耗时</th></tr>
+${db_top}
+</table>
 
 <h2>服务器</h2>
 <table>
