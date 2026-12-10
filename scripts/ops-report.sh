@@ -156,6 +156,40 @@ cat > "$OPS/report-$YM.md" <<MD
 $(echo "$issues" | sed 's/<li[^>]*>/- /g; s|</li>||g')
 MD
 
+# ---------- 季度巡检报告（每季度首日 05:00 由 cron 调 --quarterly 生成） ----------
+QM=$(date +%-m); QN=$(( (QM - 1) / 3 + 1 )); YQ="$(date +%Y)Q$QN"
+if [ "${1:-}" = "--quarterly" ]; then
+  qs=$(( (QN - 1) * 3 + 1 )); qe=$(( QN * 3 ))
+  cat > "$OPS/report-$YQ.md" <<MD
+# 天立 CRM 季度巡检 · $YQ
+
+生成于 $TS　覆盖 $(date +%Y) 年 $qs–$qe 月
+
+## 一、业务数据
+- 客户累计 $n_cust 户，近 30 天新增 $n_cust_new 户
+- 商品 $n_prod 个，库存记录 $n_stock 条
+- 订单累计 $n_ord 张；近 30 天 $n_ord_new 张、金额 $amt_30d
+- 本月新增客户 $m_cust 家、订单 $m_ord 张、明细 $m_items 行
+- 数据库 $dbsize，全表 $rows_all 行
+
+## 二、备份与恢复
+- 近 14 天数据库备份 $bk_days 份；校验通过 $sha_ok，失败 $sha_bad
+- 最近一次恢复演练：$drill
+- 月度快照 $monthly_cnt 份，最新 $monthly_last
+
+## 三、运行状况
+- 服务 $svc；近 30 天错误日志 $err30 条
+- 磁盘 $disk；内存 $memline；证书剩余 $cert_left 天
+- 近 30 天登录 $n_login 次、审计操作 $n_audit 条
+- 数据库缓存命中 ${db_cache}%，近 30 天活跃连接 $db_conn_active
+
+## 四、本季需要处理
+$(echo "$issues" | sed 's/<li[^>]*>/- /g; s|</li>||g')
+MD
+  cp -f "$OPS/report-$YQ.md" "$DL/report-$YQ.md" 2>/dev/null
+  echo "quarterly report -> $OPS/report-$YQ.md"
+fi
+
 # ---------- 可下载文件 ----------
 cp -f "$OPS/report-$TODAY.md" "$DL/report-$TODAY.md" 2>/dev/null
 cp -f "$OPS/report-$YM.md" "$DL/report-$YM.md" 2>/dev/null
@@ -207,6 +241,10 @@ fi
 
 # 月报列表行
 report_rows=""
+for qf in $(ls -1t "$OPS"/report-20??Q?.md 2>/dev/null | head -8); do
+  qb=$(basename "$qf")
+  report_rows="$report_rows<tr><td>$qb<span class='tag'>季度巡检</span></td><td>$(date -r "$qf" '+%Y-%m-%d %H:%M')</td><td>$(du -h "$qf" | cut -f1)</td><td class='ops'><a href='dl/$qb' target='_blank'>查看</a><a href='dl/$qb' download>下载</a></td></tr>"
+done
 if [ -f "$OPS/report-$YM.md" ]; then
   report_rows="<tr><td>report-$YM.md<span class='tag'>本月月报</span></td><td>$(date -r "$OPS/report-$YM.md" '+%Y-%m-%d %H:%M')</td><td>$(du -h "$OPS/report-$YM.md" | cut -f1)</td><td class='ops'><a href='dl/report-$YM.md' target='_blank'>查看</a><a href='dl/report-$YM.md' download>下载</a></td></tr>"
 fi
@@ -403,6 +441,10 @@ var lb=document.querySelector('.logtabs button'); if(lb) lb.classList.add('class
 HTML
 
 chmod 644 "$OPS/index.html"
-find "$OPS" -maxdepth 1 -name 'report-*.md' -mtime +60 -delete
-find "$DL" -maxdepth 1 -name 'report-*.md' -mtime +60 -delete
+find "$OPS" -maxdepth 1 -name 'report-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9].md' -mtime +60 -delete
+find "$DL" -maxdepth 1 -name 'report-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9].md' -mtime +60 -delete
+find "$OPS" -maxdepth 1 -name 'report-20??-??.md' -mtime +400 -delete
+find "$DL" -maxdepth 1 -name 'report-20??-??.md' -mtime +400 -delete
+find "$OPS" -maxdepth 1 -name 'report-20??Q?.md' -mtime +760 -delete
+find "$DL" -maxdepth 1 -name 'report-20??Q?.md' -mtime +760 -delete
 echo "ok $TS status=$verdict"
