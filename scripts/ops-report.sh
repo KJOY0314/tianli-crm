@@ -102,6 +102,42 @@ issues=""
 verdict="正常"; ok=1
 echo "$issues" | grep -qv ">未发现异常<" && { verdict="需要注意"; ok=0; }
 
+
+# ---------- 异地同步（OSS）最近一次成功 ----------
+oss_line=$(journalctl -u crm-oss-backup.service --no-pager 2>/dev/null | grep "结束：" | tail -1)
+if [ -n "$oss_line" ]; then
+  oss_ts=$(echo "$oss_line" | cut -c1-15)
+  oss_sec=$(( ( $(date +%s) - $(date -d "$oss_ts" +%s) ) / 3600 ))
+  oss_state="正常（${oss_sec} 小时前）"
+  [ "$oss_sec" -ge 36 ] && oss_state="异常（${oss_sec} 小时未成功）"
+else
+  oss_state="没有记录"
+fi
+if [ "${oss_sec:-0}" -ge 36 ]; then
+  issues="$issues<li>异地备份 ${oss_sec} 小时没有成功（上次：${oss_ts:-无}）</li>"
+  verdict="需要注意"; ok=0
+fi
+
+# ---------- 日程：近 90 天到期项 ----------
+calrows=""
+add_cal(){
+  local d="$1" what="$2" who="$3" left cls when
+  left=$(( ( $(date -d "$d" +%s) - $(date -d "$(date +%F)" +%s) ) / 86400 ))
+  [ "$left" -lt -14 ] && return 0
+  cls=""; [ "$left" -le 30 ] && cls=" class=\"warn\""
+  if [ "$left" -ge 0 ]; then when="$left 天后"; else when="已过期 $((0-left)) 天"; fi
+  calrows="$calrows<tr$cls><td>$what</td><td>$d</td><td>$when</td><td>$who</td></tr>"
+}
+add_cal 2026-12-17 "旧机观察期满，可退订" "你"
+add_cal 2027-01-05 "合同年度续签、尾款结算" "你"
+add_cal 2027-03-02 "SSL 证书到期（certbot 自动续，看是否报错）" "自动"
+add_cal 2027-06-30 "半年一次备份介质核对" "远程处理"
+add_cal 2027-09-13 "旧云资源到期" "你"
+add_cal 2027-11-13 "域名 tianlidl.cn 到期" "你"
+add_cal 2027-12-09 "主库 ECS 到期（99 档每年只能续 1 次）" "你"
+add_cal 2027-12-10 "备库 ECS 到期" "你"
+[ -z "$calrows" ] && calrows="<tr><td colspan='4' class='muted'>90 天内没有到期项</td></tr>"
+
 # ---------- 月报 ----------
 cat > "$OPS/report-$TODAY.md" <<MD
 # 天立 CRM 月报 $YM
@@ -303,6 +339,7 @@ th,td{text-align:left;padding:11px 16px;border-bottom:1px solid #f0f0f2;vertical
 th{color:var(--gray);font-weight:500;font-size:12px;background:#fafafa}
 tr:last-child td{border-bottom:0}
 td:first-child{width:30%}
+tr.warn td{background:#fff8e6}
 a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline}
 td.ops a{display:inline-block;margin-right:14px;font-size:13px;min-height:24px}
@@ -340,6 +377,10 @@ pre{margin:0;background:#fff;border-radius:0 0 12px 12px;padding:16px;font:12px/
 <div class="view on" id="v1">
 <p class="verdict $([ $ok -eq 1 ] && echo v-ok || echo v-warn)">$verdict</p>
 <ul>$issues</ul>
+
+<h2>近 90 天</h2>
+<table><thead><tr><th>事项</th><th>日期</th><th>还剩</th><th>谁来做</th></tr></thead><tbody>$calrows</tbody></table>
+<p class="muted">每日备份、每月 1 日恢复演练、每季巡检报告都由服务器自己跑，不在这张表里。</p>
 
 <h2>业务数据</h2>
 <div class="cards">
@@ -404,6 +445,7 @@ $log_panes
 <tr><td>最新一份</td><td>$bk_last_name ｜ $bk_last_size ｜ $bk_last_time</td></tr>
 <tr><td>校验结果</td><td>通过 $sha_ok ｜ 失败 $sha_bad</td></tr>
 <tr><td>最新站点程序备份</td><td>$site_last</td></tr>
+<tr><td>异地同步（阿里云 OSS）</td><td>$oss_state</td></tr>
 <tr><td>月度快照</td><td>$monthly_cnt 份，最新 $monthly_last</td></tr>
 <tr><td>最近一次恢复演练</td><td>$drill</td></tr>
 </table>
