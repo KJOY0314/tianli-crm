@@ -121,7 +121,7 @@ fi
 # ---------- 备库状态（走 SSH 读从库，连不上就标未知） ----------
 SB_HOST=39.107.100.193
 sb_info=$(timeout 8 ssh -o BatchMode=yes -o ConnectTimeout=5 -i /root/.ssh/id_ed25519 root@$SB_HOST \
-  "su postgres -c \"psql -tAc \\\"select coalesce(status,'none'), coalesce(pg_wal_lsn_diff(pg_last_wal_receive_lsn(),pg_last_wal_replay_lsn())::bigint,0), pg_is_in_recovery() from pg_stat_wal_receiver\\\"\"" 2>/dev/null | tail -1)
+  "su postgres -c \"psql -tAc \\\"select coalesce(status,'none'), greatest(coalesce(pg_wal_lsn_diff(pg_last_wal_receive_lsn(),pg_last_wal_replay_lsn()),0),0)::bigint, pg_is_in_recovery() from pg_stat_wal_receiver\\\"\"" 2>/dev/null | tail -1)
 if [ -n "$sb_info" ]; then
   sb_state=$(echo "$sb_info" | cut -d'|' -f1)
   sb_gap=$(echo "$sb_info" | cut -d'|' -f2)

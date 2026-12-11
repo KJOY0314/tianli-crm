@@ -14,7 +14,7 @@ if [ "$STATUS" != "streaming" ]; then
   exit 0
 fi
 
-GAP=$(su postgres -c "psql -tAc \"select pg_wal_lsn_diff(pg_last_wal_receive_lsn(), pg_last_wal_replay_lsn())::bigint\"" 2>/dev/null)
+GAP=$(su postgres -c "psql -tAc \"select greatest(coalesce(pg_wal_lsn_diff(pg_last_wal_receive_lsn(), pg_last_wal_replay_lsn()),0),0)::bigint\"" 2>/dev/null)
 if [ -n "$GAP" ] && [ "$GAP" -gt 67108864 ]; then
   echo "$(date '+%F %T') 重放落后 ${GAP} 字节（超 64MB）" >> "$LOG"
 fi
