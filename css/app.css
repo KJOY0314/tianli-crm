@@ -1,6 +1,6 @@
 ﻿/* 真实网站新增样式（在 style.css 之上） */
-.loading { padding: 48px; text-align: center; color: #898781; }
-.empty { padding: 32px; text-align: center; color: #898781; }
+.loading { padding: 48px; text-align: center; color: #6E6A64; }
+.empty { padding: 32px; text-align: center; color: #6E6A64; }
 .link.danger { color: #d03b3b; }
 .logout { margin-left: auto; cursor: pointer; color: #8ba1b8; font-size: 12px; white-space: nowrap; }
 .logout:hover { color: #fff; }
@@ -1129,3 +1129,15 @@ body:not(.is-mall) .modal.xl-modal { max-height: 92vh; }
 
 /* 强制改密弹窗不可关闭 */
 .modal.no-close .modal-close{display:none}
+
+/* ===== 手机端：拜访 / 动销 等重表页面的兜底 ===== */
+@media (max-width: 600px) {
+  /* 表格整体可横向滑动，不挤压单元格 */
+  .card table, .panel table { display: block; overflow-x: auto; white-space: nowrap; }
+  /* 打卡卡片与照片 */
+  .photo-thumb, .photo-add, .punch-photos img { width: 64px; height: 64px; }
+  .punch-head { flex-wrap: wrap; }
+  /* 表单行在窄屏下改为上下排列 */
+  .form-row, .field-row { display: block; }
+  .form-row > *, .field-row > * { width: 100%; margin-bottom: 10px; }
+}
