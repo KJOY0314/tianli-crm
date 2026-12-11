@@ -215,6 +215,35 @@ function applyLogin(data) {
   paintShell();
   renderNav();
   go(homePage());
+  // 首次登录（共享初始密码）必须先改掉，否则 985 个客户共用同一密码，谁都能登别人的号。
+  if (data.user && data.user.must_change_password) setTimeout(forceChangePwd, 200);
+}
+
+function forceChangePwd() {
+  openModal(`
+    <div class="modal-hd"><h3>首次登录，请设置自己的密码</h3></div>
+    <div class="modal-bd">
+      <div class="kpi-note" style="margin-bottom:12px">当前用的是初始密码，改掉之后只有你自己知道。改完会用新密码重新登录。</div>
+      <div class="field"><label>当前密码</label><input id="fcOld" type="password" autocomplete="current-password" /></div>
+      <div class="field"><label>新密码（至少 10 位）</label><input id="fcNew" type="password" autocomplete="new-password" /></div>
+      <div class="field"><label>再输一次新密码</label><input id="fcNew2" type="password" autocomplete="new-password" /></div>
+    </div>
+    <div class="modal-ft"><button class="btn primary" onclick="forceChangeSubmit()">保存并重新登录</button></div>`, 460, 'no-close');
+}
+
+async function forceChangeSubmit() {
+  const oldP = document.getElementById('fcOld').value;
+  const a = document.getElementById('fcNew').value;
+  const b = document.getElementById('fcNew2').value;
+  if (!oldP) { toast('请填写当前密码'); return; }
+  if (a.length < 10) { toast('新密码至少 10 位'); return; }
+  if (a !== b) { toast('两次输入的新密码不一致'); return; }
+  if (a === oldP) { toast('新密码不能和当前密码一样'); return; }
+  try {
+    await api('/auth/change-password', { method: 'POST', body: { old_password: oldP, new_password: a } });
+    toast('密码已设置，请用新密码登录');
+    setTimeout(() => logout(), 600);
+  } catch (e) { toast(e.message); }
 }
 
 async function doLogin() {

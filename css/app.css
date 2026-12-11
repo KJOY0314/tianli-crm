@@ -1127,3 +1127,5 @@ body:not(.is-mall) .modal.xl-modal { max-height: 92vh; }
 
 /* 客户分级参考：只读估算值，用虚线圈出以示非人工确认等级 */
 
+/* 强制改密弹窗不可关闭 */
+.modal.no-close .modal-close{display:none}
