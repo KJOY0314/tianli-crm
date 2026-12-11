@@ -3,6 +3,7 @@ let STOCK_ROWS = [];
 let STOCK_ALERTS = [];
 let STOCK_MOVES = [];
 let STOCK_INIT_ROWS = [];
+let STOCK_PENDING = [];   // 回滚回补待确认
 
 // 数量格式化：整数不带小数点，小数保留 2 位
 function qtyFmt(n) {
@@ -21,17 +22,28 @@ function stockLogQty(n) {
 }
 
 PAGES_MAP['stock'] = async () => {
-  const [rows, alerts] = await Promise.all([
+  const [rows, alerts, pending] = await Promise.all([
     api('/stock'),
     api('/stock/alerts').catch(() => []),
+    api('/stock/rollback-pending').catch(() => []),
   ]);
   STOCK_ROWS = rows || [];
+  STOCK_PENDING = Array.isArray(pending) ? pending : [];
   STOCK_ALERTS = Array.isArray(alerts) ? alerts : (alerts.items || []);
   STOCK_MOVES = [];   // 每次进入页面重新加载流水，避免重新进入时卡在“加载中”
   const cats = [...new Set(STOCK_ROWS.map(s => s.category).filter(Boolean))];
   const totalQty = STOCK_ROWS.reduce((a, s) => a + Number(s.quantity || 0), 0);
   const productOpts = STOCK_ROWS.map(s => `<option value="${s.product_id}">${esc(s.sku)} ${esc(s.name)}</option>`).join('');
   return `
+    ${STOCK_PENDING.length ? `
+    <div class="card mb16" style="border-left:3px solid #c8a15a;background:#fffaf0">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <b>待确认回补 ${STOCK_PENDING.length} 条</b>
+        <span class="muted">导入批次回滚后，原订单占用的库存不会自动退回，需要确认后才入账。</span>
+        <span class="spacer"></span>
+        <button class="btn" onclick="stockPendingList()">查看并处理</button>
+      </div>
+    </div>` : ''}
     <div class="grid cols-3 mb16">
       <div class="tile"><div class="label">SKU 数</div><div class="value">${STOCK_ROWS.length}</div></div>
       <div class="tile"><div class="label">预警数</div><div class="value" style="${STOCK_ALERTS.length ? 'color:#d03b3b' : ''}">${STOCK_ALERTS.length}</div></div>
@@ -379,4 +391,39 @@ function stockExport() {
   }));
   downloadCSV('库存_' + today() + '.csv', rows);
   toast('已导出库存 ' + rows.length + ' 条');
+}
+
+// ---------------- 回滚回补：待确认列表 ----------------
+async function stockPendingList() {
+  STOCK_PENDING = await api('/stock/rollback-pending');
+  const rows = STOCK_PENDING.map(x => `
+    <tr>
+      <td>${esc(x.product_name || '')}</td>
+      <td class="num">${esc(x.sku || '')}</td>
+      <td class="num">${qtyFmt(x.qty)}</td>
+      <td class="muted">${esc(x.order_no || '')}</td>
+      <td class="muted">${stockTime(x.created_at)}</td>
+      <td>
+        <a class="link" onclick="stockPendingDecide(${x.id}, true)">确认回补</a>
+        <a class="link" href="javascript:;" style="color:#8a8a8a" onclick="stockPendingDecide(${x.id}, false)">不补</a>
+      </td>
+    </tr>`).join('');
+  openModal(`
+    <h3>待确认回补</h3>
+    <p class="muted">确认后按正数入账，库存流水会留一条「回滚回补」记录；不补则标记为已驳回，库存不变。</p>
+    <div class="card"><table>
+      <thead><tr><th>货品</th><th>存货编码</th><th>数量</th><th>原订单</th><th>产生时间</th><th>操作</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="6" class="empty">没有待确认的回补</td></tr>'}</tbody>
+    </table></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>
+  `, 720);
+}
+
+async function stockPendingDecide(id, approve) {
+  try {
+    await api('/stock/rollback-pending/' + id + '/decide', { method: 'POST', body: { approve } });
+    toast(approve ? '已确认回补，库存已更新' : '已标记为不补');
+    closeModal();
+    go('stock');
+  } catch (e) { toast(e.message || '操作失败', 'err'); }
 }

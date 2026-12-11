@@ -716,8 +716,23 @@ router.post('/rollback', wrap(async (req, res) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    let orders = 0, prices = 0, products = 0, customers = 0, stock = 0;
+    let orders = 0, prices = 0, products = 0, customers = 0, stock = 0, pending_restore = 0;
     for (const o of (p.orders || [])) {
+      // 回滚前：这张订单当初占用的库存不自动退回，写入待确认，由内勤/管理层决定
+      const mv = await client.query(
+        `SELECT product_id, sum(-qty) AS qty FROM stock_moves
+         WHERE ref_type='order' AND ref_id=$1 AND qty < 0 GROUP BY product_id`,
+        [o.id]
+      );
+      for (const row of mv.rows) {
+        await client.query(
+          `INSERT INTO stock_rollback_pending (batch_id, order_no, product_id, qty, note)
+           VALUES ($1,$2,$3,$4,$5)`,
+          [b.id, o.order_no || String(o.id), row.product_id, row.qty,
+           '订单回滚后待确认回补（原为下单占库）']
+        );
+        pending_restore++;
+      }
       await client.query('DELETE FROM orders WHERE id=$1', [o.id]);
       orders++;
     }
@@ -777,7 +792,7 @@ router.post('/rollback', wrap(async (req, res) => {
     }
     await client.query('UPDATE import_batches SET status=\'rolled_back\', rolled_back_at=now() WHERE id=$1', [id]);
     await client.query('COMMIT');
-    res.json({ rolled_back: true, orders, prices, products, customers, stock, warnings });
+    res.json({ rolled_back: true, orders, prices, products, customers, stock, pending_restore, warnings });
   } catch (e) {
     await client.query('ROLLBACK');
     throw e;

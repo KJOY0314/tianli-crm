@@ -95,7 +95,7 @@ function ordRow(o) {
     <td>${esc(o.customer_name || '')}<div class="muted">${esc(o.salesperson_name || '')}</div></td>
     <td class="num">¥${money(o.total_amount)}</td>
     <td>${orderSettleTag(o.settle_mode)}</td>
-    <td>${orderStatusBadge(o.status)}</td>
+    <td>${orderStatusBadge(o.status)}${o.shortage ? ' <span class="tag warn">缺货待产</span>' : ''}</td>
     <td>${fmtTime(o.created_at)}</td>
     <td>${esc(o.delivery_no || '—')}${o.carrier ? `<div class="muted">${esc(o.carrier)}</div>` : ''}</td>
     <td style="max-width:200px">${esc(o.product_name || '')}${o.total_qty ? `<div class="muted">共 ${o.total_qty} 件</div>` : ''}</td>
@@ -113,7 +113,7 @@ function ordCard(o) {
   return `<div class="c-card o-card">
     <div class="o-top">
       <span class="o-no" onclick="orderDetail(${o.id})">${esc(o.order_no || '')}</span>
-      <span class="o-tags">${orderStatusBadge(o.status)}</span>
+      <span class="o-tags">${orderStatusBadge(o.status)}${o.shortage ? '<span class="tag warn">缺货待产</span>' : ''}</span>
     </div>
     <div class="o-line"><span class="o-v o-cust">${esc(o.customer_name || '')}</span>${sub ? `<span class="o-sub">${sub}</span>` : ''}</div>
     <div class="o-line o-money">

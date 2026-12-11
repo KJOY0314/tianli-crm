@@ -169,4 +169,57 @@ router.post('/initial', wrap(async (req, res) => {
   res.json({ count: results.length, items: results });
 }));
 
+// ---------------- 回滚回补：导入批次回滚后需人工确认 ----------------
+// GET /stock/rollback-pending：待确认列表（含商品名）
+router.get('/rollback-pending', wrap(async (req, res) => {
+  const r = await query(
+    `SELECT p.id, p.batch_id, p.order_no, p.product_id, p.qty, p.status, p.created_at,
+            pr.name AS product_name, pr.sku
+     FROM stock_rollback_pending p JOIN products pr ON pr.id = p.product_id
+     WHERE p.status = 'pending' ORDER BY p.created_at DESC`
+  );
+  res.json(r.rows);
+}));
+
+// POST /stock/rollback-pending/:id/decide  { approve: true|false, note }
+// 只有内勤、老板、管理层能确认；确认后按流水入账（type=回滚回补）
+router.post('/rollback-pending/:id/decide', wrap(async (req, res) => {
+  const role = req.user && req.user.role;
+  if (!(R.isOffice(role) || R.isBoss(role) || R.isManager(role))) {
+    return res.status(403).json({ error: '只有内勤或管理层可以确认回补' });
+  }
+  const approve = !!(req.body && req.body.approve);
+  const note = (req.body && req.body.note) || '';
+  const id = Number(req.params.id);
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const row = (await client.query(
+      'SELECT * FROM stock_rollback_pending WHERE id=$1 FOR UPDATE', [id]
+    )).rows[0];
+    if (!row) { await client.query('ROLLBACK'); return res.status(404).json({ error: '记录不存在' }); }
+    if (row.status !== 'pending') { await client.query('ROLLBACK'); return res.status(400).json({ error: '该记录已处理' }); }
+    if (approve) {
+      await stockLib.move(client, {
+        productId: row.product_id, delta: Number(row.qty), type: '回滚回补',
+        refType: 'rollback', refId: row.id,
+        note: '导入批次 ' + (row.batch_id || '') + ' 回滚回补，经 ' + (req.user.username || '') + ' 确认' + (note ? '：' + note : ''),
+        operatorId: req.user.id,
+      });
+    }
+    await client.query(
+      `UPDATE stock_rollback_pending SET status=$2, decided_by=$3, decided_at=now(), note=coalesce(nullif($4,''),note) WHERE id=$1`,
+      [id, approve ? 'confirmed' : 'rejected', req.user.id, note]
+    );
+    await client.query('COMMIT');
+  } catch (e) {
+    await client.query('ROLLBACK');
+    throw e;
+  } finally {
+    client.release();
+  }
+  res.json({ ok: true, approved: approve });
+}));
+
 module.exports = router;
+
