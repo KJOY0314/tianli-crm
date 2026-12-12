@@ -20,3 +20,9 @@ scripts/_enable_pgss.sh
 scripts/ssh_pw.py
 scripts/*.local.sh
 scripts/manual/shots/
+
+miniprogram/private.*.key
+miniprogram/qrcode*.jpg
+
+node_modules/
+package-lock.json

@@ -1,0 +1,24 @@
+{
+  "name": "crm-project",
+  "version": "1.0.0",
+  "description": "> **交接给别人部署？** 先看 [`START-HERE.md`](START-HERE.md)，再读 [`docs/项目交接文档.md`](docs/项目交接文档.md)（业务/环境/部署/风险/验收一整套）； > 交给设计的素材要求见 [`docs/品牌素材清单.md`](docs/品牌素材清单.md)；小程序上线见 [`docs/小程序上线准备.md`](docs/小程序上线准备.md)。",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git@ssh.github.com:KJOY0314/tianli-crm.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "miniprogram-ci": "^2.1.31"
+  }
+}
