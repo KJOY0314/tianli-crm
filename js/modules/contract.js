@@ -1,6 +1,10 @@
 // 模块：经销合同
 let CONTRACT_ROWS = [];
 
+// 合同由财务、内勤、管理岗维护；业务员与仓库只读（与 server/routes/contracts.js 的 canEdit 对齐）
+const CONTRACT_EDIT_ROLES = ['老板', '管理层', '销售总监', '销售经理', '财务', '内勤', '销售内勤'];
+const canEditContract = () => !!(CURRENT_USER && CONTRACT_EDIT_ROLES.includes(CURRENT_USER.role));
+
 PAGES_MAP['contract'] = async () => {
   CONTRACT_ROWS = await api('/contracts');
   const expiring = CONTRACT_ROWS.filter(c => c.status_calc === '即将到期' || c.status_calc === '已到期').length;
@@ -12,8 +16,9 @@ PAGES_MAP['contract'] = async () => {
         <div class="s">共 ${CONTRACT_ROWS.length} 份${expiring ? ` · ${expiring} 份临期或已到期` : ''}</div>
       </div>
       <div class="pg-acts">
+        ${canEditContract() ? `
         <button class="btn primary hide-m" onclick="contractForm(null)">＋ 新建合同</button>
-        <button class="fab" title="新建合同" onclick="contractForm(null)">＋</button>
+        <button class="fab" title="新建合同" onclick="contractForm(null)">＋</button>` : ''}
       </div>
     </div>
     <div class="toolbar">
@@ -31,7 +36,7 @@ PAGES_MAP['contract'] = async () => {
               <td class="num">${c.start_date}</td>
               <td class="num">${c.end_date}</td>
               <td>${statusTag(c.status_calc)}</td>
-              <td class="row-actions"><span class="link" onclick="contractForm(${c.id})">编辑</span><span class="link danger" onclick="contractDel(${c.id})">删除</span></td>
+              <td class="row-actions">${canEditContract() ? `<span class="link" onclick="contractForm(${c.id})">编辑</span><span class="link danger" onclick="contractDel(${c.id})">删除</span>` : '<span class="muted">只读</span>'}</td>
             </tr>`).join('')}
         </tbody>
       </table>
@@ -40,6 +45,7 @@ PAGES_MAP['contract'] = async () => {
 };
 
 async function contractForm(id) {
+  if (!canEditContract()) return toast('合同由财务或内勤维护，你没有权限修改');
   const c = id ? CONTRACT_ROWS.find(r => r.id === id) : null;
   const customers = await api('/customers');
   const v = c || {};

@@ -12,7 +12,10 @@ const DENY = { error: '合同由财务或内勤维护，你没有权限修改' }
 router.get('/', wrap(async (req, res) => {
   const q = req.query.q || '';
   const r = await query(
-    `SELECT ct.*, c.name AS customer_name,
+    `SELECT ct.id, ct.customer_id, ct.contract_no, ct.name,
+            to_char(ct.start_date,'YYYY-MM-DD') AS start_date,
+            to_char(ct.end_date,'YYYY-MM-DD') AS end_date,
+            c.name AS customer_name,
             CASE
               WHEN ct.end_date < CURRENT_DATE THEN '已到期'
               WHEN ct.end_date <= CURRENT_DATE + INTERVAL '30 days' THEN '即将到期'
