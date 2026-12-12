@@ -1,0 +1,15 @@
+{
+  "user": "neiqin", "pass": "Tianli@2026", "out": "shots/neiqin",
+  "shots": [
+    { "id": "01-dash", "title": "登录后的工作台", "page": "dash", "marks": [{ "text": "工作台", "label": "当前页" }] },
+    { "id": "02-cust", "title": "客户列表", "page": "cust", "marks": [{ "text": "客户", "label": "客户菜单" }] },
+    { "id": "03-accounts", "title": "客户账号", "page": "accounts" },
+    { "id": "04-prod", "title": "产品", "page": "prod" },
+    { "id": "05-price", "title": "价格体系", "page": "price" },
+    { "id": "06-stock", "title": "库存", "page": "stock" },
+    { "id": "07-order", "title": "订单", "page": "order" },
+    { "id": "08-statement", "title": "对账", "page": "statement" },
+    { "id": "09-aftersale", "title": "售后", "page": "aftersale" },
+    { "id": "10-announce", "title": "公告", "page": "announce" }
+  ]
+}

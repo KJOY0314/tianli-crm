@@ -1,0 +1,6 @@
+{ "user":"qa_cw","pass":"Tianli@2026","out":"shots/cw","shots":[
+ {"id":"01-statement","title":"对账中心","page":"statement"},
+ {"id":"02-rebate","title":"返利政策","page":"rebate"},
+ {"id":"03-order","title":"订单","page":"order"},
+ {"id":"04-stock","title":"库存","page":"stock"}
+]}

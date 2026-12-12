@@ -19,3 +19,4 @@ scripts/_patch_*.py
 scripts/_enable_pgss.sh
 scripts/ssh_pw.py
 scripts/*.local.sh
+scripts/manual/shots/

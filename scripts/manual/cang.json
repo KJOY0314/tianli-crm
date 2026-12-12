@@ -1,0 +1,5 @@
+{ "user":"qa_cang","pass":"Tianli@2026","out":"shots/cang","shots":[
+ {"id":"01-order","title":"订单列表","page":"order"},
+ {"id":"02-stock","title":"库存总览","page":"stock"},
+ {"id":"03-aftersale","title":"售后","page":"aftersale"}
+]}

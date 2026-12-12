@@ -1,0 +1,7 @@
+{ "user":"qa_ywy","pass":"Tianli@2026","out":"shots/ywy","shots":[
+ {"id":"01-dash","title":"工作台","page":"dash"},
+ {"id":"02-cust","title":"我的客户","page":"cust"},
+ {"id":"03-order","title":"订单","page":"order"},
+ {"id":"04-visit","title":"拜访打卡","page":"visit","full":true},
+ {"id":"05-stock","title":"库存","page":"stock"}
+]}
