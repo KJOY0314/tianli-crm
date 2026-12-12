@@ -318,6 +318,9 @@ router.post('/:id/cancel', wrap(async (req, res) => {
 
 // 状态日志
 router.get('/:id/logs', wrap(async (req, res) => {
+  const lo = await query('SELECT id, customer_id FROM orders WHERE id=$1', [req.params.id]);
+  if (!lo.rows.length) return res.status(404).json({ error: '订单不存在' });
+  if (!(await guardCustomer(req, lo.rows[0]))) return res.status(404).json({ error: '订单不存在' });
   res.json(await orderFlow.logs(req.params.id));
 }));
 
