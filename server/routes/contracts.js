@@ -2,6 +2,11 @@
 const express = require('express');
 const router = express.Router();
 const { query, wrap } = require('../db');
+const R = require('../lib/roles');
+
+// 合同由财务、内勤、管理岗维护；业务员与仓库只读
+const canEdit = u => !!u && (R.canFinance(u.role) || R.isOffice(u.role));
+const DENY = { error: '合同由财务或内勤维护，你没有权限修改' };
 
 // 列表（带客户名；状态按到期日实时推导）
 router.get('/', wrap(async (req, res) => {
@@ -23,28 +28,45 @@ router.get('/', wrap(async (req, res) => {
 
 // 新增
 router.post('/', wrap(async (req, res) => {
+  if (!canEdit(req.user)) return res.status(403).json(DENY);
   const { customer_id, contract_no, name, start_date, end_date } = req.body || {};
   if (!customer_id || !contract_no || !name || !start_date || !end_date) return res.status(400).json({ error: '请填写完整合同信息' });
-  const r = await query(
-    `INSERT INTO contracts (customer_id, contract_no, name, start_date, end_date) VALUES ($1,$2,$3,$4,$5) RETURNING *`,
-    [customer_id, contract_no, name, start_date, end_date]
-  );
+  let r;
+  try {
+    r = await query(
+      `INSERT INTO contracts (customer_id, contract_no, name, start_date, end_date) VALUES ($1,$2,$3,$4,$5) RETURNING *`,
+      [customer_id, contract_no, name, start_date, end_date]
+    );
+  } catch (e) {
+    if (e.code === '23505') return res.status(409).json({ error: '合同编号已存在，换一个编号' });
+    throw e;
+  }
   res.json(r.rows[0]);
 }));
 
 // 更新
 router.put('/:id', wrap(async (req, res) => {
+  if (!canEdit(req.user)) return res.status(403).json(DENY);
   const { customer_id, contract_no, name, start_date, end_date } = req.body || {};
-  const r = await query(
-    `UPDATE contracts SET customer_id=$1, contract_no=$2, name=$3, start_date=$4, end_date=$5 WHERE id=$6 RETURNING *`,
-    [customer_id, contract_no, name, start_date, end_date, req.params.id]
-  );
+  let r;
+  try {
+    r = await query(
+      `UPDATE contracts SET customer_id=$1, contract_no=$2, name=$3, start_date=$4, end_date=$5 WHERE id=$6 RETURNING *`,
+      [customer_id, contract_no, name, start_date, end_date, req.params.id]
+    );
+  } catch (e) {
+    if (e.code === '23505') return res.status(409).json({ error: '合同编号已存在，换一个编号' });
+    throw e;
+  }
+  if (!r.rows.length) return res.status(404).json({ error: '合同不存在' });
   res.json(r.rows[0]);
 }));
 
 // 删除
 router.delete('/:id', wrap(async (req, res) => {
-  await query('DELETE FROM contracts WHERE id=$1', [req.params.id]);
+  if (!canEdit(req.user)) return res.status(403).json(DENY);
+  const r = await query('DELETE FROM contracts WHERE id=$1 RETURNING id', [req.params.id]);
+  if (!r.rows.length) return res.status(404).json({ error: '合同不存在' });
   res.json({ ok: true });
 }));
 
