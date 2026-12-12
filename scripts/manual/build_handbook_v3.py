@@ -193,7 +193,7 @@ def cover_line(text, size=11):
     put(p, text, HEAD, size)
 
 
-def h(text, brk=True, size=15):
+def h(text, brk=False, size=15):
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(14 if brk else 8)
     p.paragraph_format.keep_with_next = True
@@ -258,34 +258,22 @@ def shot(role, sid, width=Cm(13.2)):
 
 
 # 封面（体例同 U8C：单位、项目、手册名、建立日期、修改日期、版本编号）
-for _ in range(4):
+for _ in range(2):
     doc.add_paragraph()
 cover_line('天津市天立独流老醋股份有限公司', 12)
 doc.add_paragraph()
 cover_line('天立老醋 CRM 项目', 13)
 cover_line('经销商订货平台操作手册', 17)
-doc.add_paragraph()
-cover_line('建立日期：2026-12-12', 11)
-cover_line('修改日期：', 11)
-cover_line('版本编号：V1.0', 11)
 
-# 文档控制记录
-h('文档控制记录', size=13)
-table([
-    ['版本', '日期', '修订内容', '编制'],
-    ['V1.0', '2026-12-12', '首次编制，覆盖系统登录、内勤、业务员、仓储、财务五个部分', '乙方'],
-], [2.4, 3.4, 9.0, 2.2])
-
+for _ in range(9):
+    doc.add_paragraph()
 h('文档使用对象', brk=False, size=13)
 para('1、天津市天立独流老醋股份有限公司相关业务人员及主管；')
 para('2、经销商业务人员，按第二章至第五章对应岗位章节查阅；')
 para('3、北京佳创通程科技有限公司项目实施与服务人员。')
 
-h('版权声明', brk=False, size=13)
-para('本手册仅供上述使用对象阅读，未经双方公司共同许可，不得以任何形式传播或提供非授权人阅读。')
-
 # （一）系统登录与权限
-h('（一）系统登录与权限')
+h('（一）系统登录与权限', brk=True)
 sub('系统登录：登录／改密', brk=False)
 shot('neiqin', '01-dash')
 para('1、在浏览器地址栏输入 https://tianlidl.cn/app/ ，回车打开登录页。')
@@ -325,6 +313,16 @@ for role, title in [('neiqin', '（二）内勤作业'), ('ywy', '（三）业�
 # 常见问题
 h('（六）常见问题')
 table([['现象', '处理']] + [list(x) for x in FAQ], [5.2, 11.8])
+
+# 末尾不留空段落（否则会多出一页只有空行）
+last = doc.paragraphs[-1] if doc.paragraphs else None
+if last is not None and not last.text.strip():
+    pPr = last._p.get_or_add_pPr()
+    rPr = OxmlElement('w:rPr')
+    sz = OxmlElement('w:sz'); sz.set(qn('w:val'), '2'); rPr.append(sz)
+    pPr.append(rPr)
+    last.paragraph_format.space_before = Pt(0)
+    last.paragraph_format.space_after = Pt(0)
 
 doc.save(OUT)
 print('saved', OUT)
