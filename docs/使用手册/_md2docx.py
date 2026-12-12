@@ -70,6 +70,11 @@ def add_table(rows):
         for i, v in enumerate(r[:n]):
             cells[i].width = Cm(w[i]); cells[i].text = ''
             font(cells[i].paragraphs[0].add_run(clean(v)), BODY, 9)
+    for i, row in enumerate(t.rows):
+        trPr = row._tr.get_or_add_trPr()
+        trPr.append(OxmlElement('w:cantSplit'))
+        if i == 0:
+            trPr.append(OxmlElement('w:tblHeader'))
     doc.add_paragraph()
 
 
@@ -88,6 +93,13 @@ while i < len(lines):
         if rows:
             add_table(rows)
         continue
+    if ln.startswith('**') and ln.rstrip().endswith('**'):
+        h = doc.add_paragraph()
+        h.paragraph_format.space_before = Pt(10)
+        h.paragraph_format.space_after = Pt(3)
+        h.paragraph_format.keep_with_next = True
+        font(h.add_run(ln.strip('*')), HEAD, 11.5, True)
+        i += 1; continue
     if ln.startswith('# '):
         par = doc.add_paragraph(); par.alignment = WD_ALIGN_PARAGRAPH.CENTER
         font(par.add_run(clean(ln[2:])), HEAD, 18, True)
