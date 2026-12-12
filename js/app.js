@@ -350,17 +350,29 @@ function lineChart(rows) {
   return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="销售额趋势">${grid}<polygon points="${area}" fill="#A32F1B" opacity="0.10"/><polyline points="${poly}" fill="none" stroke="#A32F1B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}</svg>`;
 }
 
-function shareChart(rows) {
+function shareChart(rows, minPct = 2, maxItems = 8) {
   if (!rows || !rows.length) return '<div class="empty">暂无数据</div>';
-  const total = rows.reduce((s, r) => s + Number(r.qty || 0), 0) || 1;
-  const colors = ['#A32F1B', '#C49A4F', '#8C6A3F', '#6E7F52', '#B4552F', '#9E7B57', '#7A3B2E', '#C9A87C'];
+  const totalAll = rows.reduce((s, r) => s + Number(r.qty || 0), 0) || 1;
+  const sorted = rows.slice().sort((a, b) => Number(b.qty || 0) - Number(a.qty || 0));
+  const kept = [];
+  let rest = 0, restN = 0;
+  sorted.forEach((r, i) => {
+    const pct = Math.round(Number(r.qty || 0) / totalAll * 100);
+    if (i < maxItems && pct >= minPct) kept.push(r);
+    else { rest += Number(r.qty || 0); restN++; }
+  });
+  if (restN) kept.push({ name: `其他 ${restN} 项`, qty: rest, __rest: true });
+  rows = kept;
+  const total = totalAll;
+  const colors = ['#A32F1B', '#C49A4F', '#8C6A3F', '#6E7F52', '#B4552F', '#9E7B57', '#7A3B2E', '#C9A87C', '#BDB5A8'];
+  const colorOf = (r, i) => (r.__rest ? '#BDB5A8' : colors[i % 8]);
   const segs = rows.map((r, i) => {
     const pct = Math.round(Number(r.qty || 0) / total * 100);
-    return `<div class="seg" style="width:${pct}%;background:${colors[i % colors.length]}" title="${esc(r.name)} ${pct}%"></div>`;
+    return `<div class="seg" style="width:${pct}%;background:${colorOf(r, i)}" title="${esc(r.name)} ${pct}%"></div>`;
   }).join('');
   const legend = rows.map((r, i) => {
     const pct = Math.round(Number(r.qty || 0) / total * 100);
-    return `<span class="li"><span class="sw" style="background:${colors[i % colors.length]}"></span>${esc(r.name)} · ${pct}%</span>`;
+    return `<span class="li"><span class="sw" style="background:${colorOf(r, i)}"></span>${esc(r.name)} · ${pct}%</span>`;
   }).join('');
   return `<div class="hstack">${segs}</div><div class="legend">${legend}</div>`;
 }
